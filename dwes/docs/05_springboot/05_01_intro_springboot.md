@@ -39,9 +39,9 @@ Para introducir Spring Boot lo más deprisa posible, probablemente lo mejor sea 
 
 Spring Boot facilita el desarrollo principalmente de tres maneras:
 
-1. Configura automáticamente muchas cosas. El framework analiza el proyecto y, a partir de las dependencias que utilizamos, intenta deducir qué configuración es necesaria.
-2. Incluye un servidor web embebido. Esto significa que no necesitamos instalar ni configurar un servidor externo para ejecutar nuestra aplicación.
-3. Simplifica la gestión de dependencias, algo que en proyectos Java grandes puede llegar a ser bastante tedioso.
+1. **Configura automáticamente muchas cosas**. El framework analiza el proyecto y, a partir de las dependencias que utilizamos, intenta deducir qué configuración es necesaria.
+2. **Incluye un servidor web embebido** (*Tomcat*). Esto significa que no necesitamos instalar ni configurar un servidor externo para ejecutar nuestra aplicación.
+3. **Simplifica la gestión de dependencias**, algo que en proyectos Java grandes puede llegar a ser bastante tedioso.
 
 Gracias a estas características, Spring Boot permite crear aplicaciones web y APIs REST de forma muy rápida, con menos código y configuración que en generaciones anteriores de frameworks Java.
 
@@ -59,7 +59,7 @@ Vamos a verlas muy brevemente.
 
 Una de las características más importantes de Spring Boot es la autoconfiguración.
 
-La idea es sencilla: el framework intenta detectar automáticamente qué necesita la aplicación y configura esos componentes por nosotros.
+La idea es sencilla: el framework **intenta detectar automáticamente qué necesita la aplicación** y configura esos componentes por nosotros.
 
 Por ejemplo, si en el proyecto añadimos una dependencia para trabajar con aplicaciones web, Spring Boot asume que necesitaremos un servidor HTTP y configura automáticamente todo lo necesario para que la aplicación pueda recibir peticiones web.
 
@@ -69,11 +69,11 @@ Esto no significa que no se pueda personalizar la configuración, ni que la auto
 
 ### 5.1.4. Starter dependencies
 
-Otro concepto muy importante en Spring Boot es el de starter dependencies.
+Otro concepto muy importante en Spring Boot es el de **starter dependencies**.
 
 En proyectos Java tradicionales, cuando queremos añadir una nueva funcionalidad solemos tener que incluir varias librerías distintas. A veces estas librerías dependen a su vez de otras, lo que puede generar configuraciones bastante complejas que se intentan gestionar con gestores de proyectos como Maven.
 
-Spring Boot simplifica este proceso agrupando conjuntos de dependencias que suelen utilizarse juntas. Estos conjuntos se llaman starters.
+Spring Boot simplifica este proceso agrupando conjuntos de dependencias que suelen utilizarse juntas. Estos conjuntos se llaman **starters**.
 
 Por ejemplo, existe un starter específico para desarrollar aplicaciones web. Al incluir ese starter en el proyecto, automáticamente se añaden todas las librerías necesarias para construir un backend HTTP utilizando Spring.
 
@@ -85,11 +85,11 @@ En las aplicaciones web Java tradicionales era necesario instalar y configurar u
 
 Después de compilar nuestra aplicación, normalmente se generaba un archivo especial (un archivo WAR) que debía desplegarse dentro de ese servidor para poder ejecutarse.
 
-Spring Boot cambia completamente esta forma de trabajar. Las aplicaciones creadas con Spring Boot incluyen un servidor web embebido dentro del propio programa. Esto significa que no necesitamos instalar nada adicional.
+Spring Boot cambia completamente esta forma de trabajar. **Las aplicaciones creadas con Spring Boot incluyen un servidor web embebido** dentro del propio programa. Esto significa que no necesitamos instalar nada adicional.
 
-Cuando ejecutamos la aplicación, el propio programa arranca su servidor web interno y empieza a aceptar peticiones HTTP. Desde el punto de vista del desarrollador, esto hace que trabajar con aplicaciones web sea mucho más sencillo: basta con ejecutar el proyecto como cualquier otra aplicación Java.
+Cuando ejecutamos la aplicación, *el propio programa arranca automáticamente su servidor web interno* y empieza a aceptar peticiones HTTP. Desde el punto de vista del desarrollador, esto hace que trabajar con aplicaciones web sea mucho más sencillo: basta con ejecutar el proyecto como cualquier otra aplicación Java.
 
-Este servidor embebido, que suele ser Tomcat (aunque hay otros), no solo se usa en desarrollo, sino que también, cada vez más, se usa en producción.
+Este servidor embebido, que suele ser **Tomcat** (aunque hay otros), no solo se usa en desarrollo, sino que también, cada vez más, se usa en producción.
 
 ### 5.1.6. Inversión de control (IoC) e inyección de dependencias
 

@@ -1,14 +1,14 @@
 ---
 layout: page
-title: 5.3 Persistencia de datos
-permalink: /springboot/persistencia/
+title: 5.3 Relaciones entre entidades
+permalink: /springboot/relaciones/
 nav_order: 3
 has_children: true
 parent: 5 SSR y API REST con Spring Boot
 grand_parent: Desarrollo Web en Entorno Servidor
 ---
 
-## 5.3. Persistencia de datos
+## 5.3. Relaciones entre entidades
 {: .no_toc }
 
 - TOC
