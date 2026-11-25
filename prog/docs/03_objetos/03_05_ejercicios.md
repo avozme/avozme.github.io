@@ -10,6 +10,9 @@ grandparent: Programación
 
 ## 3.5. Ejercicios propuestos
 
+[Descargar los ejercicios resueltos](https://www.dropbox.com/scl/fi/dejn1t6wsitjx47ztbeab/03-OOP-ejercicios-resueltos.zip?rlkey=72fpc1nydaxhv475l8oxsfyyv&st=a61s03jj&dl=0){: .btn .btn-primary }
+
+
 #### Ejercicio 3.1: Paso de parámetros por valor
 
 Analiza el siguiente código y predice qué mostrará por pantalla ANTES de ejecutarlo.
