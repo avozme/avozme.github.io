@@ -1,0 +1,602 @@
+I"}�<h2 class="no_toc" id="102-mapeo-objeto-relacional-orm-con-hibernatejpa">10.2. Mapeo Objeto-Relacional (ORM) con Hibernate/JPA</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1021-conceptos-clave" id="markdown-toc-1021-conceptos-clave">10.2.1. Conceptos clave</a></li>
+  <li><a href="#1022-usar-hibernate-con-vs-code" id="markdown-toc-1022-usar-hibernate-con-vs-code">10.2.2. Usar Hibernate con VS Code</a></li>
+  <li><a href="#1023-etiquetar-nuestras-clases-para-convertirlas-en-entidades" id="markdown-toc-1023-etiquetar-nuestras-clases-para-convertirlas-en-entidades">10.2.3. Etiquetar nuestras clases para convertirlas en entidades</a></li>
+  <li><a href="#1024-modelar-las-relaciones-11-1n-y-nn" id="markdown-toc-1024-modelar-las-relaciones-11-1n-y-nn">10.2.4. Modelar las relaciones 1:1, 1:N y N:N</a></li>
+  <li><a href="#1025-ejemplo-práctico-con-hibernatejpa" id="markdown-toc-1025-ejemplo-práctico-con-hibernatejpa">10.2.5. Ejemplo práctico con Hibernate/JPA</a></li>
+  <li><a href="#1026-guardar-actualizar-y-eliminar" id="markdown-toc-1026-guardar-actualizar-y-eliminar">10.2.6. Guardar, actualizar y eliminar</a></li>
+  <li><a href="#1027-consultas-de-una-tabla" id="markdown-toc-1027-consultas-de-una-tabla">10.2.7. Consultas de una tabla</a></li>
+  <li><a href="#1028-consultas-de-varias-tablas-joins-carga-eager-vs-lazy" id="markdown-toc-1028-consultas-de-varias-tablas-joins-carga-eager-vs-lazy">10.2.8. Consultas de varias tablas (JOINs): carga EAGER vs LAZY</a></li>
+  <li><a href="#1029-ejemplo-completo" id="markdown-toc-1029-ejemplo-completo">10.2.9. Ejemplo completo</a></li>
+  <li><a href="#10210-por-qué-hibernatejpa-es-mejor-que-el-dao-tradicional" id="markdown-toc-10210-por-qué-hibernatejpa-es-mejor-que-el-dao-tradicional">10.2.10. ¿Por qué Hibernate/JPA es mejor que el DAO tradicional?</a></li>
+</ul>
+
+<p>Vamos a dar el salto del “picar código SQL a mano” (algo que ya sabemos hacer con el patrón DAO y JDBC) a que el propio Java gestione la base de datos por nosotros. De eso se encarga el <strong>Mapeo Objeto-Relacional (ORM)</strong>.</p>
+
+<h3 id="1021-conceptos-clave">10.2.1. Conceptos clave</h3>
+
+<p>Hasta ahora, hemos creado tablas a mano con SQL y escrito largas sentencias INSERT para guardar datos o aún más largas sentencias SELECT para consultarlos desde nuestros modelos DAO de Java. Si necesitábamos cambiar un atributo en una clase, había que cambiar el SQL en cinco sitios distintos, ¿verdad?</p>
+
+<p><strong>JPA</strong> (Java Persistence API) es un estándar de Java que nos dice: “Olvídate de las instrucciones SQL manuales; tú dime cómo es tu objeto y yo me encargo del SQL”. E <strong>Hibernate</strong> es la herramienta (el motor) que hace que eso ocurra de verdad.</p>
+
+<p>(NOTA: JPA en la actualidad se llama <strong>Jakarta</strong>, que es una evolución del JPA original, aunque en muchos textos se sigue llamando “JPA” por costumbre).</p>
+
+<p>Para trabajar con Hibernate/JPA, necesitamos entender tres piezas fundamentales que sustituyen a nuestra antigua conexión por JDBC:</p>
+
+<ul>
+  <li><strong>Las entidades (Entity)</strong>: Una entidad es una clase Java normal, pero marcada para que Hibernate sepa que sus datos deben guardarse en una tabla. Por ejemplo, si tienes la clase Alumno y la marcas como entidad, cada objeto de esa clase será una fila en la tabla alumnos.</li>
+  <li><strong>El EntityManager</strong>: Es el gestor de entidades. Sustituye a nuestro antiguo objeto AlumnoDAO o similares. Es el que tiene los métodos <strong>persist()</strong> para guardar, <strong>find()</strong> para buscar por ID o <strong>remove()</strong> para borrar.</li>
+  <li><strong>El archivo persistence.xml</strong>: Es el archivo de configuración. Se ubica en la carpeta src/main/resources/META-INF y en él le decimos a Java:
+    <ul>
+      <li>A qué base de datos nos conectamos (URL, usuario, password).</li>
+      <li>Qué motor usamos (en nuestro caso, Hibernate).</li>
+      <li>Otras configuraciones, como decidir si queremos que Java cree las tablas automáticamente por nosotros</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="1022-usar-hibernate-con-vs-code">10.2.2. Usar Hibernate con VS Code</h3>
+
+<p>Para las siguientes pruebas, necesitaremos compilar un proyecto Java con Hibernate.</p>
+
+<p>Visual Studio Code, a día de hoy, no tiene un arquetipo “oficial” para crear proyectos Hibernate/JPA. Lo habitual es crear un <strong>proyecto Maven</strong> convencional (o Maven JavaFX, si vas a usar esta librería para interfaz gráfico) y añadir al <strong>pom.xml</strong> estas dependencias:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;dependencies&gt;</span>
+    <span class="c">&lt;!-- Hibernate --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+        <span class="nt">&lt;groupId&gt;</span>org.hibernate.orm<span class="nt">&lt;/groupId&gt;</span>
+        <span class="nt">&lt;artifactId&gt;</span>hibernate-core<span class="nt">&lt;/artifactId&gt;</span>
+        <span class="nt">&lt;version&gt;</span>6.4.4.Final<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+
+    <span class="c">&lt;!-- JPA (Jakarta) --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+        <span class="nt">&lt;groupId&gt;</span>jakarta.persistence<span class="nt">&lt;/groupId&gt;</span>
+        <span class="nt">&lt;artifactId&gt;</span>jakarta.persistence-api<span class="nt">&lt;/artifactId&gt;</span>
+        <span class="nt">&lt;version&gt;</span>3.1.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+
+    <span class="c">&lt;!-- Base de datos MySQL (podría ser cualquier otra) --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+       <span class="nt">&lt;groupId&gt;</span>com.mysql<span class="nt">&lt;/groupId&gt;</span>
+       <span class="nt">&lt;artifactId&gt;</span>mysql-connector-j<span class="nt">&lt;/artifactId&gt;</span>
+       <span class="nt">&lt;version&gt;</span>8.3.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+<span class="nt">&lt;/dependencies&gt;</span>
+</code></pre></div></div>
+
+<h3 id="1023-etiquetar-nuestras-clases-para-convertirlas-en-entidades">10.2.3. Etiquetar nuestras clases para convertirlas en entidades</h3>
+
+<p>Para que Java sepa que una clase es una <strong>Entity</strong> de JPA, usamos <strong>anotaciones</strong> (esas palabras que empiezan por @ encima de las clases y atributos). Estas son las más importantes en JPA:</p>
+
+<p><strong>@Entity</strong>: Se pone encima de la clase. Le dice a JPA: “Esta clase es una tabla”</p>
+
+<p><strong>@Id</strong>: Obligatoria. Define qué atributo ejerce de Primary Key en la base de datos.</p>
+
+<p><strong>@GeneratedValue</strong>: Se usa junto a @Id. Le dice a la base de datos que ella misma genere el número (el famoso AUTO_INCREMENT de MySQL).</p>
+
+<p><strong>@Column</strong>: No es obligatoria, pero sirve para dar detalles. Por ejemplo, si quieres que en Java el atributo se llame nombreCompleto pero en la base de datos la columna se llama nom_alumno.</p>
+
+<p>Nota importante: Para que JPA funcione, tu clase DEBE tener un <strong>constructor vacío</strong> (sin parámetros) y todos los atributos deben tener <strong>getters</strong> y <strong>setters</strong>.</p>
+
+<h3 id="1024-modelar-las-relaciones-11-1n-y-nn">10.2.4. Modelar las relaciones 1:1, 1:N y N:N</h3>
+
+<p>Las entidades, como las tablas de la base de datos, suelen estar interreacionadas con cardinalidades 1:1, 1:N o N:N.</p>
+
+<p>Para que Hibernate maneje adecuadamente esas relaciones, es decir, para que genere el SQL con los JOINs correctos cuando intentemos recuperar datos, tenemos que informarle de cómo son las relaciones al crear las entidades.</p>
+
+<p><strong>RELACIÓN 1:1</strong></p>
+
+<p>En relaciones 1:1, las dos entidades relacionadas tienen en teoría el mismo “peso” en la relación (no hay una entidad dominante). Nosotros, como programadores y según la semántica de la relación, decidiremos qué entidad es la dominante.</p>
+
+<p>Por ejemplo, si tenemos una entidad Alumno y otra entidad Email con una relación 1:1 entre ellas, parece claro que la entidad Alumno es <strong>propietaria</strong> de esa relación y Email es la parte <strong>inversa</strong>. En tal caso, lo implementaríamos así en Hibernate:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+   <span class="nd">@OneToOne</span>
+   <span class="nd">@JoinColumn</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"email_id"</span><span class="o">)</span>   <span class="c1">//  &lt;-- Esta es la clave ajena</span>
+   <span class="kd">private</span> <span class="nc">Email</span> <span class="n">email</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Alumno</span>
+<span class="o">}</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Email</span> <span class="o">{</span>
+   <span class="nd">@OneToOne</span><span class="o">(</span><span class="n">mappedBy</span> <span class="o">=</span> <span class="s">"email"</span><span class="o">)</span> <span class="c1">//  &lt;-- mapped indica que la otra entidad “manda”</span>
+   <span class="kd">private</span> <span class="nc">Alumno</span> <span class="n">alumno</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Email</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>RELACIÓN 1:N</strong></p>
+
+<p>En las relaciones 1:N siempre “manda” la entidad del lado 1 (la que tiene la clave ajena en la base de datos).</p>
+
+<p>Por ejemplo, si tenemos una entidad Alumno y otra entidad Curso con una relación 1:N entre ellas, siempre es la entidad Alumno la <strong>propietaria</strong> de la relación (su table contendrá un curso_id como clave ajena). Curso es la parte <strong>inversa</strong>.</p>
+
+<p>La implementación con Hibernate de las dos entidades sería así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+    <span class="nd">@ManyToOne</span>
+    <span class="nd">@JoinColumn</span><span class="o">(</span><span class="n">name</span><span class="o">=</span><span class="s">"curso_id"</span><span class="o">)</span>  <span class="c1">// &lt;-- Clave ajena</span>
+    <span class="kd">private</span> <span class="nc">Curso</span> <span class="n">curso</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Alumno</span>
+<span class="o">}</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Curso</span> <span class="o">{</span>
+   <span class="nd">@OneToMany</span><span class="o">(</span><span class="n">mappedBy</span> <span class="o">=</span> <span class="s">"curso"</span><span class="o">)</span><span class="c1">//  &lt;-- mapped indica que la otra entidad “manda”</span>
+   <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">listaAlum</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Curso</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>RELACIÓN N:N</strong></p>
+
+<p>Las relaciones N:N, como ya sabrás, generan una tabla intermedia llamada <strong>tabla pivote</strong>.</p>
+
+<p>A veces, se crea una entidad para esa tabla pivote (sobre todo cuando tiene mucha importancia en la aplicación o tiene muchos atributos adicionales) y sus conexiones con las tablas maestras se manejan como dos relaciones 1:N diferentes, pero lo habitual es que la tabla pivote no genere una entidad, sino que se indique en las entidades maestras.</p>
+
+<p>En este caso, de nuevo, tenemos una relación “igual por los dos lados”, es decir, donde no hay de entrada una entidad propietaria y otra inversa. Es la semántica del problema la que nos dirá qué entidad es dominante en la relación, y así se lo diremos a Hibernate.</p>
+
+<p>Por ejemplo, si tenemos una entidad Alumno con una relación N:N con otra entidad Asignatura, paredce razonable que sea el Alumno la entidad dominante. En tal caso, escribiríamos así las entidades de Hibernate:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+    <span class="nd">@ManyToMany</span>
+    <span class="nd">@JoinTable</span><span class="o">(</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="s">"alumno_asignatura"</span><span class="o">,</span> <span class="c1">// &lt;-- Nombre de la tabla pivote</span>
+        <span class="n">joinColumns</span> <span class="o">=</span> <span class="nd">@JoinColumn</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"alumno_id"</span><span class="o">),</span>
+        <span class="n">inverseJoinColumns</span> <span class="o">=</span> <span class="nd">@JoinColumn</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"asignatura_id"</span><span class="o">)</span>
+    <span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Asignatura</span><span class="o">&gt;</span> <span class="n">asignaturas</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Alumno</span>
+
+<span class="o">}</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Asignatura</span> <span class="o">{</span>
+    <span class="nd">@ManyToMany</span><span class="o">(</span><span class="n">mappedBy</span> <span class="o">=</span> <span class="s">"asignaturas"</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">alumnos</span><span class="o">;</span>
+   <span class="c1">// Aquí iría el resto de la entidad Asignatura</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1025-ejemplo-práctico-con-hibernatejpa">10.2.5. Ejemplo práctico con Hibernate/JPA</h3>
+
+<p>Imaginad que queremos guardar alumnos. Ya no vamos a crear la tabla con DBeaver o con Workbench, ni tampoco lanzando el SQL desde Java. Vamos a dejar que Java lo haga con Hibernate.</p>
+
+<p><strong>Paso 1: Crear la Entidad Alumno</strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>  <span class="c1">// Recuerda: Jakarta es JPA (evolucionado)</span>
+<span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"estudiantes"</span><span class="o">)</span> <span class="c1">// Opcional: para que la tabla se llame “estudiantes”</span>
+                                <span class="o">(</span><span class="n">si</span> <span class="n">no</span><span class="o">,</span> <span class="no">JPA</span> <span class="n">supondrá</span> <span class="n">que</span> <span class="n">se</span> <span class="n">llama</span> <span class="s">"alumnos"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+
+    <span class="nd">@Id</span>
+    <span class="nd">@GeneratedValue</span>
+    <span class="kd">private</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>   <span class="c1">// No puede ser nulo</span>
+
+    <span class="nd">@Column</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">ciclo</span><span class="o">;</span>    <span class="c1">// Sí se permiten nulos</span>
+
+    <span class="c1">// Constructor vacío (Obligatorio para JPA)</span>
+    <span class="kd">public</span> <span class="nf">Alumno</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="c1">// Getters y Setters para todos los campos (obligatorios también)</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>Paso 2: El archivo persistence.xml</strong></p>
+
+<p>En este archivo pondríamos los datos de conexión. Algo habitual en desarrollo es usar <strong>H2</strong>, una base de datos que vive en la memoria RAM y no necesita instalación, ideal para hacer pruebas rápidas. Por supuesto, en producción usaremos algo como MySQL, MariaDB o SQLite.</p>
+
+<p>Es una buena idea pedirle a tu IA preferida que genere este archivo-plantilla para no volverte loco. Luego solo tienes que editarlo para adaptarlo a tu conexión.</p>
+
+<p>Este es el aspecto de un archivo <strong>persistence.xml</strong>:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;persistence</span> <span class="na">xmlns=</span><span class="s">"https://jakarta.ee/xml/ns/persistence"</span> <span class="na">version=</span><span class="s">"3.0"</span><span class="nt">&gt;</span>
+    <span class="c">&lt;!-- Asignamos un identificador a esta unidad de persistencia --&gt;</span>
+    <span class="nt">&lt;persistence-unit</span> <span class="na">name=</span><span class="s">"miUnidadPersistencia"</span><span class="nt">&gt;</span>
+        <span class="c">&lt;!-- Proveedor JPA --&gt;</span>
+        <span class="nt">&lt;provider&gt;</span>org.hibernate.jpa.HibernatePersistenceProvider<span class="nt">&lt;/provider&gt;</span>
+        <span class="c">&lt;!-- Clase entidad --&gt;</span>
+        <span class="nt">&lt;class&gt;</span>com.ejemplo.Alumno<span class="nt">&lt;/class&gt;</span>
+        <span class="nt">&lt;properties&gt;</span>
+            <span class="c">&lt;!-- Configuración de la base de datos --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.driver"</span>
+                      <span class="na">value=</span><span class="s">"com.mysql.cj.jdbc.Driver"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.url"</span>
+                      <span class="na">value=</span><span class="s">"jdbc:mysql://localhost:3306/mi_bd"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.user"</span> <span class="na">value=</span><span class="s">"root"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.password"</span> <span class="na">value=</span><span class="s">"1234"</span><span class="nt">/&gt;</span>
+            <span class="c">&lt;!-- Configuración de Hibernate --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.dialect"</span> <span class="na">value=</span><span class="s">"org.hibernate.dialect.MySQLDialect"</span><span class="nt">/&gt;</span>
+            <span class="c">&lt;!-- Qué hace con las tablas --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.hbm2ddl.auto"</span> <span class="na">value=</span><span class="s">"update"</span><span class="nt">/&gt;</span>
+            <span class="c">&lt;!-- ¿Mostrar SQL en consola para depuración? --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.show_sql"</span> <span class="na">value=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.format_sql"</span> <span class="na">value=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
+        <span class="nt">&lt;/properties&gt;</span>
+    <span class="nt">&lt;/persistence-unit&gt;</span>
+<span class="nt">&lt;/persistence&gt;</span>
+</code></pre></div></div>
+
+<p><strong>Paso 3: Guardar el objeto</strong></p>
+
+<p>Ahora, para guardar un alumno, solo tenemos que recurrir al <strong>EntityManager</strong> (que ya está programado por Hibernate). El Entity Manager tiene métodos para guardar, buscar, modificar y borrar entidades, da igual qué entidad sea. Hará la traducción de objetos Java a SQL sin que tú tengas que escribir nada de SQL:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// 1. Preparamos una factoría (para crear entidades) y el EntityManager</span>
+<span class="c1">// (“MiUnidadPersistencia” se ha definido en persistence.xml)</span>
+<span class="nc">EntityManagerFactory</span> <span class="n">emf</span> <span class="o">=</span> <span class="nc">Persistence</span><span class="o">.</span><span class="na">createEntityManagerFactory</span><span class="o">(</span><span class="s">"MiUnidadPersistencia"</span><span class="o">);</span>
+<span class="nc">EntityManager</span> <span class="n">em</span> <span class="o">=</span> <span class="n">emf</span><span class="o">.</span><span class="na">createEntityManager</span><span class="o">();</span>
+
+<span class="c1">// 2. Creamos el objeto Java</span>
+<span class="nc">Alumno</span> <span class="n">nuevoAlumno</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Alumno</span><span class="o">();</span>
+<span class="n">nuevoAlumno</span><span class="o">.</span><span class="na">setNombre</span><span class="o">(</span><span class="s">"Pepito"</span><span class="o">);</span>
+<span class="n">nuevoAlumno</span><span class="o">.</span><span class="na">setCiclo</span><span class="o">(</span><span class="s">"1º DAW"</span><span class="o">);</span>
+
+<span class="c1">// 3. Abrimos la transacción y guardamos usando en EntityManager</span>
+<span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">begin</span><span class="o">();</span>
+<span class="n">em</span><span class="o">.</span><span class="na">persist</span><span class="o">(</span><span class="n">nuevoAlumno</span><span class="o">);</span> <span class="c1">// Aquí JPA genera el INSERT automáticamente</span>
+<span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">commit</span><span class="o">();</span>
+
+<span class="c1">// 4. Cerramos todo</span>
+<span class="n">em</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+<span class="n">emf</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>¿Has visto que el EntityManager se crea a partir de otro objeto de tipo EntityManagerFactory? Esto, que puede parecer un engorro, lo hace así JPA por <strong>motivos de eficiencia</strong>.</p>
+
+<p><em>IMPORTANTE: En EntityManagerFactory es un objeto pesado y costoso de crear, porque lee el persistence.xml, abre la conexión con la BD, analiza y cachea las Entities, etc. ¡Tu aplicación solo debería crear un EntityManagerFactory! A partir de él, puedes crear todos los EntityManager que necesites, porque estos son objetos mucho más livianos y fáciles de crear/destruir.</em></p>
+
+<h3 id="1026-guardar-actualizar-y-eliminar">10.2.6. Guardar, actualizar y eliminar</h3>
+
+<p>A través de un objeto EntityManager puedes ejecutar todas las operaciones típicas con la BD sin escribir SQL. Todo lo que hagas tendrá una repercusión inmediata sobre la tabla de alumnos (o sobre la tabla que especifiques). Estas son las operaciones más habituales:</p>
+
+<p><strong><em>Guardar</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">guardarAlumno</span><span class="o">(</span><span class="nc">Alumno</span> <span class="n">alumno</span><span class="o">)</span> <span class="o">{</span>
+    <span class="n">em</span><span class="o">.</span><span class="na">persist</span><span class="o">(</span><span class="n">alumno</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong><em>Actualizar</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">Alumno</span> <span class="nf">actualizarAlumno</span><span class="o">(</span><span class="nc">Alumno</span> <span class="n">alumno</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">merge</span><span class="o">(</span><span class="n">alumno</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong><em>Eliminar</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">eliminarAlumno</span><span class="o">(</span><span class="nc">Long</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">Alumno</span> <span class="n">alumno</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">id</span><span class="o">);</span>
+    <span class="k">if</span> <span class="o">(</span><span class="n">alumno</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">em</span><span class="o">.</span><span class="na">remove</span><span class="o">(</span><span class="n">alumno</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1027-consultas-de-una-tabla">10.2.7. Consultas de una tabla</h3>
+
+<p>La consulta por ID, que es la más habitual, se hace fácilmente con el método find(). Para consultas más complejas, se utiliza createQuery() con un lenguaje llamado JPQL (Java Persistence Query Language) , que es una especie de SQL simplificado.</p>
+
+<p>Escapa al propósito de esta introducción a Hibernate explicar JPQL en detalle, pero lo utilizaremos para hacer consultas sencillas con la entidad Alumno:</p>
+
+<p><strong><em>Consultar por ID</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">Alumno</span> <span class="nf">buscarAlumno</span><span class="o">(</span><span class="nc">Long</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">id</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong><em>Consultar todos</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="nf">obtenerTodos</span><span class="o">()</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">createQuery</span><span class="o">(</span><span class="s">"FROM Alumno"</span><span class="o">,</span> <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">).</span><span class="na">getResultList</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong><em>Consultar con un WHERE</em></strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="nf">buscarAlumnosPorNombre</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombreBuscado</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">createQuery</span><span class="o">(</span><span class="s">"FROM Alumno a WHERE a.nombre = "</span><span class="o">,</span> <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">)</span>
+           <span class="o">.</span><span class="na">setParameter</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">,</span> <span class="n">nombreBuscado</span><span class="o">)</span>
+           <span class="o">.</span><span class="na">getResultList</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1028-consultas-de-varias-tablas-joins-carga-eager-vs-lazy">10.2.8. Consultas de varias tablas (JOINs): carga EAGER vs LAZY</h3>
+
+<p>Si necesitas cruzar tablas entre sí con JOIN, antes debes haber creado las entities adecuadamente para informar a Hibernate de cuáles son esas relaciones.</p>
+
+<p>Este tipo de consultas siempre recurren a JPQL, pero no necesitas hacer explícitos los campos del JOIN. Aquí un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="nf">buscarAlumnosConCurso</span><span class="o">()</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">createQuery</span><span class="o">(</span>
+        <span class="s">"SELECT a FROM Alumno a JOIN FETCH a.curso"</span><span class="o">,</span>
+        <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span>
+    <span class="o">).</span><span class="na">getResultList</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si, por lo que fuera, no hubiéramos especificado la relación en las entities, siempre puedes hacerla explícito al hacer JOIN añadiendo un WHERE (aunque no es lo habitual):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="nf">buscarAlumnosPorCurso</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombreCurso</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">createQuery</span><span class="o">(</span>
+        <span class="s">"SELECT a FROM Alumno a INNER JOIN a.curso c WHERE c.nombre = :nombre"</span><span class="o">,</span>
+        <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span>
+    <span class="o">)</span>
+    <span class="o">.</span><span class="na">setParameter</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">,</span> <span class="n">nombreCurso</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">getResultList</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong><em>Carga EAGER vs carga LAZY</em></strong></p>
+
+<p>Hibernate trata los JOINs de dos formas diferentes:</p>
+
+<ul>
+  <li><strong>Carga EAGER</strong>: al consultar una entidad, Hibernate se trae todos sus datos asociados desde otras tablas automáticamente. Por ejemplo, al consultar un Alumno se traería también todos sus cursos.</li>
+  <li><strong>Carga LAZY</strong>: al consultar una entidad, solo cargaría los datos de esa entidad. Los datos procedentes de otras tablas solo los consultaría cuando nuestro código los reclame.</li>
+</ul>
+
+<p>EAGER es más simple, pero se puede traer muchos datos innecesarios y hacer consultas gigantescas sin que nos demos cuenta. LAZY es más eficiente, pero si lo usas dentro de un bucle puede lanzar muchas consultas diferentes y al final tardar más que EAGER.</p>
+
+<p>Por defecto, las relaciones @ManyToOne y @OneToOne son EAGER y las @OneToMany y @ManyToMany son LAZY. Estos valores se pueden cambiar al declarar las entities o al hacer consultas individuales.</p>
+
+<p><strong><em>Ejecutar SQL real</em></strong></p>
+
+<p>En alguna ocasión (como con consultas muy, muy complejas, o si necesitas optimizar mucho una consulta) puede que te resulte necesario ejecutar código SQL convencional. No es lo más recomendable con Hibernate, pero, si alguna vez te hace falta, siempre puedes hacerlo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="nf">buscarPorNombreSQL</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="n">em</span><span class="o">.</span><span class="na">createNativeQuery</span><span class="o">(</span>
+        <span class="s">"SELECT * FROM alumno WHERE nombre = :nombre"</span><span class="o">,</span>
+        <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span>
+    <span class="o">)</span>
+    <span class="o">.</span><span class="na">setParameter</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">,</span> <span class="n">nombre</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">getResultList</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Esto es SQL real, no JPQL.</p>
+
+<h3 id="1029-ejemplo-completo">10.2.9. Ejemplo completo</h3>
+
+<p>Hemos ido viendo fragmentos de código Hibernate/JPA usando una entidad Alumno (para una tabla “alumnos”). Te dejo a continuación el código completo para implementar un CRUD para esta entidad con un interfaz de usuario en modo texto.</p>
+
+<p><strong>La estructura del proyecto</strong> sería esta:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>src/
+ ├── main/
+ │   ├── java/
+ │   │    └── com/ejemplo/
+ │   │         ├── Alumno.java   --&gt; Entidad Alumno
+ │   │         ├── JPAUtil.java  --&gt; Singleton para crear un solo EntityManagerFactory
+ │   │         └── Main.java     --&gt; CRUD de alumnos en modo texto
+ │   └── resources/
+ │         └── META-INF/
+ │              └── persistence.xml  --&gt; Configuración de la unidad de persistencia
+</code></pre></div></div>
+
+<p><strong>Entidad Alumno (Alumno.java)</strong></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">com.ejemplo</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>
+
+<span class="nd">@Entity</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+
+    <span class="nd">@Id</span>
+    <span class="nd">@GeneratedValue</span>
+    <span class="kd">private</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+
+    <span class="nd">@Column</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">ciclo</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Alumno</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="kd">public</span> <span class="nc">Long</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">id</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setNombre</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span> <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getCiclo</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">ciclo</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setCiclo</span><span class="o">(</span><span class="nc">String</span> <span class="n">ciclo</span><span class="o">)</span> <span class="o">{</span> <span class="k">this</span><span class="o">.</span><span class="na">ciclo</span> <span class="o">=</span> <span class="n">ciclo</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Alumno{id="</span> <span class="o">+</span> <span class="n">id</span> <span class="o">+</span> <span class="s">", nombre='"</span> <span class="o">+</span> <span class="n">nombre</span> <span class="o">+</span> <span class="s">"', ciclo='"</span> <span class="o">+</span> <span class="n">ciclo</span> <span class="o">+</span> <span class="s">"'}"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>persistence.xml</strong></p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;persistence</span> <span class="na">xmlns=</span><span class="s">"https://jakarta.ee/xml/ns/persistence"</span> <span class="na">version=</span><span class="s">"3.0"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;persistence-unit</span> <span class="na">name=</span><span class="s">"MiUnidadPersistencia"</span><span class="nt">&gt;</span>
+
+        <span class="nt">&lt;provider&gt;</span>org.hibernate.jpa.HibernatePersistenceProvider<span class="nt">&lt;/provider&gt;</span>
+
+        <span class="nt">&lt;class&gt;</span>com.ejemplo.Alumno<span class="nt">&lt;/class&gt;</span>
+
+        <span class="nt">&lt;properties&gt;</span>
+            <span class="c">&lt;!-- Base de datos H2 en memoria --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.driver"</span> <span class="na">value=</span><span class="s">"org.h2.Driver"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.url"</span> <span class="na">value=</span><span class="s">"jdbc:h2:mem:test"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.user"</span> <span class="na">value=</span><span class="s">"sa"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"jakarta.persistence.jdbc.password"</span> <span class="na">value=</span><span class="s">""</span><span class="nt">/&gt;</span>
+
+            <span class="c">&lt;!-- Hibernate --&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.dialect"</span> <span class="na">value=</span><span class="s">"org.hibernate.dialect.H2Dialect"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.hbm2ddl.auto"</span> <span class="na">value=</span><span class="s">"update"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;property</span> <span class="na">name=</span><span class="s">"hibernate.show_sql"</span> <span class="na">value=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
+        <span class="nt">&lt;/properties&gt;</span>
+
+    <span class="nt">&lt;/persistence-unit&gt;</span>
+<span class="nt">&lt;/persistence&gt;</span>
+</code></pre></div></div>
+
+<p><strong>JPAUtil.java (</strong>no obligatorio pero sí recomendable)</p>
+
+<p>Aquí implementaremos un patrón Singleton para asegurarnos de crear un solo EntityManagerFactory.</p>
+
+<p>Recuerda que EntityManagerFactory es un objeto pesado y costoso de crear y que tu aplicación solo debería usar uno compartido por toda la aplicación.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">com.ejemplo</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">JPAUtil</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">EntityManagerFactory</span> <span class="n">emf</span> <span class="o">=</span>
+            <span class="nc">Persistence</span><span class="o">.</span><span class="na">createEntityManagerFactory</span><span class="o">(</span><span class="s">"MiUnidadPersistencia"</span><span class="o">);</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="nc">EntityManager</span> <span class="nf">getEntityManager</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">emf</span><span class="o">.</span><span class="na">createEntityManager</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">close</span><span class="o">()</span> <span class="o">{</span>
+        <span class="n">emf</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>Main.java</strong> (CRUD completo por consola)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">com.ejemplo</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.List</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.Scanner</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="nc">Scanner</span> <span class="n">sc</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Scanner</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">in</span><span class="o">);</span>
+        <span class="nc">EntityManager</span> <span class="n">em</span> <span class="o">=</span> <span class="nc">JPAUtil</span><span class="o">.</span><span class="na">getEntityManager</span><span class="o">();</span>
+
+        <span class="kt">int</span> <span class="n">opcion</span><span class="o">;</span>
+
+        <span class="k">do</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"CRUD DE ALUMNOS - Ejemplo Hibernate/JPA"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"1. Crear alumno"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"2. Listar alumnos"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"3. Buscar alumno por ID"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"4. Actualizar alumno"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"5. Eliminar alumno"</span><span class="o">);</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"0. Salir"</span><span class="o">);</span>
+            <span class="n">opcion</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextInt</span><span class="o">();</span>
+            <span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">();</span>
+
+            <span class="k">switch</span> <span class="o">(</span><span class="n">opcion</span><span class="o">)</span> <span class="o">{</span>
+
+                <span class="k">case</span> <span class="mi">1</span><span class="o">:</span>
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Nombre: "</span><span class="o">);</span>
+                    <span class="nc">String</span> <span class="n">nombre</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">();</span>
+
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Ciclo: "</span><span class="o">);</span>
+                    <span class="nc">String</span> <span class="n">ciclo</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">();</span>
+
+                    <span class="nc">Alumno</span> <span class="n">a</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Alumno</span><span class="o">();</span>
+                    <span class="n">a</span><span class="o">.</span><span class="na">setNombre</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+                    <span class="n">a</span><span class="o">.</span><span class="na">setCiclo</span><span class="o">(</span><span class="n">ciclo</span><span class="o">);</span>
+
+                    <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">begin</span><span class="o">();</span>
+                    <span class="n">em</span><span class="o">.</span><span class="na">persist</span><span class="o">(</span><span class="n">a</span><span class="o">);</span>
+                    <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">commit</span><span class="o">();</span>
+
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Alumno creado: "</span> <span class="o">+</span> <span class="n">a</span><span class="o">);</span>
+                    <span class="k">break</span><span class="o">;</span>
+
+                <span class="k">case</span> <span class="mi">2</span><span class="o">:</span>
+                    <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">lista</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">createQuery</span><span class="o">(</span><span class="s">"FROM Alumno"</span><span class="o">,</span> <span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">).</span><span class="na">getResultList</span><span class="o">();</span>
+                    <span class="k">for</span> <span class="o">(</span><span class="nc">Alumno</span> <span class="n">a</span> <span class="o">:</span> <span class="n">lista</span><span class="o">)</span> <span class="o">{</span>
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span><span class="o">);</span>
+                    <span class="o">}</span>
+                    <span class="k">break</span><span class="o">;</span>
+
+                <span class="k">case</span> <span class="mi">3</span><span class="o">:</span>
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"ID: "</span><span class="o">);</span>
+                    <span class="nc">Long</span> <span class="n">idBuscar</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextLong</span><span class="o">();</span>
+
+                    <span class="nc">Alumno</span> <span class="n">alumnnoEncontrado</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">idBuscar</span><span class="o">);</span>
+                    <span class="k">if</span> <span class="o">(</span><span class="n">alumnnoEncontrado</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+                       <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">alumnnoEncontrado</span><span class="o">)</span>
+                    <span class="k">else</span>
+                       <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"No encontrado"</span><span class="o">);</span>
+                    <span class="k">break</span><span class="o">;</span>
+
+                <span class="k">case</span> <span class="mi">4</span><span class="o">:</span>
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"ID a actualizar: "</span><span class="o">);</span>
+                    <span class="nc">Long</span> <span class="n">idUpdate</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextLong</span><span class="o">();</span>
+                    <span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">();</span>
+
+                    <span class="nc">Alumno</span> <span class="n">alumnoUpdate</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">idUpdate</span><span class="o">);</span>
+
+                    <span class="k">if</span> <span class="o">(</span><span class="n">alumnoUpdate</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Nuevo nombre: "</span><span class="o">);</span>
+                        <span class="n">alumnoUpdate</span><span class="o">.</span><span class="na">setNombre</span><span class="o">(</span><span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">());</span>
+
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Nuevo ciclo: "</span><span class="o">);</span>
+                        <span class="n">alumnoUpdate</span><span class="o">.</span><span class="na">setCiclo</span><span class="o">(</span><span class="n">sc</span><span class="o">.</span><span class="na">nextLine</span><span class="o">());</span>
+
+                        <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">begin</span><span class="o">();</span>
+                        <span class="n">em</span><span class="o">.</span><span class="na">merge</span><span class="o">(</span><span class="n">alumnoUpdate</span><span class="o">);</span>
+                        <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">commit</span><span class="o">();</span>
+
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Actualizado: "</span> <span class="o">+</span> <span class="n">alumnoUpdate</span><span class="o">);</span>
+                    <span class="o">}</span> <span class="k">else</span> <span class="o">{</span>
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"No existe"</span><span class="o">);</span>
+                    <span class="o">}</span>
+                    <span class="k">break</span><span class="o">;</span>
+
+                <span class="k">case</span> <span class="mi">5</span><span class="o">:</span>
+                    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"ID a eliminar: "</span><span class="o">);</span>
+                    <span class="nc">Long</span> <span class="n">idDelete</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextLong</span><span class="o">();</span>
+
+                    <span class="nc">Alumno</span> <span class="n">alumnoDelete</span> <span class="o">=</span> <span class="n">em</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Alumno</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">idDelete</span><span class="o">);</span>
+
+                    <span class="k">if</span> <span class="o">(</span><span class="n">alumnoDelete</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                        <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">begin</span><span class="o">();</span>
+                        <span class="n">em</span><span class="o">.</span><span class="na">remove</span><span class="o">(</span><span class="n">alumnoDelete</span><span class="o">);</span>
+                        <span class="n">em</span><span class="o">.</span><span class="na">getTransaction</span><span class="o">().</span><span class="na">commit</span><span class="o">();</span>
+
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Eliminado"</span><span class="o">);</span>
+                    <span class="o">}</span> <span class="k">else</span> <span class="o">{</span>
+                        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"No existe"</span><span class="o">);</span>
+                    <span class="o">}</span>
+                    <span class="k">break</span><span class="o">;</span>
+            <span class="o">}</span>
+
+        <span class="o">}</span> <span class="k">while</span> <span class="o">(</span><span class="n">opcion</span> <span class="o">!=</span> <span class="mi">0</span><span class="o">);</span>
+
+        <span class="n">em</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="nc">JPAUtil</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="n">sc</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="10210-por-qué-hibernatejpa-es-mejor-que-el-dao-tradicional">10.2.10. ¿Por qué Hibernate/JPA es mejor que el DAO tradicional?</h3>
+
+<p>Hay varias razones de peso por las que usar Hibernate es mejor que el DAO tradicional:</p>
+
+<ul>
+  <li><strong>Refactorización</strong>: Si mañana cambias el nombre de un atributo en Java, JPA actualiza el esquema de la base de datos por ti.</li>
+  <li><strong>Independencia del motor</strong>: Si hoy usas MySQL y mañana la empresa te pide cambiar a Oracle o PostgreSQL, solo cambias una línea en el persistence.xml. Tu código Java no cambia ni una coma.</li>
+  <li><strong>Productividad</strong>: Como habéis visto, pasar de un objeto a un registro en la base de datos es ahora cuestión de una sola línea: em.persist(objeto).</li>
+</ul>
+:ET

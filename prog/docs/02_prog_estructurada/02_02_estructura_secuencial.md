@@ -13,7 +13,7 @@ La estructura secuencial es aquélla en la que una acción sigue a otra (en secu
 
 La estructura secuencial, por lo tanto, es la más simple de las tres estructuras permitidas. A continuación vemos su representación mediante diagrama de flujo y Java:
 
-![Diagrama de flujo - Secuencial](../../assets/images/image_3_1.png)
+![Diagrama de flujo - Secuencial](../../assets/images/02_secuencial_diagrama.png)
 
 **Ejemplo:** Vamos a escribir un algoritmo completamente secuencial que calcule la suma de dos números, a y b.
 
@@ -32,5 +32,5 @@ public class Suma {
 
 Podemos dibujar el algoritmo anterior con un **diagrama de flujo** para observar la estructura secuencial (de arriba a abajo) de manera más visual:
 
-![Diagrama de flujo - Acciones secuenciales](../../assets/images/image_3_2.png)
+![Diagrama de flujo - Acciones secuenciales](../../assets/images/02_secuencial_ejemplo_suma.png)
 

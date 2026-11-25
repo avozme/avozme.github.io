@@ -33,7 +33,7 @@ if (condicion) {
 
 Y gráficamente se suele representar así:
 
-![Diagrama de flujo - Condicional Simple](../../assets/images/image_4_1.png)
+![Diagrama de flujo - Condicional Simple](../../assets/images/02_condicional_simple.png)
 
 La condición que aparece detrás de `if` es siempre una expresión lógica, es decir, una expresión cuyo resultado es "verdadero" o "falso". Si el resultado es verdadero, entonces se ejecutan las acciones situadas entre `{` y `}`. Si es falso, se saltan las acciones y se prosigue por la siguiente instrucción (lo que haya debajo de la llave de cierre).
 
@@ -70,7 +70,7 @@ if (condicion) {
 }
 ```
 
-![Diagrama de flujo - Condicional Doble](../../assets/images/image_5_1.png)
+![Diagrama de flujo - Condicional Doble](../../assets/images/02_condicional_doble.png)
 
 En esta forma, la instrucción funciona del siguiente modo: si el resultado de la condición es verdadero, entonces se ejecutan las acciones de la primera parte, es decir, las `acciones-1`. Si es falso, se ejecutan las acciones de la parte `else`, es decir, las `acciones-2`.
 
@@ -130,7 +130,7 @@ Su funcionamiento es el siguiente: se evalúa `expresion`, que en esta ocasión 
 
 Lo podemos mostrar gráficamente como un diagrama:
 
-![Diagrama de flujo - Condicional Múltiple](../../assets/images/image_6_1.png)
+![Diagrama de flujo - Condicional Múltiple](../../assets/images/02_condicional_multiple.png)
 
 **Ejemplo:** Construyamos un algoritmo que escriba los nombres de los días de la semana en función del valor de una variable entera llamada `dia`. Su valor se introducirá por teclado. Los valores posibles de la variable `dia` serán del 1 al 7: cualquier otro valor debe producir un error.
 

@@ -1,0 +1,103 @@
+I"�,<h2 class="no_toc" id="113-crear-un-proyecto-spring-boot">11.3. Crear un proyecto Spring Boot</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1131-generación-del-proyecto-con-spring-initializr" id="markdown-toc-1131-generación-del-proyecto-con-spring-initializr">11.3.1. Generación del proyecto con Spring Initializr</a></li>
+  <li><a href="#1132-dependencias-habituales-en-aplicaciones-backend" id="markdown-toc-1132-dependencias-habituales-en-aplicaciones-backend">11.3.2. Dependencias habituales en aplicaciones backend</a></li>
+  <li><a href="#1133-ssr-o-spa-el-motor-de-plantillas-thymeleaf" id="markdown-toc-1133-ssr-o-spa-el-motor-de-plantillas-thymeleaf">11.3.3. ¿SSR o SPA? El motor de plantillas Thymeleaf</a></li>
+  <li><a href="#1134-estructura-básica-del-proyecto" id="markdown-toc-1134-estructura-básica-del-proyecto">11.3.4. Estructura básica del proyecto</a></li>
+  <li><a href="#1135-la-clase-principal-de-la-aplicación" id="markdown-toc-1135-la-clase-principal-de-la-aplicación">11.3.5. La clase principal de la aplicación</a></li>
+  <li><a href="#1136-inversion-of-control-ioc" id="markdown-toc-1136-inversion-of-control-ioc">11.3.6. Inversion of Control (IoC)</a></li>
+</ul>
+
+<p>Crear un proyecto nuevo con Spring Boot, como hemos dicho, es muy rápido, y en pocos minutos podemos tener una aplicación lista para ejecutarse.</p>
+
+<p>En esta sección veremos cómo se crea un proyecto Spring Boot típico, qué elementos contiene y cuál es el papel de la clase principal que inicia la aplicación.</p>
+
+<h3 id="1131-generación-del-proyecto-con-spring-initializr">11.3.1. Generación del proyecto con Spring Initializr</h3>
+
+<p>La forma más habitual de crear un proyecto Spring Boot es utilizando <strong>Spring Initializr</strong>, una herramienta que permite generar automáticamente la estructura básica de un proyecto. Podemos lanzarla desde la línea de comandos o en su versión online (https://start.spring.io/). O, más fácil aún, ejecutarla desde nuestro entorno de desarrollo como <strong>IntelliJ IDEA</strong> o <strong>Visual Studio Code</strong>.</p>
+
+<p>El funcionamiento de Sprint Initializr es bastante sencillo: te hace algunas preguntas sobre tu aplicación y genera un proyecto listo para descargar o abrir en el entorno de desarrollo.</p>
+
+<p>Entre los datos que tendremos que indicar están el nombre del proyecto, el grupo o paquete base, la versión de Java y, sobre todo, las <strong>dependencias</strong> que queremos incluir. Estas dependencias determinarán qué tipo de aplicación vamos a construir.</p>
+
+<h3 id="1132-dependencias-habituales-en-aplicaciones-backend">11.3.2. Dependencias habituales en aplicaciones backend</h3>
+
+<p>Para el ejemplo que construiremos más adelante, utilizaremos estas dependencias comunes en aplicaciones backend con Spring Boot (es decir, esto es lo que le diremos a Spring Initializr que vamos a necesitar):</p>
+
+<ul>
+  <li><strong>Spring Web</strong>: Esta dependencia incluye todo lo necesario para crear aplicaciones web y APIs REST. Añade las herramientas que permiten definir rutas HTTP, recibir peticiones y devolver respuestas en formato JSON.</li>
+  <li><strong>Spring Data JPA</strong>: Esta dependencia proporciona integración con JPA (Java Persistence API), una tecnología que facilita el acceso a bases de datos relacionales. Gracias a Spring Data JPA es posible trabajar con bases de datos utilizando objetos Java, evitando gran parte del código repetitivo asociado a las consultas SQL.</li>
+  <li><strong>H2 o MySQL</strong>: También necesitaremos una base de datos. Para proyectos pequeños o pruebas suele utilizarse H2, una base de datos muy ligera que puede ejecutarse dentro del propio proyecto. En aplicaciones más reales es habitual utilizar sistemas como MySQL u otros gestores de bases de datos relacionales.</li>
+  <li><strong>Thymeleaf</strong>: Fundamental para renderizar el HTML en el lado del servidor y construir una aplicación SSR 100% funcional por sí misma, sin ningún componente adicional en el lado del cliente (ver explicación en el apartado siguiente)</li>
+  <li><strong>Lombok (opcional)</strong>: Lombok es una librería que ayuda a reducir código repetitivo en las clases Java. Por ejemplo, puede generar automáticamente métodos como getters, setters o constructores. No es imprescindible para trabajar con Spring Boot, pero puede resultar útil para simplificar algunas clases.</li>
+</ul>
+
+<h3 id="1133-ssr-o-spa-el-motor-de-plantillas-thymeleaf">11.3.3. ¿SSR o SPA? El motor de plantillas Thymeleaf</h3>
+
+<p>Las aplicaciones web puede funcionar de tres formas principalmente:</p>
+
+<ul>
+  <li><strong>Aplicación SSR</strong> (Server-Side Rendering): el servidor hace todo el trabajo y genera el HTML que se verá en el cliente. Es la forma clásica y más sencilla para aprender.</li>
+  <li><strong>Aplicación SPA</strong> (Sigle Page Application): el servidor solo envía datos al navegador web, que se encarga de renderizarlos y “montarlos” para que se vean bien con Javascript o algún framework como Angular, React o Vue. Es la forma que ha estado de moda desde 2015, más o menos, porque resulta más interactiva para el usuario. Pero estas aplicaciones son más difíciles de montar y mantener.</li>
+  <li><strong>Enfoque híbrido</strong>: en la actualidad, se está imponiendo un enfoque híbrido, en el que la página se “monta” en el servidor pero se renderiza en el cliente.</li>
+</ul>
+
+<p>Durante el segundo curso trabajarás con los tres enfoques pues, de hecho, ese es el propósito principal de segundo curso. Para esta primera aproximación, construiremos una aplicación SSR, que es la manera más fácil de crear una webapp 100% funcional sin complicarnos demasiado (y sigue siendo, además, una solución completamente profesional)</p>
+
+<p>Pues bien, para renderizar el HTML en el servidor necesitamos <strong>Thymeleaf</strong>, un componente de Spring Boot que se encarga de ello. Por eso debes incluirlo como dependencia al crear el proyecto. En cambio, si tu proyecto fuera de tipo SPA, Thymeleaf no te haría falta para nada, pero necesitarías crear un segundo proyecto en paralelo con Angular, React o Vue para poder ver las pantallas de tu aplicación.</p>
+
+<h3 id="1134-estructura-básica-del-proyecto">11.3.4. Estructura básica del proyecto</h3>
+
+<p>Una vez generado el proyecto, veremos que tiene una estructura bastante clara.</p>
+
+<p><strong>src/main/java</strong></p>
+
+<p>Aquí está <strong>todo el código fuente en Java</strong> de la aplicación: entidades, controladores, servicios, repositorios, etc.</p>
+
+<p><strong>src/main/resources</strong></p>
+
+<p>Aquí se almacenan el resto de recursos: archivos de configuración, plantillas, imágenes o cualquier otro recurso necesario.</p>
+
+<p>Si nuestra aplicación es de tipo SSR (como, de hecho, es nuestro caso), aquí se almacenarán también las <strong>vistas HTML</strong>.</p>
+
+<p>Uno de los archivos más importantes que aparece también aquí es <strong>application.properties.</strong> Se utiliza para definir los parámetros de configuración de la aplicación, como el puerto del servidor web, la conexión con la base de datos u otras propiedades específicas de Spring. Aunque en proyectos sencillos puede tener muy pocas líneas, en aplicaciones más grandes puede llegar a contener bastante configuración.</p>
+
+<h3 id="1135-la-clase-principal-de-la-aplicación">11.3.5. La clase principal de la aplicación</h3>
+
+<p>Dentro del proyecto encontraremos también una <strong>clase especial</strong> que actúa como <strong>punto de entrada</strong> de la aplicación. Un <strong>ejemplo típico</strong> sería el siguiente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@SpringBootApplication</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">AplicacionApplication</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">SpringApplication</span><span class="o">.</span><span class="na">run</span><span class="o">(</span><span class="nc">AplicacionApplication</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">args</span><span class="o">);</span>
+    <span class="o">}</span>
+
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>A primera vista puede parecer una clase Java normal con un método main(). Sin embargo, esta clase tiene un papel muy importante. La anotación <strong>@SpringBootApplication</strong> indica a Spring que esta es la clase principal del proyecto y que desde aquí debe iniciarse el entorno de Spring Boot.</p>
+
+<p>Observa que, cuando ejecutamos el método main(), se llama al método <strong>SpringApplication.run(…)</strong>. Este método arranca todo el sistema de Spring Boot: inicia el servidor web embebido, analiza las clases del proyecto, crea los objetos necesarios y conecta entre sí los distintos componentes de la aplicación.</p>
+
+<p>En otras palabras, Spring arranca la aplicación por nosotros y prepara todo el entorno necesario para que funcione.</p>
+
+<h3 id="1136-inversion-of-control-ioc">11.3.6. Inversion of Control (IoC)</h3>
+
+<p>La <strong>inversión de control</strong> o <strong>IoC</strong> es un comportamiento muy importante en el funcionamiento de Spring. Vamos a explicarla de manera sencilla.</p>
+
+<p>En una aplicación Java tradicional, nosotros solemos crear los objetos manualmente. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">UsuarioDAO</span> <span class="n">dao</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">UsuarioDAO</span><span class="o">();</span>
+<span class="nc">UsuarioService</span> <span class="n">servicio</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">UsuarioService</span><span class="o">(</span><span class="n">dao</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>El propio código decide cuándo y cómo se crean los objetos, y también se encarga de conectarlos entre sí.</p>
+
+<p><strong>En Spring, el enfoque es diferente</strong>. En lugar de que el programador cree los objetos manualmente, <strong>es el framework quien se encarga de hacerlo</strong>. Spring analiza las clases del proyecto, crea las instancias necesarias y las conecta automáticamente.</p>
+
+<p>Esto significa que, en lugar de preocuparnos por construir y enlazar todos los componentes de la aplicación, podemos centrarnos en definir qué hace cada parte del sistema. Spring se ocupa del resto. Esto es lo que se conoce como “inversion of control” o IoC: el control sobre qué objetos se crean y en qué orden pasa de manos del programador a manos del framework.</p>
+
+<p>Esta idea, que puede parecer un poco abstracta al principio, es una de las claves del funcionamiento de Spring Boot y de muchos frameworks modernos. En las siguientes secciones veremos cómo se aplica en la práctica cuando empezamos a construir los distintos componentes de nuestra aplicación.</p>
+:ET

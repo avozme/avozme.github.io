@@ -1,0 +1,102 @@
+I"n%<h2 class="no_toc" id="93-procesamiento-en-java-de-archivos-secuenciales">9.3. Procesamiento en Java de archivos secuenciales</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#931-escritura" id="markdown-toc-931-escritura">9.3.1. Escritura</a></li>
+  <li><a href="#932-lectura" id="markdown-toc-932-lectura">9.3.2. Lectura</a></li>
+  <li><a href="#933-búsqueda" id="markdown-toc-933-búsqueda">9.3.3. Búsqueda</a></li>
+  <li><a href="#934-borrado" id="markdown-toc-934-borrado">9.3.4. Borrado</a></li>
+  <li><a href="#935-modificación" id="markdown-toc-935-modificación">9.3.5. Modificación</a></li>
+</ul>
+
+<p>En este apartado vamos a estudiar la <strong>implementación en Java</strong> de los algoritmos que habitualmente se utilizan para procesar los archivos secuenciales.</p>
+
+<h3 id="931-escritura">9.3.1. Escritura</h3>
+
+<p>Los registros, en un archivo secuencial, <strong>se añaden siempre al final</strong>.</p>
+
+<p>Una vez abierto un archivo, se usan <strong>sucesivas llamadas al método de escritura</strong> para insertar los datos (si el archivo es binario) o los caracteres (si es de texto). Ten en cuenta que los datos <strong>se grabarán en el archivo exactamente en el mismo orden en el que los escribas</strong>.</p>
+
+<p>Las clases que debes usar dependen de la naturaleza del problema y de las preferencias del programador, pero recuerda que, en general:</p>
+
+<ul>
+  <li><strong>FileOutputStream</strong> y <strong>FileInputStream</strong> sirven para E/S <strong>binaria</strong> sencilla (flujos de bytes). Si deseas escribir registros complejos, puedes usarla también, formateando los registros como colecciones de bytes, pero es más cómo optar por usarlas conjuntamente con <strong>DataOutputStream</strong> y <strong>DataInputStream</strong> (E/S de tipos primitivos) o con <strong>ObjectOutputStream</strong> y <strong>ObjectInputStream</strong> (serialización de objetos)</li>
+  <li><strong>FileWriter</strong> y <strong>FileReader</strong> sirven para E/S de caracteres.</li>
+  <li>Finalmente, la clase <strong>File</strong> sirve de apoyo a todas ellas (todos los flujos pueden crearse a partir de un File), y para operaciones con ficheros y directorios (crear, borrar, renombrar, etc)</li>
+</ul>
+
+<p>Para escribir los datos usaremos siempre el método write() de la clase correspondiente, por ejemplo:</p>
+
+<ul>
+  <li><strong>write</strong>(byte b) (si usamos FileOutputStream)</li>
+  <li><strong>write</strong>(String s) (si usamos FileWriter)</li>
+</ul>
+
+<p>Estos métodos añaden la información a continuación del último dato escrito, es decir, en forma secuencial.</p>
+
+<h3 id="932-lectura">9.3.2. Lectura</h3>
+
+<p>Cuando se abre un archivo secuencial, el <strong>cursor de lectura</strong> se sitúa siempre <strong>en el primer byte</strong> del archivo.</p>
+
+<p><strong>Cada vez que se lea un dato, el cursor de lectura se desplaza</strong> automáticamente tantos bytes adelante como se hayan leído. Las lecturas se pueden continuar haciendo <strong>hasta que se alcance el final del archivo</strong>.</p>
+
+<p>Por eso, la lectura de archivos secuenciales suele aparecer como <strong>un bucle</strong> en el que la condición de salida es haber alcanzado el <strong>fin de fichero</strong>.</p>
+
+<p>Para comprobar el fin de fichero podemos usar el método available(), si está disponible en nuestra clase (nos dirá cuántos bytes restan por leer en el fichero), o comprobar el valor devuelto por read(), que será -1 o null en caso de haber llegado al EOF, como en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code>      <span class="n">fis</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">file</span><span class="o">);</span>
+      <span class="kt">byte</span> <span class="n">content</span><span class="o">;</span>
+      <span class="k">while</span> <span class="o">((</span><span class="n">content</span> <span class="o">=</span> <span class="n">fis</span><span class="o">.</span><span class="na">read</span><span class="o">())</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">((</span><span class="kt">char</span><span class="o">)</span><span class="n">content</span><span class="o">);</span>
+      <span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="933-búsqueda">9.3.3. Búsqueda</h3>
+
+<p>En un archivo secuencial <strong>el único método de búsqueda posible es el secuencial</strong>, es decir, que hay que <strong>leer todos los registros</strong>, partiendo del primero, hasta encontrar el que buscamos.</p>
+
+<p>En el siguiente fragmento recorreremos un archivo de forma secuencial buscando el carácter “X” mayúscula. Si lo encontramos, diremos en qué posición del archivo se encuentra su primera ocurrencia y terminaremos.</p>
+
+<p>Observa que, cuando el carácter no se encuentra, <strong>es necesario recorrer todo el archivo</strong> antes de determinar que el dato no está en el mismo. Este es un problema de la búsqueda secuencial.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code>      <span class="n">fis</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">file</span><span class="o">);</span>
+      <span class="kt">byte</span> <span class="n">content</span><span class="o">;</span>
+      <span class="kt">int</span> <span class="n">pos</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+      <span class="kt">boolean</span> <span class="n">encontrado</span> <span class="o">=</span> <span class="kc">false</span><span class="o">;</span>
+      <span class="k">while</span> <span class="o">(((</span><span class="n">content</span> <span class="o">=</span> <span class="n">fis</span><span class="o">.</span><span class="na">read</span><span class="o">())</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="o">))</span> <span class="o">&amp;&amp;</span> <span class="o">(</span><span class="n">encontrado</span> <span class="o">==</span> <span class="kc">false</span><span class="o">))</span>
+      <span class="o">{</span>
+        <span class="k">if</span> <span class="o">((</span><span class="kt">char</span><span class="o">)</span><span class="n">content</span> <span class="o">==</span> <span class="s">"X"</span><span class="o">)</span>
+        <span class="o">{</span>
+           <span class="kt">boolean</span> <span class="n">encontrado</span> <span class="o">=</span> <span class="kc">true</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="n">pos</span><span class="o">++;</span>
+      <span class="o">}</span>
+      <span class="k">if</span> <span class="o">(</span><span class="n">encontrado</span><span class="o">)</span>
+      <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hemos encontrado el carácter X"</span><span class="o">);</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Posición: "</span> <span class="o">+</span> <span class="n">pos</span><span class="o">);</span>
+      <span class="o">}</span>
+      <span class="k">else</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El carácter X no está en este fichero"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h3 id="934-borrado">9.3.4. Borrado</h3>
+
+<p>El borrado (de registros dentro del fichero, no de ficheros completos) es una <strong>operación problemática</strong> en ficheros secuenciales.</p>
+
+<p>Lo habitual es <strong>reconstruir el fichero por completo</strong>, prescindiendo del dato que se quiere borrar. Es decir:</p>
+
+<ul>
+  <li><strong>Crear un segundo archivo</strong> secuencial.</li>
+  <li><strong>Copiar en nuevo fichero todos los registros</strong> del archivo original <strong>excepto el que se pretende borrar</strong>.</li>
+  <li><strong>Borrar el archivo original</strong></li>
+  <li><strong>Renombrar el archivo nuevo</strong> con el nombre que tenía el original</li>
+</ul>
+
+<p>Como puedes imaginarte, este método, aunque funciona, <strong>es muy lento</strong>, sobre todo si el archivo es largo, por lo que es poco aconsejable usar acceso secuencial si se van a producir borrados de datos con frecuencia.</p>
+
+<h3 id="935-modificación">9.3.5. Modificación</h3>
+
+<p>En los archivos secuenciales sólo puede escribirse al final del archivo. Por lo tanto, para modificar un registro hay que actuar de forma similar al primer método de borrado: <strong>creando un segundo archivo</strong> en el que se <strong>copiarán todos los registros</strong> exactamente igual que en el archivo original, <strong>excepto el que se pretende cambiar</strong>.</p>
+
+<p>Para hacer una modificación directamente sobre los datos existentes necesitamos acceso directo y no solo secuencial.</p>
+:ET

@@ -1,0 +1,103 @@
+I"m<h2 class="no_toc" id="apéndice-6-los-ficheros-jar-y-la-distribución-de-aplicaciones-java">Apéndice 6. Los ficheros JAR y la distribución de aplicaciones Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#los-ficheros-jar" id="markdown-toc-los-ficheros-jar">Los ficheros JAR</a></li>
+  <li><a href="#distribución-de-aplicaciones-java" id="markdown-toc-distribución-de-aplicaciones-java">Distribución de aplicaciones Java</a></li>
+</ul>
+
+<h3 id="los-ficheros-jar">Los ficheros JAR</h3>
+
+<p>Los programas que hemos hecho hasta ahora han sido pequeños tirando a minúsculos, pero, cuando una aplicación crece, el número de ficheros fuente que necesita empieza a dispararse inquietantemente. Entonces trasladar todo ese código fuente de una máquina a otra puede ser un problema.</p>
+
+<p>Para solucionarlo se crearon los archivos JAR. Son, simple y llanamente, archivos comprimidos, como los ZIP o los RAR, que incorporan en sus tripas todos los ficheros .java, .class, la estructura de directorios y cuantas cosas haya en tu carpeta de trabajo.</p>
+
+<p>Vamos a ver cómo se trabaja con los ficheros JAR desde una consola de texto. Por supuesto, los IDEs incorporan herramientas para obviar todos estos farragosos comandos, muchas veces ayudados por gestores de proyectos como Maven o Gradle, de los que hablaremos más adelante.</p>
+
+<p>Sin embargo, te aconsejamos que, las primeras veces, construyas el JAR con tus propias manos por las razones que te hemos dado ya: aprenderás qué es lo que sucede en realidad sin que el IDE o el gestor de proyectos te lo oculte.</p>
+
+<p><strong>Crear un JAR</strong></p>
+
+<p>Para crear, por ejemplo, un fichero hola.jar que contenga el archivo holamundo.class, escribimos:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar cfv hola.jar holamundo.class
+</code></pre></div></div>
+
+<p>Si queremos incluir todos los ficheros del directorio (y, si hay subdirectorios, se añadirán también):</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar cfv hola.jar <span class="k">*</span>
+</code></pre></div></div>
+
+<p><strong>Agregar ficheros a un JAR</strong></p>
+
+<p>Para agregar, digamos, un adiosmundo.class a un fichero hola.jar que ya existe, se usa el mismo comando que antes:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar cfv hola.jar adiosmundo.class
+</code></pre></div></div>
+
+<p><strong>Ver el contenido de un JAR:</strong></p>
+
+<p>Esto mostrará la lista de archivos contenidos en un JAR:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar tfv hola.jar
+</code></pre></div></div>
+
+<p><strong>Extraer los ficheros de un JAR:</strong></p>
+
+<p>Esto extraerá todos los ficheros:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar xfv hola.jar
+</code></pre></div></div>
+
+<p>Y esto extraerá solo el fichero holamundo.class:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>jar xfv hola.jar holamundo.class
+</code></pre></div></div>
+
+<p><strong>Ejecutar la aplicación contenida en un JAR</strong></p>
+
+<p>Si tienes una aplicación completa en un JAR, puedes ejecutarla sin necesidad de extraerla, así:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>java <span class="nt">-cp</span> hola.jar clasemain
+</code></pre></div></div>
+
+<h3 id="distribución-de-aplicaciones-java">Distribución de aplicaciones Java</h3>
+
+<p>Las aplicaciones Java, una vez terminadas y compiladas, suelen distribuirse en forma de archivos JAR (aunque hay otras alternativas, como los archivos WAR o los EAR).</p>
+
+<p>Sin embargo, un archivo JAR no es directamente ejecutable, sino que necesita la máquina virtual Java para interpretarlo. Por lo tanto, el proceso de distribución de una aplicación Java es ligeramente distinto del de otros lenguajes:</p>
+
+<p><strong>1. Transfiere el archivo JAR</strong> al ordenador donde quieres ejecutarlo.</p>
+
+<p><strong>2. Asegúrate de que el ordenador de destino tiene instalado Java</strong>. Basta con la <strong>JRE</strong> (el runtime de Java). No es necesario el JDK (el kit de desarrollo). Casi todos los sistemas operativos modernos llevan un JRE por defecto instalado y, si no, es fácil instalarlo desde los propios repositorios del sistema.</p>
+
+<p><strong>3. Ejecuta el JAR</strong>. Hay dos formas de hace esto:</p>
+
+<p>Define en tu JAR un archivo MANIFEST.MF donde especifiques cuál es la clase principal. En ese caso, basta con que ejecutes el comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>java <span class="nt">-jar</span> tuArchivo.jar
+</code></pre></div></div>
+
+<p>Si no tienes MANIFEST.MF, debes especificar la clase principal:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>java <span class="nt">-cp</span> miApp.jar com.ejemplo.Main
+</code></pre></div></div>
+
+<p>El archivo MANIFEST.MF es un simple archivo de texto con un aspecto como este:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Manifest-Version: 1.0
+Main-Class: com.ejemplo.Main
+Class-Path: lib/dependencia1.jar lib/dependencia2.jar
+</code></pre></div></div>
+
+<p>(Los gestores de proyectos como Maven o Gradle pueden generar tu MANIFEST.MF por ti)</p>
+
+<p><strong>4. Cuidado con las dependencias</strong>. Este es el punto donde más fallos ocurren. Si tu app depende de otras librerías, incluirlas en el classpath del sistema de destino o usar un “fat JAR” (un JAR que incluye todas las librerías adicionales que tu programa usa)</p>
+
+<p>Herramientas como Maven o Gradle pueden generarte estos JARs completos o “fat JAR”.</p>
+
+<p><strong>5. Compatibilidad de versiones</strong>. La versión de Java en destino sea igual o superior a la usada para compilar.</p>
+
+<p><strong>6. (Opcional) Ejecutar con doble clic</strong>. En algunos sistemas pueden asociarse los archivos JAR al comando “java”, por lo que, si el JAR incluye MANIFEST.MF, puede ejecutarse con un simple doble clic.</p>
+
+<p>También es posible empaquetar el JAR en un ejecutable (por ejemplo, en un .exe o un instalador .msi de Windows). Hay herramientas externas a Java para hacer esto, pero exceden los propósitos de esta introducción.</p>
+:ET

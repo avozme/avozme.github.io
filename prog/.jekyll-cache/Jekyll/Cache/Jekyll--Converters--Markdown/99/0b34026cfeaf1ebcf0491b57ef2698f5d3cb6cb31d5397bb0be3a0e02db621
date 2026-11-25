@@ -1,0 +1,102 @@
+I"�#<h2 class="no_toc" id="71-más-sobre-excepciones">7.1. Más sobre excepciones</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#711-delegación-de-excepciones" id="markdown-toc-711-delegación-de-excepciones">7.1.1. Delegación de excepciones</a></li>
+  <li><a href="#712-crear-nuestras-propias-excepciones" id="markdown-toc-712-crear-nuestras-propias-excepciones">7.1.2. Crear nuestras propias excepciones</a></li>
+</ul>
+
+<p>Hasta ahora, hemos manejado las excepciones cuando Java nos ha obligado a ello, pero quedan algunas cosas que decir sobre excepciones.</p>
+
+<p>Para empezar, en Java existen dos tipos de excepciones:</p>
+
+<ul>
+  <li><strong>Excepciones verificadas (checked exceptions):</strong> Estas son las excepciones que el compilador de Java obliga a manejar. El programador debe atrapar estas excepciones utilizando un bloque <em>try-catch</em> (aunque hay una forma de evitarlo que veremos enseguida). Si no se maneja adecuadamente, el código no compilará. Ejemplos comunes de excepciones verificadas son IOException, SQLException o ClassNotFoundException.</li>
+  <li><strong>Excepciones no verificadas (Unchecked exceptions):</strong> Estas son las excepciones que no es obligatorio manejar. Son subclases de RuntimeException y no son chequeadas por el compilador, lo que significa que el programador no tiene que capturarlas obligatoriamente. Ejemplos comunes de excepciones no verificadas son NullPointerException, ArrayIndexOutOfBoundsException o ArithmeticException.</li>
+</ul>
+
+<h3 id="711-delegación-de-excepciones">7.1.1. Delegación de excepciones</h3>
+
+<p>Las excepciones verificadas (las que deben manejarse obligatoriamente) pueden <strong>delegarse</strong>. Es decir, un método que, en principio, está obligado a manejar una excepción puede decidir que sea otro método quien se encargue en realidad de hacerlo.</p>
+
+<p>Por ejemplo, observa este código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">metodo1</span><span class="o">()</span> <span class="o">{</span>
+   <span class="k">try</span> <span class="o">{</span>
+      <span class="n">metodo2</span><span class="o">();</span>
+   <span class="o">}</span>
+   <span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="c1">// Manejador de la excepción producida en metodo2</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">public</span> <span class="kt">void</span> <span class="nf">metodo2</span><span class="o">()</span> <span class="kd">throws</span> <span class="nc">Exception</span> <span class="o">{</span>
+   <span class="c1">// Operaciones que pueden provocar una excepción</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El método2() realiza operaciones que pueden provocar una excepción verificada y, en principio, debería tener un bloque try-catch para manejarla. Peeero observa la declaración del método. ¿Ves la palabra throws? Eso signfica que este método está delegando el manejo de la excepción en el método que lo invocó, es decir, en método1().</p>
+
+<p>Y, si miras el método1(), verás como allí, efectivamente, sí que está el bloque try-catch que debía haber estado en método2().</p>
+
+<p>Al final, una excepción verificada debe manejarse en alguna parte, pero puede ser que nos convenga delegar ese manejo en otro método de orden superior.</p>
+
+<h3 id="712-crear-nuestras-propias-excepciones">7.1.2. Crear nuestras propias excepciones</h3>
+
+<p>Otra cosa interesante sobre las excepciones es que podemos <strong>crear nuestra propia clase de excepciones</strong> y lanzarlas cuando corresponda.</p>
+
+<p>Observa este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MiExcepcion</span> <span class="kd">extends</span> <span class="nc">Exception</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="nf">MiExcepcion</span><span class="o">()</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">MiExcepcion</span><span class="o">(</span><span class="nc">String</span> <span class="n">mensaje</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">mensaje</span><span class="o">);</span>
+    <span class="o">}</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getMessage</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Se ha producido una excepción de tipo MiExcepcion"</span><span class="o">;</span>
+    <span class="o">}</span>
+    <span class="o">...</span><span class="na">etc</span><span class="o">...</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>La clase MiExcepcion hereda de Exception (como podría heredar de algún tipo concreto de excepción, como IOException, por ejemplo). De hecho, sus constructores llaman a los constructores de Exception. Podríamos añadir métodos adicionales para nuestra excepción si no necesitamos.</p>
+
+<p>El ejemplo anterior podemos optimizarlo, conservando el mensaje que establece getMessage() pero sin tener que implementar dicho método:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MiExcepcion</span> <span class="kd">extends</span> <span class="nc">Exception</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="nf">MiExcepcion</span><span class="o">(</span><span class="nc">String</span> <span class="n">mensaje</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">mensaje</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">MiExcepcion</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">(</span><span class="s">"Se ha producido una excepción de tipo MiExcepcion"</span><span class="o">);</span>
+    <span class="o">}</span>
+    <span class="o">...</span><span class="na">etc</span><span class="o">...</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En este caso, <em>this</em> representa al constructor <em>MiExcepcion(String mensaje)</em> pasándole el texto del mensaje, que lo envía al constructor de Exception (<em>super</em>). Así también podemos establecer el mensaje de nuestra excepción.</p>
+
+<p>Posteriormente, podemos crear métodos que, en caso de error de ejecución, lo manejen lanzando esta nueva excepción:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+   <span class="k">try</span> <span class="o">{</span>
+      <span class="n">miMetodo</span><span class="o">();</span>
+   <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">MiExcepcion</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="c1">// Este método puede lanzar la excepción MiExcepcion</span>
+<span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">miMetodo</span><span class="o">()</span> <span class="kd">throws</span> <span class="nc">MiExcepcion</span> <span class="o">{</span>
+   <span class="k">if</span> <span class="o">(</span><span class="n">condicion</span><span class="o">-</span><span class="n">de</span><span class="o">-</span><span class="n">error</span><span class="o">)</span>
+       <span class="k">throw</span> <span class="k">new</span> <span class="nf">MiExcepcion</span><span class="o">(</span><span class="s">"Algo ha ido mal!"</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En este ejemplo, el método miMetodo() lanza, bajo cierta condición de error, una excepción de tipo MiExcepcion, y el método main() captura y maneja dicha excepción, mostrando el mensaje de error que nosotros mismos hemos creado.</p>
+:ET

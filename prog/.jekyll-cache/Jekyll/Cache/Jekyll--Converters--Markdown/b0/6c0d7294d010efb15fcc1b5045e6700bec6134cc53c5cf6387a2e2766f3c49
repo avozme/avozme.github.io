@@ -1,0 +1,41 @@
+I"<h2 class="no_toc" id="83-manejando-excepciones">8.3. Manejando excepciones</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#831-sqlexception" id="markdown-toc-831-sqlexception">8.3.1. SQLException</a></li>
+  <li><a href="#832-sqlwarning" id="markdown-toc-832-sqlwarning">8.3.2. SQLWarning</a></li>
+</ul>
+
+<h3 id="831-sqlexception">8.3.1. SQLException</h3>
+
+<p>En el paquete java.sql se encuentra la clase SQLException que captura las excepciones ocurridas en el manejo de la base de datos. Su uso no difiere del resto de excepciones, pero incorpora algunos métodos específicos interesantes:</p>
+
+<ul>
+  <li><strong>getSQLState()</strong>. Describe el error ocurrido según las convenciones XOPEN.</li>
+  <li><strong>getMessage()</strong>. El método típico de excepciones, salvo que éste recoge el texto que envía el controlador JDBC según lo informado por el gestor de bases de datos, lo que le hace muy efectivo.</li>
+  <li><strong>getErrorCode()</strong>. Devuelve el código de error ocurrido (según lo informado por el gestor de la base de datos)</li>
+  <li><strong>getNextException()</strong>. Permite ver la siguiente excepción ocurrida, ya que a veces ocurren varias a la vez (especialmente en transacciones y operaciones complejas). El siguiente ejemplo ilustra este caso:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span> <span class="o">...</span> <span class="o">)</span> <span class="o">{</span>
+
+<span class="o">}</span>
+<span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">while</span> <span class="o">(</span><span class="n">e</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Estado: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getSQLState</span><span class="o">());</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Código: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getErrorCode</span><span class="o">());</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Mensaje: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">e</span><span class="o">.</span><span class="na">getNextException</span><span class="o">();</span> <span class="c1">// Esencial para no crear un bucle infinito</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="832-sqlwarning">8.3.2. SQLWarning</h3>
+
+<p>A veces, ocurre que la base de datos no devuelve un error sino una advertencia (warning). Las advertencias son errores de menor gravedad, esto es, no impiden la ejecución de una sentencia, pero como errores que son deberían ser revisados y corregidos.</p>
+
+<p>Los objetos que provocan los warnings (sobre todo los ResultSet) las van almacenando en objetos de tipo SQLWarning. Para revisar estos errores basta con llamar repetidamente al método getSQLWarning. En cada llamada obtendremos un nuevo objeto SQLWarning hasta que, finalmente, no haya más (devolverá entonces el valor null).</p>
+
+<p>Los métodos que permiten observar el contenido de la advertencia son los mismos que los de la clase SQLException, ya que SQLWarning deriva de ella. Añade el método getNextWarning() que funciona de forma similar a getNextException(), pero que en esta clase no se suele utilizar ya que las sucesivas llamadas al método getSQLWarnings() proporcionan el mismo resultado.</p>
+
+<p>El método clearWarnings() de la clase ResultSet permite borrar las advertencias almacenadas hasta ese momento.</p>
+:ET

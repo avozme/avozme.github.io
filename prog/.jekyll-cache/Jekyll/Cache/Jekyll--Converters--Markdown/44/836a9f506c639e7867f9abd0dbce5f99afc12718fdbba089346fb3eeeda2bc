@@ -1,0 +1,408 @@
+I"&�<h2 class="no_toc" id="82-utilizando-una-bd-desde-java">8.2. Utilizando una BD desde Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#821-instalación-manual-del-controlador-jdbc" id="markdown-toc-821-instalación-manual-del-controlador-jdbc">8.2.1. Instalación manual del controlador JDBC</a></li>
+  <li><a href="#822-instalación-del-controlador-jdbc-en-netbeans" id="markdown-toc-822-instalación-del-controlador-jdbc-en-netbeans">8.2.2. Instalación del controlador JDBC en NetBeans</a></li>
+  <li><a href="#823-instalación-del-controlador-jdbc-en-visual-studio-code" id="markdown-toc-823-instalación-del-controlador-jdbc-en-visual-studio-code">8.2.3. Instalación del controlador JDBC en Visual Studio Code</a></li>
+  <li><a href="#824-conexión-con-el-controlador" id="markdown-toc-824-conexión-con-el-controlador">8.2.4. Conexión con el controlador</a></li>
+  <li><a href="#825-ejecución-de-sentencias-sql" id="markdown-toc-825-ejecución-de-sentencias-sql">8.2.5. Ejecución de sentencias SQL</a></li>
+</ul>
+
+<p>Para usar JDBC, como hemos visto, necesitas una librería adicional: el controlador JDBC de tu base de datos. Por ejemplo, el controlador JDBC de MySQL.</p>
+
+<p>Puedes enlazar esa librería adicional a tu proyecto de 3 maneras:</p>
+
+<ol>
+  <li>Descargando la librería y compilándola manualmente con el resto de nuestro código (poco recomendable en proyectos grandes)</li>
+  <li>Configurando el proyecto con un gestor de proyectos como Maven (difícil)</li>
+  <li>Dejando que sea tu IDE preferido el que configure Maven para compilar con el controlador JDBC.</li>
+</ol>
+
+<p>La tercera opción es la más frecuente y la que preferiremos en este curso.</p>
+
+<h3 id="821-instalación-manual-del-controlador-jdbc">8.2.1. Instalación manual del controlador JDBC</h3>
+
+<p>Si quisiéramos compilar manualmente tu proyecto con el controlador JDBC, lo primero es descargarlo.</p>
+
+<p>Si el Driver es de tipo 4 (lo más habitual), podemos instalarlo en nuestro sistema manualmente si aún no lo está. Tomaremos como ejemplo MySQL. Si no está instalado, tentremos que descargarlo de http://dev.mysql.com. ¡Siempre de la web oficial del fabricante de la base de datos!</p>
+
+<p>Nos bajaremos un archivo comprimido, lo desempaquetaremos en algún sitio y nos quedaremos con el archivo <strong>mysql-connector-java-X.X.X-bin.jar</strong> (o algo parecido; las X indican el número de versión) que viene dentro. En ese jar está la clase Driver que nos interesa.</p>
+
+<p>Tendremos que poner ese jar accesible en nuestro proyecto. Para eso hay varias opciones:</p>
+
+<ul>
+  <li>Guardarlo en la carpeta donde tengas instaladas las librerías estándar de Java. Típicamente, en Windows ese directorio será C:\Archivos de Programa\Java\jdkXXX\jre\lib\ext. En Linux podría ser algo como /usr/java/jdkXXX/jre/lib/ext, pero depende de la versión de nuestro sistema. Ten en cuenta que algunos IDEs no usarán estas librerías, sino que instalarán su propia copia del JDK y del JRE de Java, por lo que esta solución podría no funcionarte con esos IDEs.</li>
+  <li>Hacer accesible el archivo .jar en la variable de entorno CLASSPATH (puede que nuestro IDE  no haga caso de esa variable). Si trabajas con el símbolo del sistema, puedes teclear esto:</li>
+</ul>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span><span class="nb">set </span><span class="nv">CLASSPATH</span><span class="o">=</span>&lt;PATH_DEL_JAR&gt;<span class="se">\m</span>ysql-connector-java-X.X.X-bin.jar
+</code></pre></div></div>
+
+<ul>
+  <li>Añadir el archivo .jar como librería adicional en nuestro IDE (Netbeans, Eclipse, o el  que sea). Suele hacerse en las propiedades del proyecto, pero depende mucho del IDE y del tipo de proyecto. Tendrás que bichear por Internet para aprender a hacerlo, como de costumbre.</li>
+</ul>
+
+<h3 id="822-instalación-del-controlador-jdbc-en-netbeans">8.2.2. Instalación del controlador JDBC en NetBeans</h3>
+
+<p>En cada IDE, la instalación del controlador JDBC se hará de forma diferente y resulta imposible explicar aquí todas las combinaciones posibles. Vamos a mostrar aquí solo la instalación en un <strong>proyecto Maven con NetBeans</strong>, que es una configuración muy simple para crear aplicaciones con entorno gráfico de usuario.</p>
+
+<p>El procedimiento a seguir es el siguiente:</p>
+
+<ol>
+  <li>Descarga, como hemos descrito antes, el contector para MySQL de la web de MySQL. Extrae el archivo mysql-connector-java-X.X.X.jar en un directorio que tengas bien localizado.</li>
+  <li>Crea un proyecto nuevo de tipo Maven JavaFX con FXML (File → New Project → Java with Maven → FXML Java Maven)</li>
+  <li>Despliega los archivos del proyecto y localiza la carpeta “Dependencies”</li>
+  <li>Haz clic con el botón derecho en “Dependencies” y elige la opción “Add dependency”
+    <ul>
+      <li>En “Group id” escribe “com.mysql”</li>
+      <li>En “Artifact id” escribe “mysql-connector-j”</li>
+      <li>En “Version” escribe el número de la versión que figura en tu archivo .jar.</li>
+      <li>Pulsa el botón “Add” cuando hayas acabado.</li>
+    </ul>
+  </li>
+  <li>Despliega la carpeta “Dependencies” de tu proyecto y localiza la nueva dependencia, que debe llamarse algo así como mysql-connector-j-x.x.x.jar.
+    <ul>
+      <li>Haz clic con el botón derecho sobre mysql-connector-j-x.x.x.jar</li>
+      <li>Selecciona “Manually install dependency”</li>
+      <li>Localiza el archivo .jar que has descargado de la web de MySQL y selecciónalo para instalarlo localmente en el proyecto.</li>
+    </ul>
+  </li>
+  <li>Por último, localiza la carpeta “Source packages” → “Default package” de tu proyecto:
+    <ul>
+      <li>Abre el archivo module-info.java</li>
+      <li>Añade la línea <strong><em>requires java.sql;</em></strong> debajo del resto de requerimientos.</li>
+    </ul>
+  </li>
+</ol>
+
+<p>Y listo. Con esto, tu proyecto JavaFX de NetBeans debería poder hacer un import de java.sql.* y usar todas las clases del conector JDBC sin problemas.</p>
+
+<h3 id="823-instalación-del-controlador-jdbc-en-visual-studio-code">8.2.3. Instalación del controlador JDBC en Visual Studio Code</h3>
+
+<p>En <strong>Visual Studio Code</strong>, el proceso es bastante similar al de Netbeans, aunque tendrás que tocar un poco los archivos de configuración.</p>
+
+<p>El procedimiento para usar el controlador JDBC de MySQL en VS Code es el siguiente:</p>
+
+<ol>
+  <li><strong>Crea un proyecto</strong> Maven con Visual Studio Code. Por ejemplo, un proyecto JavaFX, que VS Code gestiona con Maven. Si no sabes cómo hacerlo, revisa el tema anterior, en el que hablamos de JavaFX.</li>
+  <li><strong>Añade al archivo <em>pom.xml</em></strong>, donde se configura el proyecto Maven, la siguiente dependencia:</li>
+</ol>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;dependency&gt;</span>
+     <span class="nt">&lt;groupId&gt;</span>mysql<span class="nt">&lt;/groupId&gt;</span>
+     <span class="nt">&lt;artifactId&gt;</span>mysql-connector-j<span class="nt">&lt;/artifactId&gt;</span> <span class="nt">&lt;version&gt;</span>8.3.0<span class="nt">&lt;/version&gt;</span>
+     <span class="nt">&lt;version&gt;</span>8.X.X<span class="nt">&lt;/version&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div></div>
+
+<p>Sustituye 8.X.X por la última versión disponible del conector JDBC para MySQL. Debe ser algo como, por ejemplo, 8.3.0</p>
+
+<ol>
+  <li><strong>Añade al archivo <em>module-info.java</em></strong> estas dependencias:</li>
+</ol>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">requires</span> <span class="n">java</span><span class="o">.</span><span class="na">sql</span><span class="o">;</span>
+<span class="n">requires</span> <span class="n">mysql</span><span class="o">.</span><span class="na">connector</span><span class="o">.</span><span class="na">java</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Con eso, el proyecto debería compilarse y ejecutarse sin problema en VS Code.</p>
+
+<h3 id="824-conexión-con-el-controlador">8.2.4. Conexión con el controlador</h3>
+
+<p>Para conseguir conectar una base de datos con una aplicación, nuestra aplicación requiere la URL de la base de datos y las propiedades que establezca nuestro controlador JDBC. Las clases necesarias para usar JDBC están en el paquete java.sql.</p>
+
+<p>En versiones más antiguas del JDBC, era necesario cargar el controlador en la aplicación Java mediante el método estático <strong>forName</strong> de la clase Class:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Class</span><span class="o">.</span><span class="na">forName</span><span class="o">(</span><span class="n">rutaDelDriver</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>La ruta del driver tiene que venir en las instrucciones del fabricante. Por ejemplo en el caso del controlador MySQL el formato es:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Class</span><span class="o">.</span><span class="na">forName</span><span class="o">(</span><span class="s">"com.mysql.cj.jdbc.Driver"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Esa instrucción puede dar lugar a las excepciones ClassNotFoundException (si no se encontró la clase en el drivr JDBC), InstantiationException (si no se puede crear el driver para la base de datos) e IllegalAccessException (si el acceso a la base de datos no fue correcto).</p>
+
+<p><strong><em>IMPORTANTE:</em><br />
+<em>A partir de JDBC 4.0 ya no es necesario hacer esto, porque Java cargará automáticamente el driver si se encuentra en el CLASSPATH del sistema.</em></strong></p>
+
+<p>Una vez que el controlador se ha registrado, entonces se abre la URL a la base de datos, cuyo formato suele ser:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jdbc:sgbd://servidor/basedatos:puerto
+</code></pre></div></div>
+
+<p>Por ejemplo en MySQL</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>jdbc:mysql://localhost/prueba:3306
+</code></pre></div></div>
+
+<p>La conexión se realiza mediante un objeto de la clase java.sql.Connection. La construcción típica implica indicar la URL de la base de datos, el usuario y la contraseña. Ejemplo (MySQL):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span>
+<span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span><span class="s">"jdbc:mysql://localhost/bdname:3306"</span><span class="o">,</span>
+                            <span class="s">"root"</span><span class="o">,</span><span class="s">"passwd"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>El método estático getConnection() de la clase DriverManager es el encargado de realizar la conexión. Al crearla pueden ocurrir excepciones SQLException que habrá que capturar.</p>
+
+<p>La conexión se cierra con el método close() de la clase Connection.</p>
+
+<h3 id="825-ejecución-de-sentencias-sql">8.2.5. Ejecución de sentencias SQL</h3>
+
+<p>El método createStatement() de la clase Connection devuelve una variable de la interfaz Statement que nos permitirá ejecutar sentencias SQL sobre la base de datos. Los objetos Statement se crean de esta forma:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Statement</span> <span class="n">st</span><span class="o">=</span><span class="n">con</span><span class="o">.</span><span class="na">createStatement</span><span class="o">();</span> <span class="c1">//con es un objeto Connection</span>
+</code></pre></div></div>
+
+<h4 id="sentencias-de-definición-y-manipulación-de-datos">Sentencias de definición y manipulación de datos</h4>
+
+<p>Para la ejecución de sentencias SQL del tipo UPDATE, INSERT o DELETE, y también CREATE TABLE , DROP TABLE y otras de definición de la estructura de las tablas, se utiliza el método <strong>executeUpdate()</strong> del interfaz Statement.</p>
+
+<p>Este método devuelve un entero que indica el número de filas afectadas por la sentencia SQL.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span> <span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span>
+         <span class="s">"jdbc:mysql://localhost:3306/personas"</span><span class="o">,</span> <span class="s">"root"</span><span class="o">,</span> <span class="s">""</span><span class="o">);</span>
+     <span class="nc">PreparedStatement</span> <span class="n">st</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">prepareStatement</span><span class="o">(</span>
+         <span class="s">"UPDATE clientes SET sexo=? WHERE sexo=?"</span><span class="o">))</span> <span class="o">{</span>
+
+    <span class="n">st</span><span class="o">.</span><span class="na">setString</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="s">"V"</span><span class="o">);</span>   <span class="c1">// Valor para la primera ?</span>
+    <span class="n">st</span><span class="o">.</span><span class="na">setString</span><span class="o">(</span><span class="mi">2</span><span class="o">,</span> <span class="s">"H"</span><span class="o">);</span>   <span class="c1">// Valor para la segunda ?</span>
+
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">st</span><span class="o">.</span><span class="na">executeUpdate</span><span class="o">());</span>
+
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="sentencias-de-consulta-de-datos">Sentencias de consulta de datos</h4>
+
+<p>Para lanzar sentencias SELECT a la base de datos se utiliza el método <strong>executeQuery()</strong> de Statement. Este tipo de consultas devuelven un conjunto de resultados que siempre tiene forma de tabla (temporal), y que Java representa con objetos de clase <strong>ResultSet</strong>.</p>
+
+<p>La clase ResultSet dispone de los típicos métodos de manipulación de cursores para procesar el conjunto de resultados. Estos métodos son sospechosamente parecidos a los métodos para recorrer archivos secuenciales.</p>
+
+<ul>
+  <li>El método <strong>next()</strong> de ResultSet permite avanzar de fila. Devuelve <em>false</em> si ya no quedan filas que procesar, y <em>true</em> en caso contrario.</li>
+  <li>Los métodos <strong>getInt</strong>(“nombreCampo”), <strong>getString</strong>(“nombreCampo”), <strong>getDouble</strong>(“nombreCampo”), etc, permiten recuperar los valores de la fila actual.</li>
+</ul>
+
+<p>Por lo tanto, una vez lanzada la consulta recorreremos el conjunto de resutados como si de un archivo secuencial binario se tratase. Es decir: se recuperan los datos de la primera tupla mediante métodos get, y luego se avanza el cursor hasta la siguiente tupla. El proceso se repite mientras queden tuplas que procesar en el conjunto de resultados.</p>
+
+<p>En este ejemplo puedes ver un caso habitual de recorrido por un conjunto de resultados. Vamos a mostrar en la consola el nombre y la edad de los empleados almacenados en la tabla de la BD. Observa cómo se usa next() como condición del while que procesa todos los resultados de la consulta.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">url</span> <span class="o">=</span> <span class="s">"jdbc:mysql://localhost:3306/personas"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">user</span> <span class="o">=</span> <span class="s">"root"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">pass</span> <span class="o">=</span> <span class="s">""</span><span class="o">;</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span> <span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span><span class="n">url</span><span class="o">,</span> <span class="n">user</span><span class="o">,</span> <span class="n">pass</span><span class="o">);</span>
+     <span class="nc">Statement</span> <span class="n">st</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">createStatement</span><span class="o">();</span>
+     <span class="nc">ResultSet</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="na">executeQuery</span><span class="o">(</span><span class="s">"SELECT * FROM empleados"</span><span class="o">))</span> <span class="o">{</span>
+
+    <span class="k">while</span> <span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">next</span><span class="o">())</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Nombre: "</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"Nombre"</span><span class="o">));</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Edad: "</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="s">"Edad"</span><span class="o">));</span>
+    <span class="o">}</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Una forma alternativa muy interesante del código anterior sería esta. Observa bien cómo cambia la llamada a executeQuery() por prepareStatement():</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.sql.*</span><span class="o">;</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span> <span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span>
+         <span class="s">"jdbc:mysql://servidor:3306/nombre-BD"</span><span class="o">,</span> <span class="s">"user"</span><span class="o">,</span> <span class="s">"passwd"</span><span class="o">);</span>
+     <span class="nc">PreparedStatement</span> <span class="n">pst</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">prepareStatement</span><span class="o">(</span>
+         <span class="s">"SELECT * FROM usuarios WHERE nombre = ?"</span><span class="o">))</span> <span class="o">{</span>
+
+    <span class="nc">String</span> <span class="n">n</span> <span class="o">=</span> <span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">();</span>
+
+    <span class="n">pst</span><span class="o">.</span><span class="na">setString</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="n">n</span><span class="o">);</span>
+    <span class="k">try</span> <span class="o">(</span><span class="nc">ResultSet</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">pst</span><span class="o">.</span><span class="na">executeQuery</span><span class="o">())</span> <span class="o">{</span>
+        <span class="k">while</span> <span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">next</span><span class="o">())</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">));</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="s">"edad"</span><span class="o">));</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error de la base de datos:"</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error inesperado: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En este caso, en lugar de ejecutar la instrucción inmediatamente, la preparamos antes usando interrogaciones en los lugares donde queremos incrustar los valores de nuestras variables. Posteriormente, con setString(), se asigna el valor necesario a la primera interrogación.</p>
+
+<p>Si hubiera más interrogaciones en la instrucción SQL, serían necesarias más instrucciones setString(), o también setInt(), setDouble(), etc, para asignar valores a cada una de las incógnitas.</p>
+
+<p>Esta forma de lanzar instrucciones SQL con preparación previa tiene varias ventajas:</p>
+
+<ol>
+  <li>Evita ataques por inyección SQL. La inyección SQL es un tipo de ataque muy frecuente contra las bases de datos. Aunque ahora no vamos a entrar en detalle sobre ello, debes saber que si usamos prepareStatement() estaremos protegiendo nuestra aplicación contra este tipo de ataques.</li>
+  <li>Tiene mejor rendimiento. En general, las instrucciones SQL preparadas se ejecutan más rápidamente que las que se lanzan directamente.</li>
+  <li>El código es más claro y legible (aunque hay que escribir un poco más)</li>
+  <li>El código es más fácil de depurar, puesto que no hay que abrir y cerrar interminables secuencias de comillas.</li>
+</ol>
+
+<h4 id="cursores-secuenciales-y-bidireccionales">Cursores secuenciales y bidireccionales</h4>
+
+<p>La mayoría de los drivers JDBC permiten el uso de cursores bidireccionales, esto es, en los que el ResultSet puede recorrerse no solo de forma secuencial (de principio a fin), sino de forma aleatoria. En estos casos, el ResultSet dispone de varios métodos adicionales, como, por ejemplo<sup id="fnref:fn0"><a href="#fn:fn0" class="footnote" rel="footnote" role="doc-noteref">1</a></sup>:</p>
+
+<ul>
+  <li><strong>next()</strong>: funciona como next() en los cursores secuenciales: avanza a la siguiente tupla. Devuelve true si lo pudo hacer con éxito o false si ya no hay más tuplas.</li>
+  <li><strong>previous()</strong>: retrocede a la tupla anterior en el conjunto de resultados. También devuelve true o false.</li>
+  <li><strong>first()</strong>: coloca el cursor en la primera tupla.</li>
+  <li><strong>last()</strong>: coloca el cursor en la última tupla.</li>
+  <li><strong>beforeFirst()</strong>: coloca el cursor antes de la primera tupla, es decir, como si el ResultSet acabase de ser abierto.</li>
+  <li><strong>afterLast()</strong>: coloca el cursor después de la última tupla, es decir, como si hubiéramos recorrido completamente el conjunto de resultados.</li>
+  <li><strong>relative(int)</strong>: mueve el cursor hacia adelante el número de tuplas especificado, contando desde la posición actual del cursor. Puede ser un número negativo, en cuyo caso el desplazamiento se realiza hacia atrás.</li>
+  <li><strong>absolute(int)</strong>: mueve el cursor hacia adelante el nḿero de tuplas especificado, contando desde el inicio del ResultSet.</li>
+</ul>
+
+<p>¡Atención! Con un ResultSet cualquiera solo se puede ejecutar el método next(). Para que el resto de métodos estén disponibles, el driver JDBC tiene que permitirlo y, además, debemos crear el ResultSet con un parámetro adicional en createStatement. Este parámetro puede valer:</p>
+
+<ul>
+  <li><strong>ResultSet.TYPE_FORDWARD_ONLY</strong>: creará un cursor convencional, es decir, que solo se puede recorrer secuencialmente.</li>
+  <li><strong>ResultSet.TYPE_SCROLL_INSENSITIVE</strong>: creará un cursor que puede moverse hacia adelante y hacia atrás.</li>
+  <li><strong>ResultSet.TYPE_SCROLL_SENSITIVE</strong>: como el anterior, pero si los datos de la BD cambian durante el procesamiento de ResultSet, se actualizarán también el el programa Java.</li>
+</ul>
+
+<p>Por ejemplo, la siguiente sentencia SELECT se recuperará en un ResultSet bidireccional:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Statement</span> <span class="n">stmt</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">createStatement</span><span class="o">(</span><span class="nc">ResultSet</span><span class="o">.</span><span class="na">TYPE_SCROLL_INSENSITIVE</span><span class="o">);</span>
+<span class="nc">ResultSet</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">stmt</span><span class="o">.</span><span class="na">executeQuery</span><span class="o">(</span><span class="s">"SELECT a, b FROM miTabla"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h4 id="aspectos-avanzados-concurrencia-y-persistencia">Aspectos avanzados: concurrencia y persistencia</h4>
+
+<p>Existen otras variantes de ResultSet que permiten construir cursores ligeramente distintos. Por ejemplo, algunos drivers JDBC permiten utilizar cursores que no solo pueden recuperar los datos de la BD, sino también modificarlos. Es decir, que si cambiamos un dato residente en un ResultSet, automáticamente el driver si encarga de cambiar ese mismo dato en la BD.</p>
+
+<p>También los ResultSet pueden hacerse resistentes a los problemas derivados de la persistencia de los datos. Si realizamos una consulta y la almacenamos en un ResultSet para procesarla posteriormente en nuestro programa Java, y otro usuario realiza un commit en la BD que afecte a los datos que hemos recuperado, nuestro programa podría fallar. Al crear el cursor podemos establecer ciertos parámetros para que éste reaccione adecuadamente ante esta posibilidad.</p>
+
+<p>Ambas cuestiones (concurrencia y persistencia) son fuertemente dependientes del driver JDBC y del SGBD que estemos usando, y exceden a los propósitos de este curso introductorio de programación.</p>
+
+<h4 id="correspondencia-de-tipos-entre-java-y-sql">Correspondencia de tipos entre Java y SQL</h4>
+
+<p>Para utilizar correctamente los métodos getInt(), getString(), getDouble(), etc, de un ResultSet, es necesario conocer la correspondencia entre los tipos Java y los tipos SQL.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo SQL</th>
+      <th>Tipo JDBC (java.sql.Types)</th>
+      <th>Clase Java <br />(Tradicional)</th>
+      <th><strong>Clase Java <br />(Recomendada en la actualidad)</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CHAR, VARCHAR</code></td>
+      <td><code class="language-plaintext highlighter-rouge">VARCHAR, CHAR</code></td>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+      <td><code class="language-plaintext highlighter-rouge">String</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BIT, BOOLEAN</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BIT, BOOLEAN</code></td>
+      <td><code class="language-plaintext highlighter-rouge">boolean</code></td>
+      <td><code class="language-plaintext highlighter-rouge">boolean</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TINYINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">TINYINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">byte</code></td>
+      <td><code class="language-plaintext highlighter-rouge">byte</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">SMALLINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">SMALLINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">short</code></td>
+      <td><code class="language-plaintext highlighter-rouge">short</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">INTEGER</code></td>
+      <td><code class="language-plaintext highlighter-rouge">INTEGER</code></td>
+      <td><code class="language-plaintext highlighter-rouge">int</code></td>
+      <td><code class="language-plaintext highlighter-rouge">int</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BIGINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BIGINT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">long</code></td>
+      <td><code class="language-plaintext highlighter-rouge">long</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">REAL, FLOAT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">REAL, FLOAT</code></td>
+      <td><code class="language-plaintext highlighter-rouge">float</code></td>
+      <td><code class="language-plaintext highlighter-rouge">float</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DOUBLE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">DOUBLE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">double</code></td>
+      <td><code class="language-plaintext highlighter-rouge">double</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DECIMAL, NUMERIC</code></td>
+      <td><code class="language-plaintext highlighter-rouge">DECIMAL, NUMERIC</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.math.BigDecimal</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.math.BigDecimal</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DATE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">DATE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.sql.Date</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.time.LocalDate</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TIME</code></td>
+      <td><code class="language-plaintext highlighter-rouge">TIME</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.sql.Time</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.time.LocalTime</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TIMESTAMP</code></td>
+      <td><code class="language-plaintext highlighter-rouge">TIMESTAMP</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.sql.Timestamp</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.time.LocalDateTime</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BLOB</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BLOB</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.sql.Blob</code></td>
+      <td><code class="language-plaintext highlighter-rouge">byte[] o InputStream</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CLOB</code></td>
+      <td><code class="language-plaintext highlighter-rouge">CLOB</code></td>
+      <td><code class="language-plaintext highlighter-rouge">java.sql.Clob</code></td>
+      <td><code class="language-plaintext highlighter-rouge">String o Reader</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="valores-nulos">Valores nulos</h4>
+
+<p>Al leer un determinado campo con alguna función get puede ocurrir que el valor leído sea nulo. En ese caso se puede comprobar mediante el método wasNull(). Este método devuelve true si la última llamada a get obtuvo un valor nulo de la base de datos.</p>
+
+<p>Ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">n</span><span class="o">=</span><span class="n">rs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="s">"Valor"</span><span class="o">);</span>
+<span class="k">if</span> <span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">wasNull</span><span class="o">()){</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Se leyó un valor nulo"</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:fn0">
+      <p>Debe quedar claro que estos métodos no son imprescindibles. Es decir, cualquier consulta puede ejecutarse con éxito usando un ResultSet secuencial. Pero, a veces, los cursores bidireccionales facilitan la labor del programador. <a href="#fnref:fn0" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
+</div>
+:ET

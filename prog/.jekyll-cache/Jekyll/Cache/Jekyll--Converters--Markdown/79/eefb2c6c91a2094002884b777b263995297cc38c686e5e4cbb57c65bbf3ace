@@ -1,0 +1,172 @@
+I"O6<h2 class="no_toc" id="118-generación-de-vistas-con-thymeleaf">11.8. Generación de vistas con Thymeleaf</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1181-plantillas" id="markdown-toc-1181-plantillas">11.8.1. Plantillas</a></li>
+  <li><a href="#1182-cómo-es-un-template-o-plantilla-thymeleaf" id="markdown-toc-1182-cómo-es-un-template-o-plantilla-thymeleaf">11.8.2. Cómo es un template o plantilla Thymeleaf</a></li>
+  <li><a href="#1183-qué-puede-hacer-thymeleaf" id="markdown-toc-1183-qué-puede-hacer-thymeleaf">11.8.3. Qué puede hacer Thymeleaf</a></li>
+  <li><a href="#1184-y-de-dónde-vienen-los-datos" id="markdown-toc-1184-y-de-dónde-vienen-los-datos">11.8.4. ¿Y de dónde vienen los datos?</a></li>
+</ul>
+
+<p>Las vistas, como ya hemos dicho, son los documentos HTML que la aplicación web genera a partir de las solicitudes del usuario.</p>
+
+<p>No todas las aplicaciones web generan vistas. Solo lo hacen las aplicaciones tipo SSR (server-side rendering). Otras aplicaciones web, como los APIs, generan datos crudos que serán renderizados en el lado del cliente.</p>
+
+<h3 id="1181-plantillas">11.8.1. Plantillas</h3>
+
+<p>Las vistas de Spring Boot se generan a partir de documentos .html algo modificados, porque permiten incrustar dentro código Thymeleaf, que enseguida veremos lo que es.</p>
+
+<p>Esos documentos .html manipulados se denominan <strong>plantillas o templates</strong> y se almacenan en <strong><em>src/main/resources/templates</em></strong></p>
+
+<h3 id="1182-cómo-es-un-template-o-plantilla-thymeleaf">11.8.2. Cómo es un template o plantilla Thymeleaf</h3>
+
+<p>Lo mejor es verlo con un ejemplo. Observa el siguiente template <em>usuariosList.html</em>, escrito para generar un HTML con la lista de todos los registros de la tabla “usuarios”:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">xmlns:th=</span><span class="s">"http://www.thymeleaf.org"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;title&gt;</span>Lista de Usuarios<span class="nt">&lt;/title&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"UTF-8"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+
+<span class="nt">&lt;h1&gt;</span>Lista de Usuarios<span class="nt">&lt;/h1&gt;</span>
+
+<span class="nt">&lt;table</span> <span class="na">border=</span><span class="s">"1"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;thead&gt;</span>
+        <span class="nt">&lt;tr&gt;</span>
+            <span class="nt">&lt;th&gt;</span>ID<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Nombre<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Email<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Password<span class="nt">&lt;/th&gt;</span>
+        <span class="nt">&lt;/tr&gt;</span>
+    <span class="nt">&lt;/thead&gt;</span>
+    <span class="nt">&lt;tbody&gt;</span>
+        <span class="nt">&lt;tr</span> <span class="na">th:each=</span><span class="s">"usuario : ${usuarios}"</span><span class="nt">&gt;</span>
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.id}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.nombre}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.email}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.password}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+        <span class="nt">&lt;/tr&gt;</span>
+    <span class="nt">&lt;/tbody&gt;</span>
+<span class="nt">&lt;/table&gt;</span>
+
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p>Parece HTML convencional, ¿verdad? Pero, si miras el código con atención,  verás algo raro, algo que no es HTML convencional.</p>
+
+<p>Mira la etiqueta &lt;tr&gt; de la tabla. ¿Qué narices es ese <strong><em>th:each</em></strong> y la expresión <strong><em>${usuarios}</em></strong> que aparece después?</p>
+
+<p>Eso es un <strong>atributo Thymeleaf</strong>, el motor de plantillas de Spring Boot para generar HTML a partir de datos preparados por los controladores. Cuando veas “th:” en un HTML, ahí está Thymeleaf trabajando.</p>
+
+<p>Como parece obvio, el atributo <strong>th:each</strong> provoca una iteración de tipo for-each sobre un conjunto de datos (una colección). Y esa colección es ${usuarios}. Es decir, ${usuarios} es una variable de Thymeleaf y, de algún modo, se ha colocado un array de usuarios hay dentro de esa variable para que Thymeleaf lo recorra (enseguida veremos quién ha colocado ahí ese array).</p>
+
+<p>El resto de elementos &lt;td&gt; tienen un <strong>th:text</strong> con el que se accede a cada uno de los miembros de cada usuario, generándose así los elementos de la tabla.</p>
+
+<h3 id="1183-qué-puede-hacer-thymeleaf">11.8.3. Qué puede hacer Thymeleaf</h3>
+
+<p>Los atributos de Thymeleaf tienen un montón de utilidades en las vistas. Estas son las más importantes:</p>
+
+<p><strong>1. Para mostrar cualquier dato</strong> inyectado desde el controlador</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;p</span> <span class="na">th:text=</span><span class="s">"${usuario.nombre}"</span><span class="nt">&gt;&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<p><strong>2. Para iterar sobre colecciones</strong>, es decir, recorrer listas (muy típico en tablas):</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;tr</span> <span class="na">th:each=</span><span class="s">"usuario : ${usuarios}"</span><span class="nt">&gt;</span>
+</code></pre></div></div>
+
+<p><strong>3. Para mostrar u ocultar contenido condicional</strong>:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;p</span> <span class="na">th:if=</span><span class="s">"${usuario.activo}"</span><span class="nt">&gt;</span>Activo<span class="nt">&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<p><strong>4. Para integrarse en formularios</strong>. Se puede establecer el valor del <em>action</em> o el contenido de un <em>input</em> (el asterisco * indica que, si {nombre} tiene un valor, debe usarse como value del input y, si no, el input se dejará en blanco)</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;form</span> <span class="na">th:action=</span><span class="s">"@{/usuarios}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"text"</span> <span class="na">th:field=</span><span class="s">"*{nombre}"</span> <span class="nt">/&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+</code></pre></div></div>
+
+<p><strong>5. Para generar enlaces dinámicos</strong> y no tener que escribir direcciones absolutas.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/{id}(id=${usuario.id})}"</span><span class="nt">&gt;</span>Ver<span class="nt">&lt;/a&gt;</span>
+</code></pre></div></div>
+
+<p><strong>6. Para reutilizar otras plantillas</strong>, como menús de navegación, headers, footers, para evitar escribirlas repetidas muchas veces.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;div</span> <span class="na">th:replace=</span><span class="s">"fragments/header :: header"</span><span class="nt">&gt;&lt;/div&gt;</span>
+</code></pre></div></div>
+
+<p>Thymeleaf puede hacer muchas más cosas, pero con esas, de momento, vamos bien servidos.</p>
+
+<h3 id="1184-y-de-dónde-vienen-los-datos">11.8.4. ¿Y de dónde vienen los datos?</h3>
+
+<p>En el ejemplo anterior, el template de Thymeleaf iteraba sobre una variable ${usuarios}. ¿Quién rellenó esa variable con la lista de usuarios?</p>
+
+<p>La respuesta es simple: los datos los preparara el <strong>controlador</strong>.</p>
+
+<p>Recuerda que los controladores capturan las peticiones del navegador web en forma de solicitudes HTTP (como “GET /usuarios”), y ejecuta un método concreto como respuesta a esa solicitud.</p>
+
+<p>Lo que debe hacer el controlador de usuarios como respuesta a “GET /usuarios” es:</p>
+
+<ol>
+  <li>Pedirle al modelo (servicio) de Usuario que recupere la lista con todos los usuarios (el controlador nunca trabaja directamente con la base de datos)</li>
+  <li>Pasar esa lista a la vista usuariosList para que genere un HTML con los datos.</li>
+</ol>
+
+<p>Un controlador que haga exactamente eso podría tener este aspecto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Controller</span>
+<span class="nd">@RequestMapping</span><span class="o">(</span><span class="s">"/usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioController</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">UsuarioService</span> <span class="n">usuarioService</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">UsuarioController</span><span class="o">(</span><span class="nc">UsuarioService</span> <span class="n">usuarioService</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">usuarioService</span> <span class="o">=</span> <span class="n">usuarioService</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">""</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">listarUsuarios</span><span class="o">(</span><span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"usuarios"</span><span class="o">,</span> <span class="n">usuarioService</span><span class="o">.</span><span class="na">obtenerTodos</span><span class="o">());</span>
+        <span class="k">return</span> <span class="s">"usuariosList"</span><span class="o">;</span>  <span class="c1">// Nombre de la vista (thymeleaf)</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En el código anterior:</p>
+
+<ul>
+  <li><strong>@RequestMapping(“/usuarios”)</strong> hace que este controlador se ejecute cuando se pida la URL “/usuarios”</li>
+  <li><strong>@GetMapping(“”)</strong> hace que el método <strong>listarUsuarios()</strong> se ejecute cuando no se haya añadido nada más a la URL “/usuarios” y la petición HTTP venga por GET. Esto es, cuando se haya pedido “GET /usuarios”.</li>
+</ul>
+
+<p>Observa bien lo que hace el método <strong>listarUsuarios()</strong>:</p>
+
+<ul>
+  <li>Añade a la variable “model” un atributo llamado “usuarios” cuyo contenido es lo que ha devuelvo obetenerTodos().</li>
+  <li>Hace un return “usuariosList”, que es el nombre de la plantilla Thymeleaf que hemos visto antes. Spring Boot buscará un archivo src/main/resources/usuariosList.html y tratará de cargarlo, enviándole una variable llamada “usuarios” que contendrá toda la lista de usuarios.</li>
+</ul>
+
+<p>Para que esto funcione, obviamente, el Service de usuarios debe tener escrito un método llamado obtenerTodos(), más o menos así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Service</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioService</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">UsuarioRepository</span> <span class="n">usuarioRepository</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">UsuarioService</span><span class="o">(</span><span class="nc">UsuarioRepository</span> <span class="n">usuarioRepository</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">usuarioRepository</span> <span class="o">=</span> <span class="n">usuarioRepository</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">&gt;</span> <span class="nf">obtenerTodos</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">usuarioRepository</span><span class="o">.</span><span class="na">findAll</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Como ves, el Service recurre, a su vez, al Repository para acceder a los datos, pero el método findAll() del repository no hace falta programarlo, puesto que Spring Boot lo genera para nosotros.</p>
+:ET

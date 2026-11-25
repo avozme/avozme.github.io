@@ -1,0 +1,30 @@
+I"�<h2 id="46-arrays-de-objetos">4.6. Arrays de objetos</h2>
+
+<p>Una extensión natural de todo lo visto hasta ahora son los arrays de objetos. Se trata de arrays unidimensionales, matrices o arrays de cualquier dimensión cuyos elementos no son tipos primitivos, sino clases. Por ejemplo, Strings.</p>
+
+<p>Es un caso obvio de lo-junto-todo-para-obtener-algo-más-grande que deberías estar preparado/a para utilizar en este momento. Te mostramos a continuación un pequeño ejemplo. Trata de averiguar lo que hace antes de leerlo más abajo.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Test</span>
+<span class="o">{</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">String</span><span class="o">[]</span> <span class="n">lista</span><span class="o">;</span>
+   <span class="kd">final</span> <span class="kd">static</span> <span class="kt">int</span> <span class="no">POS</span> <span class="o">=</span> <span class="mi">10</span><span class="o">;</span>   <span class="c1">// Número de posiciones del array</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">muestra</span><span class="o">()</span>
+   <span class="o">{</span>
+      <span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="no">POS</span><span class="o">;</span> <span class="n">i</span><span class="o">++)</span>
+         <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="n">lista</span><span class="o">[</span><span class="n">i</span><span class="o">]</span> <span class="o">+</span> <span class="s">" "</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="n">lista</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">[</span><span class="no">POS</span><span class="o">];</span>
+      <span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="no">POS</span><span class="o">;</span> <span class="n">i</span><span class="o">++)</span>
+      <span class="o">{</span>
+         <span class="nc">String</span> <span class="n">ln</span> <span class="o">=</span> <span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">();</span>
+         <span class="n">lista</span><span class="o">[</span><span class="n">i</span><span class="o">]</span> <span class="o">=</span> <span class="n">ln</span><span class="o">.</span><span class="na">toString</span><span class="o">();</span>
+      <span class="o">}</span>
+      <span class="n">muestra</span><span class="o">();</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Solución: esta clase crea un array de 10 strings y pide al usuario que teclee 10 cadenas para rellenar el array. Posteriormente se muestra el contenido de los 10 strings por pantalla.</p>
+:ET

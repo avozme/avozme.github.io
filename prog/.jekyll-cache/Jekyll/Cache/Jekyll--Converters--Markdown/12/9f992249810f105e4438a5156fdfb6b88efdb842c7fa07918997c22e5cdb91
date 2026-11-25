@@ -1,0 +1,156 @@
+I"�9<h2 class="no_toc" id="86-interfaz-gráfico-y-acceso-a-bases-de-datos">8.6. Interfaz gráfico y acceso a bases de datos</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#861-la-clase-tableview" id="markdown-toc-861-la-clase-tableview">8.6.1. La clase TableView</a></li>
+  <li><a href="#862-cómo-usar-la-clase-tableview" id="markdown-toc-862-cómo-usar-la-clase-tableview">8.6.2. Cómo usar la clase TableView</a></li>
+</ul>
+
+<h3 id="861-la-clase-tableview">8.6.1. La clase TableView</h3>
+
+<p>La clase TableView es un control de JavaFX especializado en mostrar información de forma tabular. Por tanto, se usa mucho en aplicaciones gráficas que gestionan bases de datos.</p>
+
+<p><img src="../../assets/images/08_tableview_ejemplo.png" alt="La clase TableView" /></p>
+
+<h3 id="862-cómo-usar-la-clase-tableview">8.6.2. Cómo usar la clase TableView</h3>
+
+<p>La clase TableView requiere una cierta preparación previa para funcionar.</p>
+
+<p>Para empezar, se debe asociar a una colección o lista de elementos. Esa colección puede ser algo tan simple como un ArrayList o algo más complejo como una ObservableList. Esta última clase, que pertenence a JavaFX y no a Java, tiene la ventaja de que cualquier actualización sobre los datos de la lista se reflejará automáticamente en la vista. En cambio, si usamos un ArrayList, tendremos que actualizar manualmente la vista cada vez que cambien los datos.</p>
+
+<p>Vamos a ver exactamente cómo podemos usar un TableView basado en un ObservableList con un ejemplo práctico sencillo. En este ejemplo, supondremos que tenemos una tabla llamada Usuarios en una base de datos MySQL, y que esa tabla tiene tres campos:</p>
+
+<ul>
+  <li><strong>id</strong>, de tipo entero.</li>
+  <li><strong>nick</strong>, de tipo varchar.</li>
+  <li><strong>email</strong>, de tipo varchar.</li>
+</ul>
+
+<h4 id="paso-1-crear-una-clase-usuario">Paso 1: Crear una clase Usuario</h4>
+
+<p>Esta clase debe mapear los registros de la tabla Usuarios en objetos. El código serás más o menos como sigue.</p>
+
+<p>Observa que usamos IntegerProperty en lugar de int y StringProperty en lugar de String. Aunque se pueden usar int y String, las clases IntegerProperty y StringProperty, que son propias de JavaFX, notifican los cambios en los datos del usuario al TableView y nos permiten que se actualice automáticamente.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">javafx.beans.property.SimpleIntegerProperty</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.beans.property.SimpleStringProperty</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.beans.property.IntegerProperty</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.beans.property.StringProperty</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Usuario</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">IntegerProperty</span> <span class="n">id</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">StringProperty</span> <span class="n">nick</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">StringProperty</span> <span class="n">email</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">,</span> <span class="nc">String</span> <span class="n">nick</span><span class="o">,</span> <span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">id</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SimpleIntegerProperty</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nick</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SimpleStringProperty</span><span class="o">(</span><span class="n">nick</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SimpleStringProperty</span><span class="o">(</span><span class="n">email</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">IntegerProperty</span> <span class="nf">idProperty</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">id</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">StringProperty</span> <span class="nf">nickProperty</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nick</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">StringProperty</span> <span class="nf">emailProperty</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// Getters y Setters</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">id</span><span class="o">.</span><span class="na">get</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setId</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">id</span><span class="o">.</span><span class="na">set</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNick</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nick</span><span class="o">.</span><span class="na">get</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setNick</span><span class="o">(</span><span class="nc">String</span> <span class="n">nick</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nick</span><span class="o">.</span><span class="na">set</span><span class="o">(</span><span class="n">nick</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getEmail</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">email</span><span class="o">.</span><span class="na">get</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setEmail</span><span class="o">(</span><span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span><span class="o">.</span><span class="na">set</span><span class="o">(</span><span class="n">email</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="paso-2-crear-el-tableview-en-el-archivo-fxml">Paso 2: Crear el TableView en el archivo FXML</h4>
+
+<p>Por supuesto, se puede trabajar sin FXML y crear el TableView por código, pero nosotros siempre preferiremos usar una vista FXML. Podría ser algo así:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;VBox</span> <span class="na">fx:controller=</span><span class="s">"com.ejemplo.UsuariosController"</span><span class="nt">&gt;</span>
+  <span class="nt">&lt;TableView</span> <span class="na">fx:id=</span><span class="s">"tableView"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;columns&gt;</span>
+       <span class="nt">&lt;TableColumn</span> <span class="na">fx:id=</span><span class="s">"colId"</span> <span class="na">text=</span><span class="s">"ID"</span> <span class="na">prefWidth=</span><span class="s">"100"</span> <span class="nt">/&gt;</span>
+       <span class="nt">&lt;TableColumn</span> <span class="na">fx:id=</span><span class="s">"colNick"</span> <span class="na">text=</span><span class="s">"Nick"</span> <span class="na">prefWidth=</span><span class="s">"200"</span><span class="nt">/&gt;</span>
+       <span class="nt">&lt;TableColumn</span> <span class="na">fx:id=</span><span class="s">"colEmail"</span> <span class="na">text=</span><span class="s">"Email"</span> <span class="na">prefWidth=</span><span class="s">"300"</span><span class="nt">/&gt;</span>
+    <span class="nt">&lt;/columns&gt;</span>
+  <span class="nt">&lt;/TableView&gt;</span>
+<span class="nt">&lt;/VBox&gt;</span>
+</code></pre></div></div>
+
+<h4 id="paso-3-crear-el-controlador">Paso 3: Crear el controlador</h4>
+
+<p>En el controlador tenemos que crear una variable para el TableView y una variable para cada columna del TableView, es decir, para cada TableColumn.</p>
+
+<p>También crearemos la ObservableList a partir de la clase Usuario y, por último, en el método initialize() asociaremos la ObservableList al TableView. A partir de eso, que solo debe realizarse una vez, cualquier cambio en los datos de la lista se reflejará en el TableView, y también a la inversa.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">javafx.fxml.FXML</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.collections.FXCollections</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.collections.ObservableList</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.scene.control.TableColumn</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javafx.scene.control.TableView</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">PrimaryController</span> <span class="o">{</span>
+
+    <span class="nd">@FXML</span>
+    <span class="nc">TableView</span> <span class="n">tableView</span><span class="o">;</span>
+
+    <span class="nd">@FXML</span>
+    <span class="kd">private</span> <span class="nc">TableColumn</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">,</span> <span class="nc">Integer</span><span class="o">&gt;</span> <span class="n">colId</span><span class="o">;</span>
+
+    <span class="nd">@FXML</span>
+    <span class="kd">private</span> <span class="nc">TableColumn</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">colNick</span><span class="o">;</span>
+
+    <span class="nd">@FXML</span>
+    <span class="kd">private</span> <span class="nc">TableColumn</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">colEmail</span><span class="o">;</span>
+
+    <span class="c1">// Lista de usuarios en un ObservableList en lugar de un ArrayList</span>
+    <span class="kd">private</span> <span class="nc">ObservableList</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">&gt;</span> <span class="n">usuarios</span> <span class="o">=</span>
+                                        <span class="nc">FXCollections</span><span class="o">.</span><span class="na">observableArrayList</span><span class="o">();</span>
+
+    <span class="c1">// En initialize() se inicializa el TableView y se asocia a la lista de</span>
+    <span class="c1">// usuarios. ¡Esto solo hay que hacerlo una vez!</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">initialize</span><span class="o">()</span> <span class="o">{</span>
+        <span class="c1">// Inicializamos las columnas de la tabla.</span>
+        <span class="n">colId</span><span class="o">.</span><span class="na">setCellValueFactory</span><span class="o">(</span><span class="k">new</span> <span class="nc">PropertyValueFactory</span><span class="o">&lt;&gt;(</span><span class="s">"id"</span><span class="o">));</span>
+        <span class="n">colNick</span><span class="o">.</span><span class="na">setCellValueFactory</span><span class="o">(</span><span class="k">new</span> <span class="nc">PropertyValueFactory</span><span class="o">&lt;&gt;(</span><span class="s">"nick"</span><span class="o">));</span>
+        <span class="n">colEmail</span><span class="o">.</span><span class="na">setCellValueFactory</span><span class="o">(</span><span class="k">new</span> <span class="nc">PropertyValueFactory</span><span class="o">&lt;&gt;(</span><span class="s">"email"</span><span class="o">));</span>
+        <span class="c1">// Asignamos la ObservableList de usuarios al TableView.</span>
+        <span class="n">tableView</span><span class="o">.</span><span class="na">setItems</span><span class="o">(</span><span class="n">usuarios</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="c1">// A partir de aquí, escribiremos el resto del controlador</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Como ya hemos apuntado, se puede usar un ArrayList convencional para la lista de datos del TableView, pero el ObservableList actualizará el TableView automáticamente al cambiar los datos de la lista.</p>
+
+<p>ObservableList es una clase de JavaFX, no de Java, especialmente diseñada para trabajar con interfaces de usuario interactivos, que deben actualizarse automáticamente al cambiar los datos.</p>
+
+<p>Existen otras clases observables en JavaFX, como ObservableMap, que funcionan de forma parecida, pero para mapas en lugar de listas.</p>
+
+<p>Observa como las clases observables no se crean con new, sino con un método estático de FXCollection, que es otra clase propia de JavaFX.</p>
+:ET

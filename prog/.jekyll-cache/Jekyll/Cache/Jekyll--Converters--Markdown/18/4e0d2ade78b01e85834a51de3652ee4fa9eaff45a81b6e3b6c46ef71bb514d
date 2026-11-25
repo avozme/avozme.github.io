@@ -1,0 +1,222 @@
+I"�9<h2 id="104-ejercicios-propuestos">10.4. Ejercicios propuestos</h2>
+
+<h4 id="ejercicio-1-orm-hibernatejpa">Ejercicio 1: ORM (Hibernate/JPA)</h4>
+
+<p>Queremos programar un pequeño programa que permita <strong>registrar casos policiales</strong> y los <strong>sospechosos</strong> asociados a cada caso.</p>
+
+<p>Para ello vamos a usar <strong>Hibernate/JPA (Jakarta)</strong>, de modo que la persistencia deje de depender de SQL manual y pase a gestionarse mediante entidades Java.</p>
+
+<p>En este pequeño ejercicio vamos a ver en la práctica cómo Hibernate se encarga de muchas de las tareas que antes hacíamos “a mano” con JDBC y el patrón DAO.</p>
+
+<h5 id="base-de-datos">Base de datos</h5>
+
+<p>Los <strong>delitos</strong> registrados por nuestro programa pueden ser de muchos tipos: fraudes, accesos ilegales, sobornos, etc. Cada caso puede tener varios <strong>sospechosos</strong> asociados y cada sospechoso pertenece a un único caso.</p>
+
+<p>Por tanto, la base de datos contiene dos tablas:</p>
+
+<ul>
+  <li><strong>casos</strong>(id_caso#, titulo, descripcion, fecha_apertura)</li>
+  <li><strong>sospechosos</strong>(id_sospechoso#, nombre, alias, nivel_riesgo (BAJO, MEDIO, ALTO), id_caso)</li>
+</ul>
+
+<p>Hay una relación de 1:N entre casos y sospechosos</p>
+
+<h5 id="qué-debe-hacer-el-programa">Qué debe hacer el programa</h5>
+
+<p>Vamos a escribir una pequeña aplicación Java (en modo texto o gráfica, según el tiempo que tengas disponible para hacerlo) que permita a la unidad policial gestionar la información de los casos utilizando Hibernate/JPA.</p>
+
+<p>El objetivo principal es mapear las tablas a entidades Java y trabajar con ellas, dejando que Hibernate se encargue de las consultas y la persistencia.</p>
+
+<h5 id="paso-1-configurar-vs-code">Paso 1: Configurar VS Code</h5>
+
+<p>Debes configurar VS Code para usar Hibernate en un proyecto Maven. Basta con añadir unas cuantas dependencias al <strong>pom.xml</strong> que hayas generado con un arquetipo de VS Code (como el de JavaFX).</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;dependencies&gt;</span>
+    <span class="c">&lt;!-- Hibernate --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+        <span class="nt">&lt;groupId&gt;</span>org.hibernate.orm<span class="nt">&lt;/groupId&gt;</span>
+        <span class="nt">&lt;artifactId&gt;</span>hibernate-core<span class="nt">&lt;/artifactId&gt;</span>
+        <span class="nt">&lt;version&gt;</span>6.4.4.Final<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+
+    <span class="c">&lt;!-- JPA (Jakarta) --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+        <span class="nt">&lt;groupId&gt;</span>jakarta.persistence<span class="nt">&lt;/groupId&gt;</span>
+        <span class="nt">&lt;artifactId&gt;</span>jakarta.persistence-api<span class="nt">&lt;/artifactId&gt;</span>
+        <span class="nt">&lt;version&gt;</span>3.1.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+
+    <span class="c">&lt;!-- Base de datos MySQL (podría ser cualquier otra) --&gt;</span>
+    <span class="nt">&lt;dependency&gt;</span>
+       <span class="nt">&lt;groupId&gt;</span>com.mysql<span class="nt">&lt;/groupId&gt;</span>
+       <span class="nt">&lt;artifactId&gt;</span>mysql-connector-j<span class="nt">&lt;/artifactId&gt;</span>
+       <span class="nt">&lt;version&gt;</span>8.3.0<span class="nt">&lt;/version&gt;</span>
+    <span class="nt">&lt;/dependency&gt;</span>
+<span class="nt">&lt;/dependencies&gt;</span>
+</code></pre></div></div>
+
+<p>Por supuesto, si necesitas otras dependencias (como las de JavaFX), debes tenerlas reseñadas en esta sección también.</p>
+
+<h5 id="paso-2-crear-las-entidades">Paso 2: Crear las entidades</h5>
+
+<p>Crea las clases <strong>Caso</strong> y <strong>Sospechoso</strong> y añádeles las anotaciones de Hibernate/JPA necesarias (como @Entity, @Id, etc.) para convertirlas en entidades. Revisa los apuntes si no sabes cómo hacerlo. Recuerda que hay un ejemplo completo resuelto con una entidad Alumno.</p>
+
+<p>La relación entre ambas debe representarse como una colección de sospechosos en la clase Caso, mientras que la clase Sospechoso tendrá una referencia al Caso al que pertenece. Es decir:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Caso</span> <span class="o">{</span>
+   <span class="nd">@OneToMany</span><span class="o">(</span><span class="n">mappedBy</span><span class="o">=</span><span class="s">"caso"</span><span class="o">,</span> <span class="n">cascade</span><span class="o">=</span><span class="nc">CascadeType</span><span class="o">.</span><span class="na">ALL</span><span class="o">,</span> <span class="n">orphanRemoval</span><span class="o">=</span><span class="kc">true</span><span class="o">)</span>
+   <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Sospechoso</span><span class="o">&gt;</span> <span class="n">listaSospechosos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+   <span class="o">...</span><span class="na">resto</span> <span class="n">de</span> <span class="n">la</span> <span class="n">clase</span><span class="o">...</span>
+<span class="o">}</span>
+<span class="kd">class</span> <span class="nc">Sospechoso</span> <span class="o">{</span>
+   <span class="nd">@ManyToOne</span>
+   <span class="nd">@JoinColumn</span><span class="o">(</span><span class="n">name</span><span class="o">=</span><span class="s">"id_caso"</span><span class="o">)</span>
+   <span class="kd">private</span> <span class="nc">Caso</span> <span class="n">caso</span><span class="o">;</span>
+   <span class="o">...</span><span class="na">resto</span> <span class="n">de</span> <span class="n">la</span> <span class="n">clase</span><span class="o">...</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h5 id="paso-3-configurar-hibernate-y-crear-un-entitymanager">Paso 3: Configurar Hibernate y crear un EntityManager</h5>
+
+<p>Debes configurar Hibernate creando el archivo <strong>persistence.xml</strong>. No dudes en pedírselo a tu IA preferida (para eso sí puedes y debes usarla)</p>
+
+<p>Además, tendrás que crear un <strong>EntityManager</strong> y, antes de ello, un <strong>EntityManagerFactory</strong> en modo Singleton (solo debe existir un objeto de este tipo en toda la aplicación). Revisa los apuntes si no recuerdas cómo se hace.</p>
+
+<ul>
+  <li>Esto debes hacerlo en tu clase principal (la que tenga el main()) o, alternativamente, en tu controlador (si estás haciendo una aplicación gráfica)</li>
+  <li>Recuerda que el EntityManager es el que se encargará de conectarse con MySQL y generar el SQL necesario para que tu programa trabaje con la base de datos.</li>
+</ul>
+
+<p>Revisa los apuntes del tema para ver cómo hacer todo esto.</p>
+
+<h5 id="paso-4-programar-las-funciones-del-programa">Paso 4: Programar las funciones del programa</h5>
+
+<p>La aplicación debe ofrecer un pequeño menú (en consola o gráfico) con varias operaciones que usarán Hibernate:</p>
+
+<p><strong>1) Registrar un nuevo caso</strong>: El usuario introduce el título, la descripción y la fecha de apertura. El programa crea la entidad Caso y la guarda en la base de datos.</p>
+
+<p><strong>2) Añadir sospechosos a un caso</strong>. El usuario selecciona un caso existente e introduce datos de un sospechoso (nombre, alias, nivel de riesgo). El sospechoso queda asociado al caso correspondiente. Esto permitirá comprobar que la relación entre entidades funciona correctamente.</p>
+
+<p><strong>3) Consultar un caso y sus sospechosos</strong>. El usuario introduce el identificador de un caso y el programa muestra la información del caso y la lista de sospechosos asociados.</p>
+
+<p><strong>4) Listar todos los casos</strong>. El programa muestra todos los casos registrados y cuántos sospechosos tiene cada uno.</p>
+
+<p>Cada una de estas funcionalidades debe programarse en un método de tu clase Main (si es una aplicación de consola) o de tu controlador (si es una aplicación JavaFX o Swing)</p>
+
+<h5 id="mejoras-opcionales">Mejoras opcionales</h5>
+
+<p>Si terminas rápido y quieres profundizar un poco más, puedes añadir alguna de estas ampliaciones:</p>
+
+<ul>
+  <li><strong>completar el CRUD básico</strong> de las dos tablas, es decir, permitir mostrar todo, buscar, insertar, modificar y eliminar tanto casos sueltos como sospechosos.</li>
+  <li><strong>haz un interfaz gráfico con JavaFX</strong> (si no lo has hecho ya)</li>
+  <li><strong>permitir eliminar sospechosos de un caso</strong> (ahora se puede añadir, sospechosos a un caso pero no eliminar)</li>
+  <li><strong>implementar una consulta para listar todos los sospechosos de un riesgo seleccionado</strong> (ALTO/MEDIO/BAJO)</li>
+  <li><strong>permitir ordenar los casos</strong> por fecha de apertura</li>
+  <li><strong>añadir un campo “estado”</strong> al caso (ABIERTO / CERRADO)</li>
+  <li>si no lo habías hecho antes, usa enums para el riesgo de los sospechosos (ALTO/MEDIO/BAJO) y para el estado del caso (ABIERTO/CERRADO).</li>
+</ul>
+
+<h4 id="ejercicio-2-nosql-mongodb">Ejercicio 2: NoSQL (MongoDB)</h4>
+
+<p><strong><em>¡¡¡¡ESTE EJERCICIO NO HAY QUE HACERLO ESTE AÑO!!!!</em></strong></p>
+
+<p>Vamos a desarrollar, solo para probar cómo funciona MongoDB desde Java, una pequeña herramienta utilizada para <strong>registrar incidencias de tráfico</strong>.</p>
+
+<p>No vamos a construir una aplicación compleja ni un modelo sofisticado, puesto que eso excede a los propósitos de nuestra asignatura. La idea es simplemente entender cómo se trabaja con documentos almacenados en una colección y hacer un par de experimentos rápidos.</p>
+
+<h5 id="supuesto-práctico">Supuesto práctico</h5>
+
+<p>Imaginemos que, cada vez que ocurre una incidencia en el tráfico durante el turno de vigilancia de una patrulla de la policía local, la patrulla registra esa incidencia.</p>
+
+<p>No todas las incidencias tienen exactamente la misma información, pero normalmente incluyen datos como:</p>
+
+<ul>
+  <li>tipo de incidente</li>
+  <li>lugar</li>
+  <li>descripción breve</li>
+  <li>matrícula del vehículo implicado</li>
+  <li>agente que lo registró</li>
+  <li>nivel de prioridad</li>
+</ul>
+
+<p>En MongoDB, estos datos se almacenarán como documentos dentro de una colección.</p>
+
+<p>La <strong>colección</strong> se llamará <strong>incidencias</strong>, y cada documento dentro de la colecció tiene un aspecto parecido a este:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"tipo"</span><span class="p">:</span><span class="w"> </span><span class="s2">"accidente"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"lugar"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Calle Mayor"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"descripcion"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Vehículo se sale de la calzada y derriba una señal de tráfico"</span><span class="p">,</span><span class="w">
+  </span><span class="err">“matricula”:</span><span class="w"> </span><span class="err">“ZA</span><span class="mi">-0923</span><span class="err">-AZ”</span><span class="w">
+  </span><span class="nl">"agente"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Pepito Martínez"</span><span class="p">,</span><span class="w">
+  </span><span class="nl">"prioridad"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>¡OJO! A diferencia de una tabla relacional, no es obligatorio que todos los documentos tengan exactamente los mismos campos.</p>
+
+<h5 id="qué-debe-hacer-el-programa-1">Qué debe hacer el programa</h5>
+
+<p>Escribe una pequeña aplicación Java que:</p>
+
+<p><strong>1) Conectarse a MongoDB.</strong></p>
+
+<p>Tendrás que configurar un proyecto Maven en VS Code para que use el driver de Mongo (revisa los apuntes si no recuerdas cómo hacerlo).</p>
+
+<p>La base de datos se llamará <strong>policia</strong>, y la colección se llamará <strong>incidenciasTrafico</strong>.</p>
+
+<p><strong>2) Insertar nuevas incidencias.</strong></p>
+
+<p>El programa debe permitir registrar una incidencia introduciendo datos por teclado. Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Tipo de incidente: vehículo mal aparcado
+Lugar: Parque Central
+Descripción: Vehículo aparcado en zona peatonal
+Matrícula: AL-1234-Z
+Agente: Juana López
+Prioridad: 2
+</code></pre></div></div>
+
+<p>Con estos datos, se debe crear un documento MongoDB y guardarlo en la colección incidencias.</p>
+
+<p><strong>3) Mostrar todas las incidencias.</strong></p>
+
+<p>El programa debe recuperar todos los documentos almacenados en la colección y mostrarlos por pantalla. Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>INCIDENCIAS REGISTRADAS
+---------------------
+Tipo: accidente
+Lugar: Calle Mayor
+Descripción: Vehículo se sale de la calzada y derriba una señal de tráfico
+Matrícula: ZA-0923-AZ
+Agente: Pepito Martínez
+Prioridad: 3
+---------------------
+Tipo: vandalismo
+Lugar: Parque Central
+Descripción: Vehículo aparcado en zona peatonal
+Matrícula: AL-1234-Z
+Agente: Juana López
+Prioridad: 2
+---------------------
+</code></pre></div></div>
+
+<h5 id="mejoras-opcionales-1">Mejoras opcionales</h5>
+
+<p>Si terminas rápido o quieres profundizar un poco más, prueba alguna de estas ampliaciones:</p>
+
+<ol>
+  <li>Permitir añadir incidencias con campos adicionales opcionales. Por ejemplo:
+    <ul>
+      <li>El campo “heridos” es opcional y solo lo añadimos en los accidentes de tráfico graves.</li>
+      <li>Algunas incidencias pueden tener varios vehículos implicados. Es decir, el campo “matrícula” no será un String, sino otra colección con varios vehículos dentro.</li>
+    </ul>
+  </li>
+  <li>Mostrar solo las incidencias con prioridad alta</li>
+  <li>Contar cuántas incidencias hay registradas</li>
+  <li>Permitir buscar incidencias por nombre del agente o por matrícula de vehículo</li>
+  <li>Ordenar los resultados por algún campo (por ejemplo, por tipo)</li>
+  <li>Permitir actualizar incidencias o borrar incidencias</li>
+</ol>
+:ET

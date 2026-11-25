@@ -1,0 +1,149 @@
+I"�<<h2 class="no_toc" id="85-otras-operaciones-con-la-bd">8.5. Otras operaciones con la BD</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#851-transacciones" id="markdown-toc-851-transacciones">8.5.1. Transacciones</a></li>
+  <li><a href="#852-funciones-de-usuario" id="markdown-toc-852-funciones-de-usuario">8.5.2. Funciones de usuario</a></li>
+  <li><a href="#853-procedimientos-almacenados" id="markdown-toc-853-procedimientos-almacenados">8.5.3. Procedimientos almacenados</a></li>
+</ul>
+
+<h3 id="851-transacciones">8.5.1. Transacciones</h3>
+
+<p>Las transacciones, como sabrás por el módulo de Bases de Datos, son secuencias de operaciones SQL que deben ejecutarse en bloque. Es decir, o se ejecutan todas, o no se ejecuta ninguna, pues la ejecución parcial dejaría a las tablas en un estado inconsistente.</p>
+
+<p>Todas las instrucciones de inserción, actualización o borrado que se ejecuten desde Java se lanzan, por defecto, en ese mismo instante, porque está habilitado el modo auto-commit. Para deshabilitarlo y poder realizar transacciones complejas hay que ejecutar:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// con es el objeto conexión</span>
+<span class="n">con</span><span class="o">.</span><span class="na">setAutoCommit</span><span class="o">(</span><span class="kc">false</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>A partir de ese momento, podemos ejecutar el método con.rollback() si algún paso de la transacción falla, o volver a hacer con.setAutoCommit(true) si queremos finalizar la transacción con éxito.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">{</span>
+    <span class="n">con</span><span class="o">.</span><span class="na">setAutoCommit</span><span class="o">(</span><span class="kc">false</span><span class="o">);</span>
+
+    <span class="k">try</span> <span class="o">(</span><span class="nc">Statement</span> <span class="n">st</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">createStatement</span><span class="o">())</span> <span class="o">{</span>
+        <span class="c1">// Aquí vienen las sentencias SQL de la transacción</span>
+        <span class="n">st</span><span class="o">.</span><span class="na">executeUpdate</span><span class="o">(</span><span class="s">"Sentencia SQL 1"</span><span class="o">);</span>
+        <span class="n">st</span><span class="o">.</span><span class="na">executeUpdate</span><span class="o">(</span><span class="s">"Sentencia SQL 2"</span><span class="o">);</span>
+        <span class="c1">// ...</span>
+        <span class="n">st</span><span class="o">.</span><span class="na">executeUpdate</span><span class="o">(</span><span class="s">"Sentencia SQL N"</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="n">con</span><span class="o">.</span><span class="na">commit</span><span class="o">();</span>
+
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">if</span> <span class="o">(</span><span class="n">condicionParaHacerRollback</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="n">con</span><span class="o">.</span><span class="na">rollback</span><span class="o">();</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">rollbackEx</span><span class="o">)</span> <span class="o">{</span>
+            <span class="n">rollbackEx</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+    <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span>
+
+<span class="o">}</span> <span class="k">finally</span> <span class="o">{</span>
+    <span class="k">try</span> <span class="o">{</span>
+        <span class="n">con</span><span class="o">.</span><span class="na">setAutoCommit</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+    <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">ex</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="852-funciones-de-usuario">8.5.2. Funciones de usuario</h3>
+
+<p>En SQL es habitual utilizar funciones como COUNT(*), MAX(id), MIN(columna), etc, que proporcionan resultados calculados a partir de los datos de la consulta.</p>
+
+<p>Los SGBD permiten crear funciones personalizadas para complementar a las que ya existen en SQL. Estas funciones almacenadas son parecidas a los procedimientos almacenados, y se caracterizan porque:</p>
+
+<ul>
+  <li>Siempre devuelven un valor (los procedimientos, no)</li>
+  <li>El valor devuelto es un tipo de datos simple, nunca un ResultSet.</li>
+  <li>Pueden utilizarse en un SELECT.</li>
+  <li>Admiten parámetros de entrada.</li>
+</ul>
+
+<p>Desde Java pueden utilizarse tanto las funciones SQL estándar como las definidas por el usuario. Será necesario, en este caso, acceder al campo correspondiente mediante su número de orden en la consulta, y no mediante su nombre. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Statement</span> <span class="n">st</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">createStatement</span><span class="o">();</span>
+<span class="nc">ResultSet</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">st</span><span class="o">.</span><span class="na">executeQuery</span><span class="o">(</span><span class="s">"SELECT COUNT(id) FROM usuarios"</span><span class="o">);</span>
+<span class="n">rs</span><span class="o">.</span><span class="na">next</span><span class="o">();</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hay "</span> <span class="o">+</span> <span class="n">rs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="mi">1</span><span class="o">)</span> <span class="o">+</span> <span class="s">" usuarios en la BD"</span><span class="o">);</span>
+<span class="c1">// Intentar rs.getInt("COUNT(id)") fallaría</span>
+</code></pre></div></div>
+
+<h3 id="853-procedimientos-almacenados">8.5.3. Procedimientos almacenados</h3>
+
+<p>También has debido ver en el módulo de Bases de Datos cómo muchos SGBD permiten crear procedimientos almacenados dentro de la propia BD, que sirven para estandarizar y automatizar ciertas tareas complejas, normalmente asociadas a la administración y el mantenimiento de la BD.</p>
+
+<p>Los procedimientos son más flexibles que las funciones, porque pueden devolver 0, 1 o varios datos. Pero tienen una limitación: no se pueden ejecutar desde una consulta, sino que deben ser invocados explícitamente. Por ejemplo, desde una aplicación externa escrita en Java.</p>
+
+<p>Los procedimientos almacenados pueden tener parámetros de entrada (IN), de salida (OUT) o de entrada-salida (INOUT). Para usarlos desde Java tenemos que:</p>
+
+<ol>
+  <li>Crear un objeto de la clase CallableStatement, en lugar de Statement. Utilizaremos para ello el método prepareCall() de la conexión.</li>
+  <li>Indicar a Java el número y tipo de los parámetros del procedimiento.</li>
+  <li>Ejecutar el procedimiento.</li>
+</ol>
+
+<p>Vamos a verlo con un ejemplo. Supongamos un procedimiento almacenado como este:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">PROCEDURE</span> <span class="n">cuentaUsuarios</span><span class="p">(</span><span class="k">OUT</span> <span class="k">c</span> <span class="nb">INT</span><span class="p">)</span>
+<span class="k">BEGIN</span>
+   <span class="k">SELECT</span> <span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span> <span class="k">INTO</span> <span class="k">c</span> <span class="k">FROM</span> <span class="n">usuarios</span><span class="p">;</span>
+<span class="k">END</span>
+</code></pre></div></div>
+
+<p>El procedimiento, como sin duda habrás averiguado, devuelve en el parámetro de salida c el número de registros que hay en la tabla usuarios.</p>
+
+<p>La forma de invocar este procedimiento desde Java y recuperar el resultado devuelto en el parámetro c sería la siguiente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">{</span>
+   <span class="nc">CallableStatement</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">prepareCall</span><span class="o">(</span><span class="s">"{call cuentaUsuarios(?)}"</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">registrerOutParameter</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="nc">Types</span><span class="o">.</span><span class="na">INTEGER</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">execute</span><span class="o">();</span>
+   <span class="kt">int</span> <span class="n">cuenta</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="mi">1</span><span class="o">);</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El número de usuarios es "</span> <span class="o">+</span> <span class="n">cuenta</span><span class="o">);</span>
+<span class="o">}</span>
+   <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span><span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En la primera línea creamos el objeto de tipo CallableStatement mediante el método prepareCall() de la conexión. Ahí indicamos el nombre del procedimiento almacenado (cuentaUsuarios) y el número de parámetros que tiene (uno en este caso), indicados como interrogaciones.</p>
+
+<p>La siguiente línea indica a Java el tipo de los parámetros: el parámetro 1 es de tipo Integer y de salida (por eso se emplea registerOutParameter())</p>
+
+<p>Por último, el método execute() provoca la ejecución del procedimiento almacenado.</p>
+
+<p>Más abajo se recoge el valor devuelto en el parámetro de salida c mediante getInt(), a la que se le pasa el número del parámetro que queremos recuperar. Como es lógico, este parámetro debe ser de salida o de entrada/salida. Si es un parámetro de entrada, getInt() fallará.</p>
+
+<p>Asimismo, existen otros métodos getDouble(), getString(), getByte(), etc, para recuperar los valores de otros tipos de parámetros.</p>
+
+<p>En el caso de tener parámetros de entrada, podemos establecer su valor antes de ejecutar el procedimiento con los método análogos setInt(), setString(), setDouble(), etc.</p>
+
+<p>Veámoslo con otro ejemplo. Supongamos que ahora disponemos de un procedimiento almacenado de este tipo:</p>
+
+<div class="language-sql highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">CREATE</span> <span class="k">PROCEDURE</span> <span class="n">miProcedimiento</span><span class="p">(</span><span class="k">IN</span> <span class="n">a</span> <span class="nb">VARCHAR</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="k">OUT</span> <span class="n">b</span> <span class="nb">INT</span><span class="p">,</span> <span class="k">INOUT</span> <span class="k">c</span> <span class="nb">INT</span><span class="p">)</span>
+<span class="p">...</span>
+</code></pre></div></div>
+
+<p>Para usarlo desde Java haríamos algo como esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">{</span>
+   <span class="nc">CallableStatement</span> <span class="n">cs</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">prepareCall</span><span class="o">(</span><span class="s">"{call miProcedimiento(?,?,?)}"</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">setString</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="s">"Hola mundo"</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">registrerOutParameter</span><span class="o">(</span><span class="mi">2</span><span class="o">,</span> <span class="nc">Types</span><span class="o">.</span><span class="na">INTEGER</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">setInt</span><span class="o">(</span><span class="mi">3</span><span class="o">,</span> <span class="mi">0</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">registrerOutParameter</span><span class="o">(</span><span class="mi">3</span><span class="o">,</span> <span class="nc">Types</span><span class="o">.</span><span class="na">INTEGER</span><span class="o">);</span>
+   <span class="n">cs</span><span class="o">.</span><span class="na">execute</span><span class="o">();</span>
+   <span class="kt">int</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="mi">2</span><span class="o">);</span>
+   <span class="kt">int</span> <span class="n">c</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="mi">3</span><span class="o">);</span>
+<span class="o">}</span>
+   <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span><span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Observa como el parámetro 1, que es de entrada, no necesita ser registrado, pero sí que hay que asignarle un valor con setString(). El parámetro 3, al ser de entrada/salida, necesita ambas cosas: registrarse con registerOutParameter() y recibir un valor con setInt().</p>
+:ET

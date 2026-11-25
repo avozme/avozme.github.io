@@ -1,0 +1,13 @@
+I"�<h2 id="41-tipos-de-estructuras-de-almacenamiento">4.1. Tipos de estructuras de almacenamiento</h2>
+
+<p>Las estructuras de almacenamiento, tanto si se manejan de manera clásica como si están contenidas en un objeto, pueden ser de dos tipos:</p>
+
+<ul>
+  <li><strong>Estáticas</strong>: son las que ocupan un espacio determinado en la memoria del ordenador. Este espacio es invariable y lo especifica el programador durante la escritura del código fuente.</li>
+  <li><strong>Dinámicas</strong>: son aquellas cuyo espacio ocupado en la memoria puede modificarse durante la ejecución del programa.</li>
+</ul>
+
+<p>Además, se pueden mencionar como una clase de estructura de almacenamiento diferente las estructuras externas, entendiendo como tales aquéllas que no se almacenan en la memoria principal (RAM) del ordenador, sino en alguna memoria secundaria (típicamente, un disco duro). Las estructuras externas, que suelen organizarse en archivos o ficheros, son en realidad estructuras dinámicas almacenadas en memoria secundaria. De los ficheros hablaremos en los próximos temas.</p>
+
+<p>La estructura más genérica y, por mucho, la que más se utiliza en casi cualquier lenguaje, es el array, así que empezaremos sin dilación por ella.</p>
+:ET

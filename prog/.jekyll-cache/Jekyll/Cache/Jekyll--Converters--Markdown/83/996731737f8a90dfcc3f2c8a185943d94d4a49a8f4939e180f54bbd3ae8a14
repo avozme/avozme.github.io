@@ -1,0 +1,82 @@
+I"<h2 class="no_toc" id="117-acceso-a-datos-con-spring-data-jpa">11.7. Acceso a datos con Spring Data JPA</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1171-cómo-se-hacía-tradicionalmente" id="markdown-toc-1171-cómo-se-hacía-tradicionalmente">11.7.1. Cómo se hacía tradicionalmente</a></li>
+  <li><a href="#1172-la-idea-de-spring-data-jpa" id="markdown-toc-1172-la-idea-de-spring-data-jpa">11.7.2. La idea de Spring Data JPA</a></li>
+  <li><a href="#1173-operaciones-que-se-generan-automáticamente" id="markdown-toc-1173-operaciones-que-se-generan-automáticamente">11.7.3. Operaciones que se generan automáticamente</a></li>
+</ul>
+
+<p>Hasta ahora, hemos visto diferentes formas de acceder a una base de datos desde Java:</p>
+
+<ul>
+  <li>Utilizando JDBC directamente (método tradicional)</li>
+  <li>Empleando patrones como DAO (método mejorado)</li>
+  <li>Apoyándonos en herramientas ORM como Hibernate (método moderno)</li>
+</ul>
+
+<p>En todos los casos, aparece siempre la misma idea: <strong>necesitamos que una parte del programa se encargue de comunicarse con la base de datos</strong>. Cuando trabajamos con Spring Boot, esa parte es el <strong>Spring Data JPA</strong>.</p>
+
+<p>Spring Data JPA es una extensión del ecosistema Spring que <strong>facilita enormemente el acceso a bases de datos</strong> relacionales <strong>utilizando JPA</strong> (Java Persistence API). Su principal objetivo es reducir al mínimo el código necesario para realizar operaciones comunes con la base de datos. Spring Data JPA trabaja con Hibernate y lo hace aún más sencillo de usar.</p>
+
+<p>Spring Data JPA no es Hibernate, pero se parece bastante. De hecho, es una evolución de Hibernate, así que todo te sonará bastante familiar.</p>
+
+<h3 id="1171-cómo-se-hacía-tradicionalmente">11.7.1. Cómo se hacía tradicionalmente</h3>
+
+<p>Si repasas cómo funcionaban nuestras clases DAO, verás que, para acceder a la base de datos, había que realizar varias tareas repetitivas. Por ejemplo, para una consulta SELECT típica era necesario:</p>
+
+<ol>
+  <li>Escribir la consulta SQL que queríamos ejecutar.</li>
+  <li>Abrir una conexión con la base de datos.</li>
+  <li>Crear un PreparedStatement y ejecutar la consulta.</li>
+  <li>Recorrer el ResultSet para convertir los resultados en objetos Java (tal vez ArrayList)</li>
+  <li>Cerrar los recursos utilizados.</li>
+</ol>
+
+<p>Incluso si utilizamos frameworks ORM, seguimos escribiendo bastante código repetitivo para gestionar estas operaciones.</p>
+
+<p>En proyectos pequeños esto puede ser manejable, pero en aplicaciones más grandes genera mucho código repetitivo, lo que aumenta la complejidad del sistema y dificulta inútilmente su mantenimiento.</p>
+
+<h3 id="1172-la-idea-de-spring-data-jpa">11.7.2. La idea de Spring Data JPA</h3>
+
+<p>Spring Data JPA intenta resolver este problema con una idea bastante simple: <strong>generar automáticamente gran parte del código de acceso a datos</strong>.</p>
+
+<p>En lugar de escribir clases completas que implementen las operaciones básicas, el programador solo necesita definir una interfaz que represente el repositorio de una entidad.</p>
+
+<p>Por ejemplo, para una <strong>tabla usuarios</strong>, definiríamos un interface <strong>UsuarioRepository</strong>:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UsuarioRepository</span> <span class="kd">extends</span> <span class="nc">JpaRepository</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">,</span> <span class="nc">Long</span><span class="o">&gt;</span> <span class="o">{</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Usuario es la Entity en la que se quiere implementar el interface. ¡No tienes que hacer nada más! Spring Boot SPA se encargará de implementarlo por ti.</li>
+  <li>Long es el tipo de datos de la clave primara de Usuario.</li>
+</ul>
+
+<p>A primera vista puede parecer una tontería sorprendentemente simple. No hay métodos, no hay consultas SQL, no hay código que abra conexiones con la base de datos. ¿Para qué narices sirve definir ese interface?</p>
+
+<p>Sencillo: a partir de ese simple interface, <strong>Spring Data JPA generará una implementación completa del código de acceso a datos para la entidad Usuario</strong> y, por tanto, para la tabla usuarios con la que está mapeada.</p>
+
+<p>A partir de ahora, en la clase Usuario tienes disponibles un montón de métodos para acceso a datos. Los vemos a continuación.</p>
+
+<h3 id="1173-operaciones-que-se-generan-automáticamente">11.7.3. Operaciones que se generan automáticamente</h3>
+
+<p>Cuando una interfaz hace <strong>extends JpaRepository</strong>, Spring crea automáticamente una serie de métodos que permiten realizar muchas operaciones comunes sobre la base de datos. Entre ellos, están estos métodos:</p>
+
+<ul>
+  <li>save() → guarda un objeto en la base de datos</li>
+  <li>findAll() → devuelve todos los registros</li>
+  <li>findById() → busca un registro por su identificador</li>
+  <li>delete() → elimina un registro</li>
+</ul>
+
+<p>¿Te suenan? Son los típicos métodos que, con esos nombres u otros parecidos, generábamos en nuestros objetos DAO en Java tradicional. Ahora Spring Data JPA los genera para nosotros y no tenemos que escribirlos.</p>
+
+<p>Por ejemplo, en nuestro service UsuarioService, podremos escribir llamadas como estas y funcionarán a la perfección:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">usuarioRepository</span><span class="o">.</span><span class="na">save</span><span class="o">(</span><span class="n">usuario</span><span class="o">);</span>
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">&gt;</span> <span class="n">usuarios</span> <span class="o">=</span> <span class="n">usuarioRepository</span><span class="o">.</span><span class="na">findAll</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Spring generará internamente las instrucciones SQL necesarias, abrirá y cerrará conexiones y, en definitiva, gestionará la interacción con la base de datos. El programador puede desentenderse de todos esos detalles repetitivos y centrarse en la lógica de su problema.</p>
+:ET

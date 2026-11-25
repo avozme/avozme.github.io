@@ -1,0 +1,139 @@
+I"�+<h2 id="512-ejercicios-propuestos">5.12. Ejercicios propuestos</h2>
+
+<p>Aquí va la batería de ejercicios propuestos. Como en temas anteriores, sigo recomendándote que primero trates de hacerlos tú. No es necesario que los hagas todos, solo los que te parezcan más interesantes. También puedes construir otros programas que surjan de tus intereses. Recuerda que mantenerse motivado es fundamental.</p>
+
+<p>Para plantear las soluciones, puedes utilizar indistintamente arrays convencionales o colecciones de tipo ArrayList o Vector.</p>
+
+<p>Como en los temas anteriores, podrás encontrar una selección de estos ejercicios resueltos en Moodle Centros, donde iremos subiendo todos los que hagamos en clase y alguno más…</p>
+
+<h4 id="ejercicio-41-paquete-prueba">Ejercicio 4.1: Paquete prueba</h4>
+
+<p>Si no lo has hecho antes, crea el paquete Utilidades.prueba que se describe en el tema así como un pequeño programa que compruebe que funciona bien.</p>
+
+<h4 id="ejercicio-42-paquete-matemáticas">Ejercicio 4.2: Paquete matemáticas</h4>
+
+<p>Crea ahora el paquete Utilidades.matematicas con dos clases llamadas Sumar y Potenciar.</p>
+
+<p>La clase Sumar tendrá un método suma(int, int), sobrecargado como suma(double, double) para poder sumar números reales. La clase Potenciar tendrá un método potencia(int, int) sobrecargado como potencia (double, int), donde el primer parámetro será la base y el segundo el exponente.</p>
+
+<p>Luego escribe una clase que permita probar el paquete para ver si todo resulta como debería. Por cierto, todos los chistes procaces en torno al doble sentido de la palabra “paquete” han sido hechos ya, así que no es necesario que te esfuerces en inventar ninguno nuevo. Dejaron de tener gracia en 1995.</p>
+
+<h4 id="ejercicio-43-clase-animal">Ejercicio 4.3: Clase Animal</h4>
+
+<p>Escribe una clase Animal con los atributos nombre (String) y edad (int), con sus respectivos getters y setters. No, un setter no es una raza de perro en este contexto. Un getter no es una raza de perro en ningún contexto.</p>
+
+<p>Crea un constructor que permita asignar valores a ambos atributos durante la creación del objeto.</p>
+
+<p>Implementa para esta clase el método clone() y el método equals() heredados de Object para poder copiar y comparar en profundidad, y escribe un programa de prueba que lo demuestre.</p>
+
+<h4 id="ejercicio-44-contador-de-animales">Ejercicio 4.4: Contador de animales</h4>
+
+<p>Para la clase Animal anterior, crea un atributo numAnimales (int) que cuente cuantos objetos de la clase Animal han sido creados, y comprueba que funciona correctamente.</p>
+
+<h4 id="ejercicio-45-constructor-copia">Ejercicio 4.5: Constructor copia</h4>
+
+<p>Añade un constructor copia a la clase Animal y (no debería ser necesario decirlo a estas alturas) comprueba que funciona.</p>
+
+<h4 id="ejercicio-46-herencia-animal">Ejercicio 4.6: Herencia animal</h4>
+
+<p>Crea dos clases llamadas Perro y Gato que deriven de la clase Animal. Añade a la clase Perro el atributo raza (String) con su getter y su setter. Añade a la clase Gato el atributo vidas (int) con un valor inicial de 7 (¡claro!) y dos métodos: getVidas() y restarVida(). Éste último restará una vida al gato, como es lógico.</p>
+
+<p>Haz un programa que compruebe que todos los métodos de la clase madre (animal) están disponibles en Perro y Gato y funcionan correctamente.</p>
+
+<h4 id="ejercicio-47-adivinanza">Ejercicio 4.7: Adivinanza</h4>
+
+<p>Blanco por dentro, verde por fuera. Que no, que es broma. Se trata de averiguar qué demonios mostrará este programa por pantalla antes de teclearlo y ejecutarlo en la máquina:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Adivinanza</span>
+<span class="o">{</span>
+   <span class="nc">Adivinanza</span> <span class="o">(</span><span class="kt">int</span> <span class="n">i</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="k">this</span><span class="o">(</span><span class="s">"Soy un enigma"</span><span class="o">);</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Mi número es "</span> <span class="o">+</span> <span class="n">i</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="nc">Adivinanza</span> <span class="o">(</span><span class="nc">String</span> <span class="n">s</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">s</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="kt">void</span> <span class="nf">saluda</span><span class="o">()</span>
+   <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola."</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="k">new</span> <span class="nf">Adivinanza</span><span class="o">(</span><span class="mi">8</span><span class="o">).</span><span class="na">saluda</span><span class="o">();</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-48-herencia-geométrica">Ejercicio 4.8: Herencia geométrica</h4>
+
+<p>En el tema poníamos un ejemplo clásico de herencia: la clase círculo y la clase rectángulo, que derivaban de una clase general llamada FiguraGeometrica.</p>
+
+<p>Ahora vamos a partir de ese ejemplo para plantear un caso de herencia un poco más complejo de los vistos hasta ahora. Observa el diagrama de aquí abajo. Es un diagrama de clases un poco más complejo que los que hemos mostrado a lo largo del tema, pero no resulta difícil de entender. Simplemente, expresa gráficamente las relaciones de herencia entre las clases y muestra los atributos y métodos de cada una (por cierto: + significa public, y - significa private).</p>
+
+<p>Por supuesto, podíamos haber añadido más figuras, pero con estas ya tienes entretenimiento para un rato. Observa, por cierto, como Cuadrado deriva de Rectángulo, y no directamente de Figura.</p>
+
+<p>Ahora se trata de que hagas lo siguiente:</p>
+
+<p>1) Escribir la superclase Figura (figura geométrica), que contendrá:</p>
+
+<ul>
+  <li>Dos atributos de instancia: color (String) y relleno (boolean).</li>
+  <li>Dos constructores: uno sin argumentos que inicializará el color a “rojo” y relleno a true; y otro que recibirá dos argumentos para inicializar los atributos.</li>
+  <li>Getters y setters.</li>
+  <li>Sobreescritura del método toString() de Object para devolver la cadena: “Soy una figura de color xxx y rellena/no rellena”.</li>
+</ul>
+
+<p>2) Escribe una clase que compruebe que los métodos de Figura funcionan.</p>
+
+<p>3) Escribe dos subclases de Figura llamadas Círculo y Rectángulo. La clase Circle contendrá:</p>
+
+<ul>
+  <li>Una variable llamada radio (double).</li>
+  <li>Tres constructores, como se ve en el diagrama de clases. El constructor sin argumentos establecerá el radio en 1.</li>
+  <li>Getter y setter para el radio.</li>
+  <li>Los métodos getArea() y getPerimetro(). Si no recuerdas como calcular el área y el perímetro (o circunferencia) de un círculo… bueno, tal vez necesites tomar algo para mejorar tu memoria. En cualquier caso, ¿para qué está la wikipedia?</li>
+  <li>Sobreescribe el método toString() heredado de Figura. Ahora, el método devolverá: “Soy un círculo con radio = x, esta es mi superclase: yyy”, donde yyy es la salida del método toString() de la superclase de Círculo.</li>
+</ul>
+
+<p>4) La clase Rectángulo se comportará igual, con las lógicas diferencias en atributos y métodos getters y setters. Mira el diagrama de clases si tienes alguna duda.</p>
+
+<p>5) Escribe una clase llamada Cuadrado como subclase de Rectángulo. Esta clase podía haberse modelado como subclase de Figura, pero es más cómodo hacerlo como subclase de Rectángulo porque podemos aprovechar casi todo el código de su superclase. Basta con crear el siguiente constructor:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nf">Square</span><span class="o">(</span><span class="kt">double</span> <span class="n">side</span><span class="o">)</span>
+<span class="o">{</span>
+   <span class="kd">super</span><span class="o">(</span><span class="n">side</span><span class="o">,</span> <span class="n">side</span><span class="o">);</span>  <span class="c1">// Llama a la superclase Rectangle(double, double)</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Además de crear el constructor, sobreescribe, como en los otros casos, el método toString().</li>
+  <li>Atención, pregunta: ¿necesitarás sobreescribir getArea() y getPerimetro(), o funcionarán tal y como han sido heredados de Rectángulo? Haz la prueba a ver qué pasa…</li>
+  <li>Sobreescribe los setters setAlto() and setAncho() para evitar que el largo y el ancho del cuadrado puedan tener dimensiones diferentes.</li>
+</ul>
+
+<p>6) Finalmente, escribe una clase de prueba que testee que todo lo anterior funciona como se espera.</p>
+
+<p><img src="../../assets/images/05_ejercicio_herencia_geometrica.jpg" alt="Ejercicio 4.8: Herencia geométrica" /></p>
+
+<h4 id="ejercicio-49-el-rector">Ejercicio 4.9: El rector</h4>
+
+<p>Crea una clase Profesor con los atributos nombre y sueldo y los getters y setters correspondientes.</p>
+
+<p>Crea luego una subclase Rector. Los directores cobran un 25% más aunque realicen el mismo trabajo. Sobreescribe el método getSueldo() en Rector y comprueba que funciona.</p>
+
+<h4 id="ejercicio-410-vehiculos">Ejercicio 4.10: Vehiculos</h4>
+
+<p>Implementa esta jerarquía de clases (con un Interface incluido) en Java (OJO: los atributos de Vehiculo son <em>protected</em>):</p>
+
+<p><img src="../../assets/images/05_ejercicio_vehiculos.png" alt="Ejercicio 4.10: Vehiculos" /></p>
+
+<p>Añade un método <em>main()</em> que tiene que crear un Coche, una Moto y una Bicicleta. Muestra cada objeto usando <em>toString()</em> y llama al método <em>arrancar()</em> de los objetos que sean arrancables sin provocar errores en tiempo de ejecución.</p>
+
+<h4 id="ejercicio-411-colores">Ejercicio 4.11: Colores</h4>
+
+<p>Escribe dos clases, Blanco y Negro, dentro de una clase Color (clases anidadas).</p>
+
+<p>Crea dos métodos pintaBlanco() y pintaNegro() dentro de Color, que se encarguen de instanciar las clases Blanco y Negro. Estas últimas mostrarán un mensaje en su constructor, para comprobar que funcionan.</p>
+:ET

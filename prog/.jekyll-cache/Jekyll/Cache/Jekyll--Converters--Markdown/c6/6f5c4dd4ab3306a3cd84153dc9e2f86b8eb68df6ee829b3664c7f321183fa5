@@ -1,0 +1,79 @@
+I"�<h2 id="59-acceso-a-la-superclase">5.9. Acceso a la superclase</h2>
+
+<p>Para acceder a los métodos de una superclase se utiliza la palabra reservada super. Esta palabra está disponible en cualquier método, excepto en los estáticos.</p>
+
+<p>super, como this, es una referencia al objeto actual. Lo que diferencia a super de this es que ejecutará las versiones de los métodos de la superclase en lugar de los de la clase actual.</p>
+
+<p>Con super, además, se puede acceder a los miembros protected de la superclase, pero no a los private.</p>
+
+<p>Veámoslo con un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">protected</span> <span class="nc">String</span> <span class="n">marca</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setMarca</span><span class="o">(</span><span class="nc">String</span> <span class="n">m</span><span class="o">)</span> <span class="o">{</span> <span class="n">marca</span> <span class="o">=</span> <span class="n">m</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getMarca</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">marca</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">info</span><span class="o">()</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Soy un vehículo de la marca "</span> <span class="o">+</span> <span class="n">marca</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Bicicleta</span> <span class="kd">extends</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">private</span> <span class="kt">int</span> <span class="n">tamRueda</span><span class="o">;</span>   <span class="c1">// Tamaño de rueda</span>
+   <span class="kd">protected</span> <span class="nc">String</span> <span class="n">marca</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="nf">setMarca</span><span class="o">(</span><span class="nc">String</span> <span class="n">m1</span><span class="o">,</span> <span class="nc">String</span> <span class="n">m2</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kd">super</span><span class="o">.</span><span class="na">marca</span> <span class="o">=</span> <span class="n">m1</span><span class="o">;</span>
+      <span class="k">this</span><span class="o">.</span><span class="na">marca</span> <span class="o">=</span> <span class="n">m2</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setTamRueda</span><span class="o">(</span><span class="kt">double</span> <span class="n">t</span><span class="o">)</span> <span class="o">{</span> <span class="n">tamRueda</span> <span class="o">=</span> <span class="n">c</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getTamRueda</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">tamRueda</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">info</span><span class="o">()</span> <span class="o">{</span>
+      <span class="kd">super</span><span class="o">.</span><span class="na">info</span><span class="o">();</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Soy una bicicleta de marca "</span> <span class="o">+</span> <span class="n">marca</span> <span class="o">+</span>
+                         <span class="s">"y tamaño de rueda "</span> <span class="o">+</span> <span class="n">tamRueda</span> <span class="o">+</span> <span class="s">" pulgadas"</span><span class="o">);</span>
+   <span class="o">}</span>
+
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En este código, la clase Bicicleta deriva de Vehículo, pero hemos redefinido el atributo marca y el método setMarca(). Observa como este método accede al atributo de la clase madre y de la clase actual.</p>
+
+<p>Ahora invoquemos unos cuantos métodos, a ver qué pasa:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Bicicleta</span> <span class="n">b</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Bicicleta</span><span class="o">();</span>
+<span class="n">b</span><span class="o">.</span><span class="na">setMarca</span><span class="o">(</span><span class="s">"BH"</span><span class="o">,</span> <span class="s">"Easymotion"</span><span class="o">);</span>
+<span class="n">b</span><span class="o">.</span><span class="na">setTamRueda</span><span class="o">(</span><span class="mi">28</span><span class="o">);</span>
+<span class="n">b</span><span class="o">.</span><span class="na">info</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Lo que obtendremos por la pantalla será:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Soy un vehículo de marca BH.
+Soy una bicicleta de marca Easymotion y de tamaño de rueda 28 pulgadas.
+</code></pre></div></div>
+
+<p>Los motivos por los que hemos obtenido esta salida por consola son estos:</p>
+
+<ul>
+  <li>Primero, el método setMarca() estableció el valor de la marca de la superclase en “BH” y el de la clase actual en “Easymotion”</li>
+  <li>Después, el método info() invocó en primer lugar al método info() de su superclase, que dio lugar a la primera línea (“Soy un vehículo de marca BH”), y después el método imprimió la segunda línea.</li>
+</ul>
+
+<p>Esta misma forma de proceder puede aplicarse a los constructores. Así, si creamos un constructor para Vehículo capaz de recibir la marca, y otro para Bicicleta que reciba los nombres de las marcas de la clase madre y la suya propia, podríamos hacer esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">protected</span> <span class="nc">String</span> <span class="n">marca</span><span class="o">;</span>
+   <span class="nc">Vehiculo</span><span class="o">(</span><span class="nc">String</span> <span class="n">m</span><span class="o">)</span> <span class="o">{</span> <span class="n">marca</span> <span class="o">=</span> <span class="n">m</span><span class="o">;</span> <span class="o">}</span>
+   <span class="o">...</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Bicicleta</span> <span class="o">{</span>
+   <span class="nc">Bicicleta</span><span class="o">(</span><span class="nc">String</span> <span class="n">m1</span><span class="o">,</span> <span class="nc">String</span> <span class="n">m2</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kd">super</span><span class="o">(</span><span class="n">m1</span><span class="o">);</span>
+      <span class="k">this</span><span class="o">.</span><span class="na">marca</span> <span class="o">=</span> <span class="n">m2</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="o">...</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Observa como el constructor de Bicicleta invoca al constructor de su clase madre con la expresión super(). En este caso, super() es un método (el constructor de la clase madre)</p>
+:ET

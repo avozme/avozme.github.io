@@ -1,0 +1,408 @@
+I"'s<h2 id="17-ejercicios-propuestos">1.7. Ejercicios propuestos</h2>
+
+<h4 id="ejercicio-11-instalación-del-jdk">Ejercicio 1.1: Instalación del JDK</h4>
+
+<p>Comprueba que Java está correctamente instalado en tu ordenador consultando la versión de Java que has descargado. Puedes hacerlo tecleando en la consola:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>java <span class="nt">-version</span>
+</code></pre></div></div>
+
+<p>Debería devolverte algo como:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Version “X.X.X”
+</code></pre></div></div>
+
+<p>…donde “X.X.X” es el número de versión de tu compilador.</p>
+
+<p>En cambio, si aparece algún error, es que no tienes instalado el JDK o no has configurado la variable de entorno PATH. Tendrás que resolverlo antes de poder continuar. Descarga el JDK de la web de Oracle (<a href="https://www.oracle.com/es/java/technologies/downloads/">https://www.oracle.com/es/java/technologies/downloads/</a>) y vuelve a hacer la comprobación.</p>
+
+<h4 id="ejercicio-12-hola-mundo">Ejercicio 1.2: Hola, mundo</h4>
+
+<p>Teclea en un editor de texto (p.ej: Visual Studio Code) el típico programa “Hola, mundo” que es costumbre usar para comprobar el funcionamiento de los entornos de desarrollo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Holamundo</span> <span class="o">{</span>
+   <span class="cm">/* Programa holamundo */</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="c1">// Este programa muestra un saludo por la pantalla</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola, mundo!"</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Guárdalo con el nombre Holamundo.java y compílalo con el comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>javac Holamundo.java
+</code></pre></div></div>
+
+<p>Si el compilador te informa de algún error, corrígelo editando el código de nuevo. Tendrás que desentrañar el mensaje de error para saber qué es lo que ocurre. Luego, vuelve a compilarlo.</p>
+
+<p>Si no hay ningún mensaje de error, significa que el programa se ha compilado (holamundo.class). Ya puedes ejecutarlo con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>java Holamundo
+</code></pre></div></div>
+
+<h4 id="ejercicio-13-tipos-de-datos">Ejercicio 1.3: Tipos de datos</h4>
+
+<p>¿A qué tipo pertenecen los siguientes datos?</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>a) 0</th>
+      <th>b) -90.234</th>
+      <th>c) -90</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>d) -90.0</td>
+      <td>e) ‘A’</td>
+      <td>f) “Casablanca”</td>
+    </tr>
+    <tr>
+      <td>g) false</td>
+      <td>h) “false”</td>
+      <td>i) “-90”</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="ejercicio-14-identificadores-de-variable">Ejercicio 1.4: Identificadores de variable</h4>
+
+<p>¿Cuáles de los siguientes identificadores de variable no son correctos y por qué?</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>a) XYZ</th>
+      <th>b) 56vertice</th>
+      <th>c) año&amp;actual</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>d) _xyz</td>
+      <td>e) indice28</td>
+      <td>f) año_actual</td>
+    </tr>
+    <tr>
+      <td>g) ‘valor’</td>
+      <td>h) año</td>
+      <td>i) zzz</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="ejercicio-15-calcular-expresiones">Ejercicio 1.5: Calcular expresiones</h4>
+
+<p>Calcula el valor de estas expresiones, sabiendo que a = 2, b = 5 y c = 8:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>a) 4 / 2 * 3 / 6 + 6 / 2 / 1 / 4 * 2</th>
+      <th>b) (7 * (10 – 5) % 3) * 4 + 9</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>c) 3 * a – 4 * b / Math.pow(c, 2)</td>
+      <td>d) 7 % 5 % 3</td>
+    </tr>
+    <tr>
+      <td>e) b * a – Math.pow(b, 2 * 4 / c)</td>
+      <td>f) Math.sqrt(Math.pow(b,2))</td>
+    </tr>
+    <tr>
+      <td>g) (((b + c) / 2 * a + 10) * 3 * b) - 6</td>
+      <td>h) Math.sqrt(b*b)</td>
+    </tr>
+    <tr>
+      <td>i) 7 / 2</td>
+      <td>j) Math.round(81.4) + Math.round(81.6)</td>
+    </tr>
+    <tr>
+      <td>k) 7 % 2</td>
+      <td>l) Math.round(Math.sqrt(c)) &gt; Math.abs(-(a^2))</td>
+    </tr>
+    <tr>
+      <td>m) 0 % 5</td>
+      <td>n) 7 * 10 – 50 % 3 * 4 + 9</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="ejercicio-16-convertir-expresiones">Ejercicio 1.6: Convertir expresiones</h4>
+
+<p>Convierte estas expresiones algebraicas a su notación informática en lenguaje Java:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>a)</th>
+      <th>c)</th>
+      <th>e)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>b)</td>
+      <td>d)</td>
+      <td>f)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="ejercicio-17-asignaciones-sospechosas">Ejercicio 1.7: Asignaciones sospechosas</h4>
+
+<p>Se tienen las siguientes variables: a y b de tipo entero; c y d de tipo real; e y f de tipo carácter; y g de tipo lógico. Señala cuáles de las siguientes asignaciones no son válidas y por qué:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>a) a = 20;</th>
+      <th>b) b = 5500;</th>
+      <th>c) e = ‘f’;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>d) g = true;</td>
+      <td>f) b = 12;</td>
+      <td>g) c = 0;</td>
+    </tr>
+    <tr>
+      <td>h) e = f;</td>
+      <td>i) g = “false”;</td>
+      <td>j) f = ‘0’;</td>
+    </tr>
+    <tr>
+      <td>k) d = c</td>
+      <td>l) a = 12.56;</td>
+      <td>m) f = g;</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="ejercicio-18-asignaciones-liosas">Ejercicio 1.8: Asignaciones liosas</h4>
+
+<p>¿Cuál es la salida por pantalla de cada una de estas secuencias de asignaciones?</p>
+
+<p>A)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="o">,</span> <span class="n">b</span><span class="o">,</span> <span class="n">c</span><span class="o">;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="mi">3</span><span class="o">;</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mi">4</span><span class="o">;</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">b</span><span class="o">;</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">c</span> <span class="o">+</span> <span class="n">b</span><span class="o">;</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">c</span> <span class="err">–</span> <span class="n">a</span><span class="o">;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">b</span> <span class="o">*</span> <span class="n">c</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span> <span class="o">+</span> <span class="n">c</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>B)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">double</span> <span class="n">x</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mf">2.0</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="nc">Math</span><span class="o">.</span><span class="na">pow</span><span class="o">((</span><span class="n">x</span> <span class="o">+</span> <span class="n">x</span><span class="o">),</span> <span class="mi">2</span><span class="o">);</span>
+<span class="n">x</span> <span class="o">=</span> <span class="nc">Math</span><span class="o">.</span><span class="na">sqrt</span><span class="o">(</span><span class="n">x</span> <span class="o">+</span> <span class="nc">Math</span><span class="o">.</span><span class="na">sqrt</span><span class="o">(</span><span class="n">x</span><span class="o">)</span> <span class="o">+</span> <span class="mi">5</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">x</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>C)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span><span class="o">,</span> <span class="n">y</span><span class="o">;</span>
+<span class="kt">boolean</span> <span class="n">z</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="err">–</span> <span class="mi">2</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="n">y</span> <span class="o">+</span> <span class="mi">1</span><span class="o">;</span>
+<span class="n">z</span> <span class="o">=</span> <span class="o">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="o">(</span><span class="n">y</span> <span class="o">+</span> <span class="mi">5</span><span class="o">));</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"x vale "</span> <span class="o">+</span> <span class="n">x</span> <span class="o">+</span> <span class="s">", y vale "</span> <span class="o">+</span> <span class="n">y</span> <span class="o">+</span> <span class="s">" y z vale "</span> <span class="o">+</span> <span class="n">z</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>D)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span><span class="o">,</span> <span class="n">b</span><span class="o">;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="mi">10</span><span class="o">;</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">b</span><span class="o">;</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-19-intercambio-de-valores">Ejercicio 1.9: Intercambio de valores</h4>
+
+<p>Se tienen dos variables, a y b. Escribe las asignaciones necesarias para intercambiar sus valores, sean cuales sean.</p>
+
+<h4 id="ejercicio-110-intercambio-de-valores-a-tres-bandas">Ejercicio 1.10: Intercambio de valores a tres bandas</h4>
+
+<p>Se tienen tres variables, a, b y c. Escribe las asignaciones necesarias para intercambiar sus valores, sean cuales sean, de manera que:</p>
+
+<ul>
+  <li>b tome el valor de a</li>
+  <li>c tome el valor de b</li>
+  <li>a tome el valor de c</li>
+</ul>
+
+<h4 id="ejercicio-111-generador-de-letras">Ejercicio 1.11: Generador de letras</h4>
+
+<p>Teclea y ejecuta este programa. ¿Qué es lo que ocurre? ¿Qué son esos caracteres que aparecen en la consola al ejecutarlo?</p>
+
+<p>No olvides que el nombre del archivo debe coincidir con el de la clase, pero en minúsculas. Es decir, el archivo con el código debe llamarse generaletras.java</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">GeneraLetras</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">char</span> <span class="nf">getLetra</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="o">(</span><span class="kt">char</span><span class="o">)</span> <span class="o">(</span><span class="nc">Math</span><span class="o">.</span><span class="na">random</span><span class="o">()*</span><span class="mi">26</span> <span class="o">+</span> <span class="sc">'a'</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">getLetra</span><span class="o">());</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">getLetra</span><span class="o">());</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">getLetra</span><span class="o">());</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">getLetra</span><span class="o">());</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-112-funciona-o-no-funciona">Ejercicio 1.12: ¿Funciona o no funciona?</h4>
+
+<p>A continuación te presentamos varios fragmentos de código. Se trata de que, para cada uno de ellos, intentes averiguar (antes de probarlo) si ese código funcionaría o no funcionaría una vez tecleado. En caso de que no funcione, intenta averiguar por qué. Y, en caso de que funcione, intenta predecir cuál será la salida por consola. Luego puedes probarlo en el compilador de java para ver si estabas en lo cierto o no.</p>
+
+<p>A)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span> <span class="o">=</span> <span class="sc">'a'</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>B)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">pi</span> <span class="o">=</span> <span class="mf">3.14</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">pi</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>C)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">double</span> <span class="n">pi</span> <span class="o">=</span> <span class="mi">3</span><span class="o">,</span><span class="mi">14</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">pi</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>D)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">boolean</span> <span class="n">adivina</span> <span class="o">=</span> <span class="o">(</span><span class="mi">1</span> <span class="o">==</span> <span class="mi">4</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">adivina</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>E)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">boolean</span> <span class="n">adivina</span> <span class="o">=</span> <span class="o">(</span><span class="mi">1</span> <span class="o">==</span> <span class="sc">'a'</span> <span class="o">==</span> <span class="mi">1</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">adivina</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>F)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">boolean</span> <span class="n">adivina</span> <span class="o">=</span> <span class="o">(</span><span class="mi">97</span> <span class="o">==</span> <span class="sc">'a'</span> <span class="o">==</span> <span class="mi">97</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">adivina</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>G)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">boolean</span> <span class="n">adivina</span> <span class="o">=</span> <span class="o">((</span><span class="mi">97</span> <span class="o">==</span> <span class="sc">'a'</span><span class="o">)</span> <span class="o">&amp;&amp;</span> <span class="kc">true</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">adivina</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>H)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">b</span> <span class="o">==</span> <span class="n">a</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">b</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>I)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">byte</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">200</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-113-programa-misterioso">Ejercicio 1.13: Programa misterioso</h4>
+
+<p>¿Qué mostrará el siguiente programa por pantalla, y por qué? (Pista: necesitarás averiguar qué significa el prefijo 0x escrito delante de un número, y para qué sirve el operador »&gt;)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Incognita</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mh">0x100</span><span class="o">;</span>
+      <span class="n">i</span> <span class="o">=</span> <span class="n">i</span> <span class="o">&gt;&gt;&gt;</span> <span class="mi">1</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">i</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-114-corrige-los-errores">Ejercicio 1.14: Corrige los errores</h4>
+
+<p>Los siguientes programas contienen uno o varios errores que hacen que no compilen. Modíficalos hasta que funcionen correctamente.</p>
+
+<p>A)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Suma</span> <span class="o">{</span>
+   <span class="kd">static</span> <span class="kt">int</span> <span class="n">n1</span> <span class="o">=</span> <span class="mi">50</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span> <span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">n2</span> <span class="o">=</span> <span class="mi">30</span><span class="o">,</span> <span class="n">suma</span> <span class="o">=</span> <span class="mi">0</span><span class="o">,</span> <span class="n">n3</span><span class="o">;</span>
+      <span class="n">suma</span> <span class="o">=</span> <span class="n">n1</span> <span class="o">+</span> <span class="n">n2</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"La suma es: "</span> <span class="o">+</span> <span class="n">suma</span><span class="o">);</span>
+      <span class="n">suma</span> <span class="o">=</span> <span class="n">suma</span> <span class="o">+</span> <span class="n">n3</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">suma</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>B)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Suma</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span> <span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">n1</span> <span class="o">=</span> <span class="mi">5</span><span class="o">,</span> <span class="n">n2</span> <span class="o">=</span> <span class="mi">6</span><span class="o">;</span>
+      <span class="kt">boolean</span> <span class="n">suma</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+      <span class="n">suma</span> <span class="o">=</span> <span class="n">n1</span> <span class="o">+</span> <span class="n">n2</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="nc">La</span> <span class="n">suma</span> <span class="n">es</span> <span class="o">=</span> <span class="n">suma</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>C)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Cuadrado</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span> <span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">8</span><span class="o">;</span>
+      <span class="n">cuad</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">n</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El cuadrado de "</span> <span class="o">+</span> <span class="no">N</span> <span class="o">+</span> <span class="s">" es: "</span> <span class="o">+</span> <span class="n">cuad</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-115-ejecuta-de-cabeza">Ejercicio 1.15: Ejecuta de cabeza</h4>
+
+<p>¿Puedes adivinar qué salida por pantalla produce este programa antes de ejecutarlo? Necesitarás buscar primero qué significan los operadores += y %=</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Adivinanza</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span> <span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">num</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+      <span class="n">num</span> <span class="o">+=</span> <span class="n">num</span> <span class="err">–</span> <span class="mi">1</span> <span class="o">*</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">1</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">num</span><span class="o">);</span>
+      <span class="n">num</span> <span class="o">=</span> <span class="mi">4</span><span class="o">;</span> <span class="n">num</span> <span class="o">%=</span> <span class="mi">7</span> <span class="o">*</span> <span class="n">num</span> <span class="o">%</span> <span class="mi">3</span> <span class="o">*</span> <span class="mi">7</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">num</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="ejercicio-116-mi-primer-programa-de-verdad">Ejercicio 1.16: Mi primer programa (de verdad)</h4>
+
+<p>Escribe un programa que calcule el área y la circunferencia de un círculo cuyo radio estará almacenado en una variable entera llamada r. Tal vez necesites buscar las fórmulas para calcular ambas magnitudes. Comprueba que el programa funciona correctamente para cualquier valor de r. La salida del programa, para r = 5, debería ser algo parecido a esto:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Radio: 5.
+Longitud de circunferencia: 31,42
+Área de círculo:  78,54
+</code></pre></div></div>
+
+<h4 id="ejercicio-117-mi-segundo-programa-ejercicio-de-dificultad-elevada">Ejercicio 1.17: Mi segundo programa (ejercicio de dificultad elevada)</h4>
+
+<p>(Nota: Este ejercicio es complicado a estas alturas del curso, de modo que no te preocupes si no sabes resolverlo. Puedes volver a él más adelante y comprobarás que puedes hacerlo sin dificultad: será la prueba palpable de que estás aprendiendo).</p>
+
+<p>Escribe un programa en Java que genere cinco caracteres al azar. Cuando lo hayas conseguido, modifícalo para que genere únicamente vocales al azar.</p>
+:ET

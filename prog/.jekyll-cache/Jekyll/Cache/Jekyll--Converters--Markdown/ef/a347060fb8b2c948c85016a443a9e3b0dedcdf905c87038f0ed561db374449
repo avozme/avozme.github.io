@@ -1,0 +1,113 @@
+I"�"<h2 class="no_toc" id="77-el-sistema-de-módulos-de-java">7.7. El sistema de módulos de Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#771-qué-es-module-infojava-y-por-qué-existe" id="markdown-toc-771-qué-es-module-infojava-y-por-qué-existe">7.7.1. Qué es module-info.java y por qué existe</a></li>
+  <li><a href="#772-anatomía-de-module-infojava" id="markdown-toc-772-anatomía-de-module-infojava">7.7.2. Anatomía de module-info.java</a></li>
+  <li><a href="#773-pero-tengo-que-usar-siempre-module-infojava" id="markdown-toc-773-pero-tengo-que-usar-siempre-module-infojava">7.7.3. Pero ¿tengo que usar siempre module-info.java?</a></li>
+  <li><a href="#bloque-i-repaso-de-clases----1" id="markdown-toc-bloque-i-repaso-de-clases----1">BLOQUE I: Repaso de clases    1</a></li>
+  <li><a href="#bloque-ii-enumerados----3" id="markdown-toc-bloque-ii-enumerados----3">BLOQUE II: Enumerados    3</a></li>
+  <li><a href="#bloque-iii-expresiones-lambda-y-streams----3" id="markdown-toc-bloque-iii-expresiones-lambda-y-streams----3">BLOQUE III: Expresiones lambda y Streams    3</a></li>
+  <li><a href="#bloque-iv-comparatorcomparable----8" id="markdown-toc-bloque-iv-comparatorcomparable----8">BLOQUE IV: Comparator/Comparable    8</a></li>
+  <li><a href="#bloque-v-reflections----9" id="markdown-toc-bloque-v-reflections----9">BLOQUE V: Reflections    9</a></li>
+</ul>
+
+<p>Es posible que te hayas fijado en que, en algunos proyectos complejos (como los que usan Maven para integrar JavaFX, por ejemplo), aparece un archivo <strong>module-info.java</strong> en el directorio raíz del proyecto. A veces incluso hemos tenido que tocarlo un poco sin saber muy bien qué estábamos haciendo.</p>
+
+<p>¿Qué es module-info.java y qué son los módulos de Java? Vamos a tratar de responderlo en esta sección.</p>
+
+<h3 id="771-qué-es-module-infojava-y-por-qué-existe">7.7.1. Qué es module-info.java y por qué existe</h3>
+
+<p>Hasta Java 8, todo en Java funcionaba con CLASSPATH, que es básicamente una lista gigante de directorios y archivos donde Java busca las clases con las que compilar nuestros programas.</p>
+
+<p>Esto funciona, pero tenía problemas importantes en proyectos grandes:</p>
+
+<ul>
+  <li>Todo era visible para todos, incluso lo que no quieres exponer.</li>
+  <li>Era muy fácil tener conflictos de versiones entre librerías o de nombres de clases repetidos.</li>
+  <li>Algunos errores de dependencia aparecen solo en tiempo de ejecución, no al compilar, lo que los hace especialmente difíciles de depurar.</li>
+</ul>
+
+<p>Para resolver esto, en Java 9 se introdujo el sistema de módulos llamado <strong>Project Jigsaw</strong>. La idea es que un <strong>módulo sea una unidad autocontenida de código</strong>, con:</p>
+
+<ul>
+  <li>Un nombre único</li>
+  <li>Dependencias explícitas hacia otros módulos</li>
+  <li>Control sobre qué paquetes expone al exterior</li>
+</ul>
+
+<p>El archivo <strong>module-info.java</strong> es donde se define todo esto. Es una especie de “contrato” que tu módulo, es decir, lo que tú estás programando, firma con el resto del ecosistema Java: dice qué módulos necesita, qué módulos ofrece  y qué partes de sí mismo abre a otros módulos.</p>
+
+<h3 id="772-anatomía-de-module-infojava">7.7.2. Anatomía de module-info.java</h3>
+
+<p>Para entenderlo mejor, vamos a trabajar con <strong>un module-info.java imaginario pero totalmente realista</strong>. Imagina que estamos programando un módulo (una sección) de una tienda online. Nuestro module-info.java podría tener este aspecto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">module</span> <span class="n">com</span><span class="o">.</span><span class="na">tienda</span><span class="o">.</span><span class="na">core</span> <span class="o">{</span>
+    <span class="n">requires</span> <span class="n">java</span><span class="o">.</span><span class="na">sql</span><span class="o">;</span>
+    <span class="n">requires</span> <span class="n">transitive</span> <span class="n">com</span><span class="o">.</span><span class="na">tienda</span><span class="o">.</span><span class="na">api</span><span class="o">;</span>
+    <span class="n">exports</span> <span class="n">com</span><span class="o">.</span><span class="na">tienda</span><span class="o">.</span><span class="na">core</span><span class="o">.</span><span class="na">servicios</span><span class="o">;</span>
+    <span class="n">opens</span> <span class="n">com</span><span class="o">.</span><span class="na">tienda</span><span class="o">.</span><span class="na">core</span><span class="o">.</span><span class="na">entidades</span> <span class="n">to</span> <span class="n">org</span><span class="o">.</span><span class="na">hibernate</span><span class="o">.</span><span class="na">orm</span><span class="o">.</span><span class="na">core</span><span class="o">;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Vamos a entenderlo línea por línea:</p>
+
+<p><strong>1. module com.tienda.core</strong></p>
+
+<p>Aquí se define el módulo en el que estamos trabajando. Es obligatorio y debe tener un nombre único. Es el identificador de tu módulo ante Java y ante otros módulos.</p>
+
+<p><strong>2. requires java.sql</strong></p>
+
+<p>Esta línea dice: “este módulo necesita el módulo java.sql para funcionar”. Es similar a importar una librería en Maven o Gradle, pero mucho más formal. La diferencia clave es que ahora las dependencias son parte del contrato: si alguien intenta usar tu módulo sin estas dependencias, Java se quejará durante la compilación.</p>
+
+<p><strong>3. requires transitive com.tienda.api</strong></p>
+
+<p>“transitive” significa que cualquier módulo que dependa de tu módulo automáticamente también necesitará com.tienda.api. Es como decir: “si alguien usa mi módulo, también tendrá acceso a esta dependencia”.</p>
+
+<p>Esto es muy útil para APIs o librerías donde ciertas dependencias son parte de tu interfaz pública.</p>
+
+<p><strong>4. exports com.tienda.core.servicios</strong></p>
+
+<p>Esto define qué paquetes de tu módulo son visibles desde otros módulos. La regla que muchos encuentran chocante al principio es:</p>
+
+<p>Incluso si una clase es public, si su paquete no está exportado, otros módulos no la verán.</p>
+
+<p>Es decir, public ya no significa “todo el mundo puede usar esto”, sino “visible dentro del módulo y si exportas el paquete, también afuera”. Esto te da encapsulación fuerte que antes no existía en Java.</p>
+
+<p><strong>5. opens com.tienda.core.entidades to org.hibernate.orm.core</strong></p>
+
+<p>Esto es un caso especial para usar el <strong>mecanismo de reflexión</strong> que hemos visto antes.</p>
+
+<p>Muchos frameworks, como Hibernate o Jackson, necesitan inspeccionar clases en tiempo de ejecución. Con módulos, la reflexión no puede acceder a paquetes privados a menos que abras específicamente esos paquetes.</p>
+
+<p>opens abre el paquete a todos los módulos para reflexión.</p>
+
+<p>opens … to … abre solo a los módulos que tú especifiques.</p>
+
+<p>Esto evita problemas donde frameworks dejaban de funcionar de repente porque Java decidió que tu código “no era visible”.</p>
+
+<h3 id="773-pero-tengo-que-usar-siempre-module-infojava">7.7.3. Pero ¿tengo que usar siempre module-info.java?</h3>
+
+<p><strong>Absolutamente NO.</strong></p>
+
+<p>Con el sistema de módulos puedes controlar exactamente qué parte de tu código se ve y qué se oculta. Esto es <strong>un paso importante hacia el diseño de código más seguro y mantenible</strong>. Java se asegura de que tu módulo tenga todas las dependencias que necesita y falla en tiempo de compilación si no es así.</p>
+
+<p>Sin embargo, si estás programando un sistema pequeño, una aplicación simple, un prototipo, etc, el sistema de módulos solo será un engorro que no te ayudará en nada.</p>
+
+<p>Muchos proyectos profesionales aún no usan módulos, incluso con Java 17 o 21, pero entenderlos te da ventaja en arquitectura y diseño.</p>
+
+<p>Cuando uses un arquetipo para crear un proyecto (por ejemplo, cuando creas un proyecto Maven JavaFX con VS Code), el propio arquetipo, salvo que sea muy, muy antiguo, incluirá el module-info.java, así que no tendrás que hacer nada particular… excepto si necesitas añadir manualmente alguna dependencia.</p>
+
+<p><strong>Ejercicios propuestos del Tema 7</strong></p>
+
+<p>Índice:</p>
+
+<h3 id="bloque-i-repaso-de-clases----1">BLOQUE I: Repaso de clases    1</h3>
+
+<h3 id="bloque-ii-enumerados----3">BLOQUE II: Enumerados    3</h3>
+
+<h3 id="bloque-iii-expresiones-lambda-y-streams----3">BLOQUE III: Expresiones lambda y Streams    3</h3>
+
+<h3 id="bloque-iv-comparatorcomparable----8">BLOQUE IV: Comparator/Comparable    8</h3>
+
+<h3 id="bloque-v-reflections----9">BLOQUE V: Reflections    9</h3>
+:ET

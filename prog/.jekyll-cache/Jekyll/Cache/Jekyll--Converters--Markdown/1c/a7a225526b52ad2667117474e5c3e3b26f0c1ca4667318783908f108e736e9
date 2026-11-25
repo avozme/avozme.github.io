@@ -1,0 +1,26 @@
+I"�<h2 id="510-clases-anidadas">5.10. Clases anidadas</h2>
+
+<p>Para terminar este capítulo, digamos unas breves palabras sobre clases anidadas.</p>
+
+<p>Las clases pueden anidarse, es decir, pueden definirse unas dentro de otras.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Externa</span> <span class="o">{</span>
+   <span class="o">...</span>
+   <span class="kd">class</span> <span class="nc">Interna</span> <span class="o">{</span>
+   <span class="o">...</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>La clase interna es un miembro de la clase externa y, como tal, tendrá acceso a todos sus atributos y métodos, incluso a los privados. Y, como es lógico, podrá ser a su vez private, protected o public.</p>
+
+<p>La clase anidada también puede ser estática o no. Si es estática no necesita instanciarse.</p>
+
+<p>La instanciación de una clase anidada necesita la previa instanciación de la clase externa. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Externa</span> <span class="n">e</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Externa</span><span class="o">();</span>
+<span class="nc">Interna</span> <span class="n">i</span> <span class="o">=</span> <span class="n">e</span><span class="o">.</span><span class="na">new</span> <span class="nf">Interna</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>La anidación de clases, aunque a veces es apropiada, puede dar lugar a situaciones confusas para el programador. Solo deberían anidarse las clases cuando esté muy claro que esa estructura responde a la lógica del problema y que la solución obtenida es la más simple posible. Esto sucede, por ejemplo, en clases que van a usarse en un único lugar de todo el sistema.</p>
+:ET

@@ -1,0 +1,304 @@
+I"��<h2 class="no_toc" id="58-polimorfismo-sobreescritura-sobrecarga">5.8. Polimorfismo, sobreescritura, sobrecarga</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#581-más-acerca-del-polimorfismo" id="markdown-toc-581-más-acerca-del-polimorfismo">5.8.1. Más acerca del polimorfismo</a></li>
+  <li><a href="#582-más-acerca-de-la-sobreescritura-de-métodos" id="markdown-toc-582-más-acerca-de-la-sobreescritura-de-métodos">5.8.2. Más acerca de la sobreescritura de métodos</a></li>
+  <li><a href="#583-más-acerca-de-la-sobrecarga" id="markdown-toc-583-más-acerca-de-la-sobrecarga">5.8.3. Más acerca de la sobrecarga</a></li>
+  <li><a href="#584-conversiones-entre-objetos" id="markdown-toc-584-conversiones-entre-objetos">5.8.4. Conversiones entre objetos</a></li>
+</ul>
+
+<p>Polimorfismo, sobreescritura y sobrecarga son tres características de la programación orientada a objetos relacionadas entre sí. Ya hemos hablado de ellas en anteriores ocasiones de manera informal. Ahora las formalizamos y ampliamos en este apartado.</p>
+
+<h3 id="581-más-acerca-del-polimorfismo">5.8.1. Más acerca del polimorfismo</h3>
+
+<p>El <strong>polimorfismo</strong> en programación orientada a objetos consiste en que un mismo elemento puede adquirir varias formas.</p>
+
+<p>La manera más habitual en la que encontramos el polimorfismo es en los métodos. Pueden existir varias versiones del mismo método con distinta forma, esto es: el mismo nombre pero distintos parámetros, o distinto tipo devuelto. Por ejemplo, en el constructor de la clase Persona:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="nf">Persona</span><span class="o">();</span>                         <span class="c1">// Constructor sin parámetros</span>
+<span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">);</span>            <span class="c1">// Constructor con 1 parámetro</span>
+<span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">int</span> <span class="n">edad</span><span class="o">);</span>  <span class="c1">// Constructor con 2 parámetros</span>
+</code></pre></div></div>
+
+<p>Este tipo de polimorfismo es resuelto por el intérprete comparando los parámetros formales con los parámetros actuales que se usan en la llamada al método, y ejecutando la versión del método que se corresponda con la llamada.</p>
+
+<p>Pero hay otra forma de polimorfismo más compleja al tiempo que más potente, y es la que se refiere al polimorfismo de los objetos pertenecientes a una clase base. Veámoslo con un ejemplo.</p>
+
+<p>Supón que tenemos una jerarquía de clases, como el clásico caso de la clase Vehículo de la que deriva la clase Automóvil, Motocicleta, etc. Imaginemos, además, que de la clase Automóvil derivamos la clase Todoterreno. Gráficamente lo podemos representar así:</p>
+
+<p><img src="../../assets/images/05_polimorfismo_jerarquia_vehiculos.jpg" alt="Más acerca del polimorfismo" /></p>
+
+<p>Esto, por cierto, es un <strong>diagrama de clases</strong>, una de esas herramientas que usan los arquitectos o analistas del software para diseñar las aplicaciones orientadas a objetos. No es nuestro propósito detenernos en esos asuntos pues, como ya hemos dicho varias veces, para comenzar a diseñar programas orientados a objetos muy complejos necesitarías aprender ingeniería del software. Pero el diagrama de clases es tan útil y tan fácil de entender que es buena idea que te familiarices con él, y resulta tan simple que no requiere mucha explicación. Cada clase es un rectángulo, y tiene dentro su nombre, sus atributos y sus métodos. Las flechas indican la herencia.</p>
+
+<p>El código en Java que implementa el diagrama anterior es más o menos así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">protected</span> <span class="nc">String</span> <span class="n">marca</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setMarca</span><span class="o">(</span><span class="nc">String</span> <span class="n">m</span><span class="o">)</span> <span class="o">{</span> <span class="n">marca</span> <span class="o">=</span> <span class="n">m</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getMarca</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">marca</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Automovil</span> <span class="kd">extends</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">protected</span> <span class="kt">double</span> <span class="n">consumo</span><span class="o">;</span>   <span class="c1">// consumo de combustible cada 100 km</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setConsumo</span><span class="o">(</span><span class="kt">double</span> <span class="n">c</span><span class="o">)</span> <span class="o">{</span> <span class="n">consumo</span> <span class="o">=</span> <span class="n">c</span><span class="o">;</span> <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">getConsumo</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">consumo</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Todoterreno</span> <span class="kd">extends</span> <span class="nc">Automovil</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">getConsumo</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">consumo</span> <span class="o">*</span> <span class="mf">1.2</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>La idea es que los vehículos de tipo Todoterreno tendrán un consumo medio cada 100 km. Cuando se comporten como automóviles convencionales (circulando por calles y carreteras), ese será su consumo. Pero cuando circulen por caminos y pistas forestales, su consumo medio habitual se verá incrementado en un 20% (ver clase Todoterreno)</p>
+
+<p>Por lo tanto, los vehículos de tipo Todoterreno a veces se comportarán como un Automóvil y a veces como un Todoterreno. He aquí el polimorfismo de este ejemplo.</p>
+
+<p>Podemos usar las clases anteriores de este modo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Vehiculo</span> <span class="n">v1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Automovil</span><span class="o">();</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">setMarca</span><span class="o">(</span><span class="s">"Seat"</span><span class="o">);</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">setConsumo</span><span class="o">(</span><span class="mf">4.8</span><span class="o">);</span>   <span class="c1">// Dará error al compilar</span>
+<span class="nc">Automovil</span> <span class="n">v2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Todoterreno</span><span class="o">();</span>
+<span class="n">v2</span><span class="o">.</span><span class="na">setMarca</span><span class="o">(</span><span class="s">"Toyota"</span><span class="o">);</span>
+<span class="n">v2</span><span class="o">.</span><span class="na">setConsumo</span><span class="o">(</span><span class="mf">7.0</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">v2</span><span class="o">.</span><span class="na">getConsumo</span><span class="o">());</span>
+</code></pre></div></div>
+
+<p>En este ejemplo vemos varios aspectos clave del polimorfismo:</p>
+
+<p>En la línea 1 asignamos un objeto Automovil a una variable (v1) de tipo Vehiculo. Como Automovil deriva de Vehículo, es posible hacerlo.</p>
+
+<p>En la línea 3, sin embargo, vemos una limitación de este mecanismo: como v1 es de tipo Vehiculo, no puede resolver la llamada a setConsumo(), que es un método de Automovil. Se puede arreglar haciendo una conversión explícita:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">((</span><span class="nc">Automovil</span><span class="o">)</span><span class="n">v1</span><span class="o">).</span><span class="na">setConsumo</span><span class="o">(</span><span class="mf">4.8</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Esta conversión hace que, momentáneamente, v1 se comporte como un Automovil y no como un Vehiculo.</p>
+
+<p>En las siguientes líneas repetimos la idea, pero asignando un Todoterreno a una variable Automovil (v2). La pregunta sería: ¿qué obtendremos en la última línea? ¿El consumo de un Automovil (7.0) o el de un Todoterreno (8.4, es decir, un 20% más que el consumo medio)?</p>
+
+<p>La respuesta es 8.4. Y el motivo es que, aunque v2 es una variable de tipo Automovil, está referenciando a un objeto de tipo Todoterreno, y el método getConsumo() está sobreescrito en esta clase. Por ello, el intérprete de Java preferirá ejecutar el getConsumo() de Todoterreno.</p>
+
+<p>Sin embargo, sería posible obtener el consumo de v2 comportándose como un Automóvil haciendo una conversión explícita:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">((</span><span class="nc">Automovil</span><span class="o">)</span><span class="n">v2</span><span class="o">).</span><span class="na">getConsumo</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Por lo tanto, el objeto v1 puede comportarse como un Vehículo o como un Automóvil, según nos interese. Y el objeto v2 puede hacerlo como un Automóvil o como un Todoterreno. Ambos objetos están adquiriendo diferentes formas (polimorfismo) a lo largo de la aplicación.</p>
+
+<h4 id="vinculación-temprana-y-vinculación-tardía">Vinculación temprana y vinculación tardía</h4>
+
+<p>Puede que el polimorfismo de objetos te parezca un follón, y tienes razón: lo es. Pero, al mismo tiempo, resulta un mecanismo muy potente. Como todos los mecanismos potentes, es fácil que te estalle en las manos si no lo manejas con cautela.</p>
+
+<p>Para tratar de clarificar la forma en la que el intérprete Java decide qué versión de cada método ejecuta en cada caso, hay que tener en cuenta los mecanismos de vinculación que utiliza y cuándo utiliza cada uno. Vincular, en este contexto, se refiere a la forma en la que Java enlaza la llamada a un método con el código concreto de dicho método.</p>
+
+<p>En Java hay dos mecanismos de vinculación:</p>
+
+<ul>
+  <li><strong>Vinculación temprana</strong>. Se realiza en tiempo de compilación. Es la utilizada con los métodos “normales” y con los sobrecargados.</li>
+  <li><strong>Vinculación tardía</strong>. Se realiza en tiempo de ejecución. Es la utilizada con los métodos sobreescritos, excepto los finales.</li>
+</ul>
+
+<p>La vinculación tardía es más lenta y puede producir efectos sorprendentes, pero también es más potente. Es la que ha funcionado en el ejemplo anterior, cuando la variable v2 de tipo Automóvil ha ejecutado un método de la subclase Todoterreno. Esto ha ocurrido porque el método en cuestión, getConsumo(), estaba sobreescrito en la subclase, y la vinculación tardía ha resuelto, en tiempo de ejecución, que la versión de getConsumo() de Todoterreno era la que correspondía al objeto.</p>
+
+<h3 id="582-más-acerca-de-la-sobreescritura-de-métodos">5.8.2. Más acerca de la sobreescritura de métodos</h3>
+
+<p>La <strong>sobreescritura</strong> u <strong>overriding</strong> de métodos es fundamental en proramación orientada a objetos y, de hecho, la hemos venido practicando desde que trabajamos con herencia.</p>
+
+<p>La sobreescritura nos permite modificar el comportamiento de la clase madre reescribiendo el código de uno o varios métodos de la misma en las clases derivadas. Las únicas condiciones que deben cumplir los métodos sobreescritos son:</p>
+
+<ul>
+  <li>Conservar el mismo nombre.</li>
+  <li>Devolver un dato del mismo tipo.</li>
+  <li>Mantener los mismos parámetros formales.</li>
+</ul>
+
+<p>Todo ello por pura lógica: si no, no estaríamos redefiniendo un método, sino declarando otro método diferente.</p>
+
+<p>En el apartado anterior sobre sobre polimorfismo puedes ver un ejemplo complejo de sobreescritura (método getConsumo() en la clase Todoterreno)</p>
+
+<h3 id="583-más-acerca-de-la-sobrecarga">5.8.3. Más acerca de la sobrecarga</h3>
+
+<p>La <strong>sobrecarga</strong> u <strong>overloading</strong> es, en realidad, una de las formas básicas del polimorfismo. Cuando definimos varias versiones del mismo método, con distintos parámetros y/o valores devueltos, se dice que estamos sobrecargando ese método.</p>
+
+<p>Las reglas para hacer correctamente la sobrecarga de métodos son obvias:</p>
+
+<ul>
+  <li>El método sobrecargado debe conservar el nombre pero variar la lista de parámetros formales.</li>
+  <li>Los métodos pueden sobrecargarse en la superclase y en las subclases.</li>
+  <li>En la sobrecarga pueden utilizarse las mismas excepciones que en el método original o añadir otras.</li>
+  <li>En la sobrecarga también puede cambiarse el tipo de retorno o el modificador de acceso.</li>
+</ul>
+
+<h3 id="584-conversiones-entre-objetos">5.8.4. Conversiones entre objetos</h3>
+
+<p>Conversiones explícitas: he aquí otra cosa que hemos utilizado muchas veces de manera informal e intuitiva y que ha llegado el momento de formalizar. Las conversiones, seguro que lo recuerdas, pueden ser de dos tipos: implícitas o explícitas.</p>
+
+<p>Las <strong>implícitas</strong> eran aquellas que se realizaban automáticamente. En general, en Java están prohibidas, y solo hay algunos casos en los que pueden funcionar sin provocar un error de compilación o de ejecución.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">byte</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">2</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="n">a</span><span class="o">;</span>   <span class="c1">// Conversión implícita que funciona</span>
+<span class="kt">byte</span> <span class="n">y</span> <span class="o">=</span> <span class="n">b</span><span class="o">;</span>   <span class="c1">// Conversión implícita que falla (un int no “cabe” en un byte)</span>
+</code></pre></div></div>
+
+<p>Las <strong>explícitas</strong> son las conversiones que el programador fuerza utilizando un <em>casting</em> o molde. En tal caso, el compilador mirará para otro lado y supondrá que sabemos lo que hacemos. Forzar una conversión puede dar lugar a efectos indeseados. Como estas conversiones dan mucho más juego, nos vamos a centrar en ellas.</p>
+
+<h4 id="casting-entre-tipos-primitivos">Casting entre tipos primitivos</h4>
+
+<p>A lo largo del libro hemos visto muchos ejemplo de conversión de tipos explícita (casting) entre tipos primitivos, es decir, de conversión de tipos descrita por el programador. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">a</span> <span class="o">=</span> <span class="o">(</span><span class="kt">int</span><span class="o">)(</span><span class="nc">Math</span><span class="o">.</span><span class="na">random</span><span class="o">()*</span><span class="mi">100</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>La única regla es: si conviertes de un tipo de más precisión a otro de menos precisión, perderás información por el camino. En el ejemplo anterior, se convierte de double a int. ¿Qué información se ha perdido? Los decimales de double, por supuesto. En este caso, era justo lo que pretendíamos.</p>
+
+<h4 id="casting-entre-objetos">Casting entre objetos</h4>
+
+<p>En este capítulo hemos visto (aunque quizá no te hayas percatado) otra aplicación del casting: la que se realiza entre objetos cuando tienen entre si una relación de herencia. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">((</span><span class="nc">Automovil</span><span class="o">)</span><span class="n">v1</span><span class="o">).</span><span class="na">setConsumo</span><span class="o">(</span><span class="mf">4.8</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>En este ejemplo, v1 era un objeto de una clase llamada Vehículo, que no disponía del método setConsumo(), mientras que la clase hija Automovil sí que lo tenía. Haciendo la conversión (Automovil)v1, conseguíamos acceder al método setConsumo() desde un objeto de tipo Vehículo.</p>
+
+<p><img src="../../assets/images/05_casting_jerarquia_vehiculos.jpg" alt="Casting entre objetos" /></p>
+
+<p>El casting entre objetos sigue un par de sencillas reglas:</p>
+
+<ul>
+  <li>Si estás usando una clase más específica (más abajo en la jerarquía) para acceder a métodos de clases superiores, no hace falta casting. A esto se le denomina <strong>upcasting</strong> (casting “hacia arriba”)</li>
+  <li>Si estás usando una clase más general (más arriba en la jerarquía) para acceder a métodos de clases inferiores, sí debes hacer casting. A esto se le denomina <strong>downcasting</strong> (casting “hacia abajo”)</li>
+</ul>
+
+<p>Un caso habitual de conversión de tipos entre objetos se produce en las llamadas a métodos que aceptan un objeto como parámetro. Supongamos que tenemos un método que acepta un vehículo como parámetro para hacer ciertas operaciones con él. Ese método puede declararse así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">miMetodo</span><span class="o">(</span><span class="nc">Vehiculo</span> <span class="n">v</span><span class="o">)</span>
+</code></pre></div></div>
+
+<p>En tal caso, la variable v será un Vehículo genérico (parte superior de la jerarquía), y cualquier intento de usar los métodos de Automóvil, Todoterreno o cualquier otra clase, requerirá un casting.</p>
+
+<p>En cambio, el método también puede declararse así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">miMetodo</span><span class="o">(</span><span class="nc">Automovil</span> <span class="n">a</span><span class="o">)</span>
+</code></pre></div></div>
+
+<p>En este caso, podrán usarse a través del objeto a todos los métodos de Automovil y de Vehiculo sin necesidad de casting, pero los de Todoterreno sí necesitarán conversión explícita, y los de Bicicleta, simplemente, no podrán usarse.</p>
+
+<p>¿Qué es mejor, entonces? ¿Usar un parámetro lo más genérico posible, como Vehículo, o uno más específico, como Automóvil? La respuesta, obviamente, depende de lo que estemos programando, pero utilizar una clase muy genérica como Vehículo proporciona al método mucha más flexibilidad, porque puede acceder a cualquier método de cualquier subclase (mediante casting), mientras que utilizar una clase más específica limita los métodos accesibles a los de la rama de la jerarquía en la que se encuentre la clase.</p>
+
+<h4 id="más-sobre-upcasting-y-downcasting">Más sobre upcasting y downcasting</h4>
+
+<p>Upcasting y downcasting son una parte importante de Java. Son mecanismos que nos permiten exprimir al máximo el polimorfismo. Como hemos visto, el upcasting es automático, mientras que el downcasting debe hacerse explícito.</p>
+
+<p>Upcasting y downcasting NO funcionan como las conversiones entre tipos primitivos, y esto es motivo de confusión habitual entre programadores principiantes. Por ello, vamos a insistir en este importante punto planteando otro ejemplo clásico de jerarquía de clases con el que juguetearemos en las siguientes páginas:</p>
+
+<p><img src="../../assets/images/05_upcasting_downcasting.jpg" alt="Más sobre upcasting y downcasting" /></p>
+
+<p>Primero de todo, observa que, en la raíz de la jerarquía, está Object. Esta clase no suele dibujarse en los diagramas de clase, pero siempre está presente. Simplemente, si creas una clase en Java que no deriva de ninguna otra, Java supondrá que deriva de Object. Así que un Object es el bisabuelo de un gato.</p>
+
+<p>Consideremos ahora este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Animal</span> <span class="o">{</span>
+   <span class="kt">int</span> <span class="n">vida</span> <span class="o">=</span> <span class="mi">100</span><span class="o">;</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Mamifero</span> <span class="kd">extends</span> <span class="nc">Animal</span> <span class="o">{</span> <span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Gato</span> <span class="kd">extends</span> <span class="nc">Mamifero</span> <span class="o">{</span> <span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Perro</span> <span class="kd">extends</span> <span class="nc">Mammal</span> <span class="o">{</span> <span class="o">}</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Prueba</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nc">Gato</span> <span class="n">g</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">g</span><span class="o">.</span><span class="na">vida</span><span class="o">);</span>
+      <span class="nc">Perro</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Perro</span><span class="o">();</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p</span><span class="o">.</span><span class="na">vida</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Cuando ejecutemos la clase Test, obtendremos 100 100 en la consola, porque tanto el perro como el gato heredan la vida de la clase Animal (su abuela).</p>
+
+<p>Cuando hacemos un casting no estamos cambiando el objeto, sino solo etiquetándolo de un modo diferente. Por ejemplo, si hacemos un upcast de Gato a Animal, el objeto no deja de ser un gato. Todavía es un gato, pero será tratado temporalmente como un Animal cualquiera para acceder a los atributos y propiedades de Animal.</p>
+
+<p>Aquí tenemos un ejemplo de upcasting:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Gato</span> <span class="n">g</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">g</span><span class="o">);</span>
+<span class="nc">Mamifero</span> <span class="n">m</span> <span class="o">=</span> <span class="n">g</span><span class="o">;</span>              <span class="c1">// upcasting</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">m</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>En la pantalla obtendremos algo como esto:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Gato@a90653
+Gato@a90653
+</code></pre></div></div>
+
+<p>Esto demuestra que el objeto nunca ha dejado de ser un gato. Gato nació y gato morirá, aunque por el camino lo hayamos convertido temporalmente en mamífero (en realidad, nunca ha dejado de serlo). Sin embargo, un gato no puede convertirse en un perro. Ese intento de casting fallará porque no tiene sentido en el mundo real ni tampoco en nuestra jerarquía de objetos (porque consigue representar el mundo real con una aproximación bastante razonable)</p>
+
+<p>El upcasting es automático en Java. No es necesario hacerlo explícito, pero puede hacerse si lo deseamos. Así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Mamifero</span> <span class="n">m</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Mamifero</span><span class="o">)</span><span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Esto es equivalente a:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Mamifero</span> <span class="n">m</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Pero el downcasting sí debe hacerse explícitamente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Gato</span> <span class="n">g1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+<span class="nc">Animal</span> <span class="n">a</span> <span class="o">=</span> <span class="n">g1</span><span class="o">;</span>    <span class="c1">//upcasting automático</span>
+<span class="nc">Gato</span> <span class="n">g2</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Gato</span><span class="o">)</span> <span class="n">a</span><span class="o">;</span> <span class="c1">//downcasting manual</span>
+</code></pre></div></div>
+
+<p>¿Por qué uno es automático y el otro no? Bueno, el upcasting no puede fallar: un gato siempre es un animal, y puede ser tratado como tal. Pero el downcasting es otra historia. Los perros, como los gatos, son animales, pero un gato no puede ser convertido en perro, ni tampoco al revés. Con el downcasting hay que tener más cuidado, o Java nos tirará a la cara una excepción de conversión de objetos.</p>
+
+<h4 id="instanceof-y-getclass">instanceof y getClass()</h4>
+
+<p>Y aquí llega nuestro aliado definitivo para ayudarnos en todo este lío: un operador llamado instanceof.</p>
+
+<p>Este operador nos dice si un objeto es una instancia de una determinada clase. Devuelve true o false. Aquí lo vemos en acción:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Gato</span> <span class="n">g1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Gato</span><span class="o">();</span>
+<span class="nc">Animal</span> <span class="n">a</span> <span class="o">=</span> <span class="n">g1</span><span class="o">;</span>        <span class="c1">// upcasting a Animal</span>
+<span class="k">if</span><span class="o">(</span><span class="n">a</span> <span class="k">instanceof</span> <span class="nc">Gato</span><span class="o">){</span> <span class="c1">// testeamos si a es un gato</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"¡a es un gato!"</span><span class="o">);</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Podemos hacer downcasting con tranquilidad"</span><span class="o">);</span>
+   <span class="nc">Gato</span> <span class="n">g2</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Gato</span><span class="o">)</span><span class="n">a</span><span class="o">;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Otra cosa que debes tener en cuenta es que el downcasting no siempre es posible. Por ejemplo, si creas un objeto Mamifero no puedes hacer downcasting a Perro o Gato, porque ambos derivan de Mamifero y podría ser cualquiera de las dos cosas:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Mamifero</span> <span class="n">m</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Mamifero</span><span class="o">();</span>
+<span class="nc">Gato</span> <span class="n">c</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Gato</span><span class="o">)</span><span class="n">m</span><span class="o">;</span>   <span class="c1">// *** Error ***</span>
+</code></pre></div></div>
+
+<p>Este código compila, pero lanzará un error de ejecución del tipo de: “java.lang.ClassCastException: Mammal cannot be cast to Cat”</p>
+
+<p>La idea principal que subyace al casting es sencilla: cada cosa es lo que es. Por ejemplo, puedes preguntarte: ¿un gato es un mamífero? La respuesta es sí, así que puedes convertir un gato en un mamífero. Y si te preguntas: ¿un mamífero es un gato? La respuesta es que no, no siempre lo es. Así que no puedes convertirlo. Visto así, no es tan difícil, ¿no?</p>
+
+<p>Una alternativa interesante a <em>instanceof</em> es <strong>el método <em>getClass()</em></strong>. Todos los objetos de java, sean del tipo que sean, poseen este método, que te devuelve un String con este formato: “class nombre.del.paquete.nombre-clase”.</p>
+
+<p>Si solo quieres obtener el nombre de la clase, puedes usar <strong><em>getClass().getSimpleName()</em></strong>. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Mamifero</span> <span class="n">m</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Mamifero</span><span class="o">();</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">m</span><span class="o">.</span><span class="na">getClass</span><span class="o">());</span>  <span class="c1">// Imprime “class Mamifero”</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">m</span><span class="o">.</span><span class="na">getClass</span><span class="o">().</span><span class="na">getSimpleName</span><span class="o">());</span>   <span class="c1">// Imprime “Mamifero”</span>
+</code></pre></div></div>
+
+<p>Esto puede ser muy útil para escribir código condicional según el tipo concreto. de un objeto. Por ejemplo, si la variable a es un Animal pero no sabemos exactamente de qué subtipo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">switch</span><span class="o">(</span><span class="n">a</span><span class="o">.</span><span class="na">getClass</span><span class="o">().</span><span class="na">getSimpleName</span><span class="o">())</span>  <span class="o">{</span>
+    <span class="k">case</span> <span class="s">"Mamifero"</span><span class="o">:</span> <span class="c1">// Acciones para el mamífero</span>
+    <span class="k">case</span> <span class="s">"Gato"</span><span class="o">:</span> <span class="c1">// Acciones para el gato</span>
+    <span class="k">case</span> <span class="s">"Perro"</span><span class="o">:</span> <span class="c1">// Acciones para el perro</span>
+    <span class="n">etc</span><span class="o">.</span>
+<span class="o">}</span>
+</code></pre></div></div>
+:ET

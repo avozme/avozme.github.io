@@ -1,0 +1,27 @@
+I"�<h2 id="1110-y-ahora-qué">11.10. Y ahora, ¿qué?</h2>
+
+<p>A lo largo de este pequeño recorrido hemos visto una <strong>primera aproximación a Spring Boot</strong>, y a las aplicaciones web de backend de tipo SSR, es decir, que generan sus propias vistas en el servidor.</p>
+
+<p>Nuestro objetivo no es dominar Spring Boot en profundidad ni volvernos expertos en desarrollo web (¡eso solo ocurrirá con los años y la experiencia!), sino abrir una pequeña ventana a cómo funcionan las aplicaciones web modernas. El próximo curso, si estás estudiando Desarrollo de Aplicaciones Web, ampliarás todo lo que hemos visto (aunque seguirás sin ser “un experto”).</p>
+
+<p>La estructura típica de los proyectos Spring Boot (Entities, Repositories, Services, Controllers, Vistas) es muy semejante a la de otros frameworks para backend, como Laravel (que usa PHP en lugar de Java), Django (que usa Python) o Nest (que usa Javascript). Hay pequeñas diferencias de nomenclatura y organización, pero la esencia es la misma, así que todo lo que has aprendido te resultará muy útil para profundizar en esos y otros frameworks.</p>
+
+<p>Sin embargo, para hacer desarrollo web moderno aún te faltan varios componentes de la arquitectura web habitual. Normalmente, una aplicación web se divide en tres grandes bloques:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Frontend
+↓
+Backend
+↓
+Base de datos
+</code></pre></div></div>
+
+<p>En esta introducción a Spring Boot hemos trabajado en el lado del <strong>backend</strong> y de la <strong>base de datos</strong>. Es el mismo lugar donde trabajan <strong>Laravel</strong> (PHP), <strong>Django</strong> (Python) o <strong>Nest</strong> (Javascript).</p>
+
+<p>El <strong>frontend</strong> es la <strong>interfaz que ve el usuario y que se ejecuta en el navegador web o en la aplicación móvil</strong>. Casi siempre está escrito en <strong>Javascript</strong> o <strong>Typescript</strong> (un Javascript supervitaminado), o, más en concreto, está escrito con algún framework para Javascript como <strong>Angular, React, Vue, Next o Svelte</strong>. Estos frameworks se encargan de construir interfaces dinámicas y aplicaciones web muy interactivas, descargando al programador del trabajo más tedioso, como hacen los frameworks de backend, pero en el frontend.</p>
+
+<p>El trabajo en segundo curso de Desarrollo de Aplicaciones Web consiste, sobre todo, en aprender a utilizar todas (o gran parte) de esas tecnologías para construir aplicaciones web completas y siguiendo los estándares modernos de desarrollo.</p>
+
+<p>De momento, mi consejo es que practiques con Spring Boot para construir aplicaciones SSR sencillas que generen sus propias vistas HTML. Si esto te sabe a poco y quieres más, échale un vistazo a alguna de las tecnologías del lado front, como React o Vue, para empezar a crear tus primeros frontend que consuman los datos generados desde Spring Boot.</p>
+
+<p><strong>Ejercicios propuestos del Apéndice I</strong></p>
+:ET

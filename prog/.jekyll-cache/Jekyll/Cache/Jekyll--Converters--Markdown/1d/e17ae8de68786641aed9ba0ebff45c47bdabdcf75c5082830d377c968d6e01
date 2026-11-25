@@ -1,0 +1,11 @@
+I"�<h1 class="no_toc" id="ud-6-interfaz-gráfica-de-usuario">UD 6. Interfaz gráfica de usuario</h1>
+
+<p><img src="../assets/images/06_intro.png" alt="Imagen de introducción al tema 6" /></p>
+
+
+<p>De momento, solo has programado <strong>aplicaciones en «modo texto»</strong>, donde la interacción con el usuario se limita a la consola: leer datos y mostrar resultados línea a línea. Este enfoque es perfecto para aprender lógica y estructuras básicas, pero <strong>el software que usamos a diario va mucho más allá</strong>. En este capítulo darás el salto a la <strong>programación gráfica</strong>, donde tus programas podrán tener <strong>ventanas, botones, menús e interfaces mucho más intuitivas</strong>.</p>
+
+<p>En el ecosistema de Java existen varias tecnologías para crear interfaces gráficas: <strong>AWT, Swing y JavaFX</strong>. AWT (Abstract Window Toolkit) fue la primera aproximación, con componentes básicos dependientes del sistema operativo. Swing supuso un gran avance al ofrecer componentes más ricos y portables. JavaFX, más moderno, incorpora estilos visuales, animaciones y una arquitectura más flexible para aplicaciones actuales.</p>
+
+<p>Aprenderás cómo construir ventanas, organizar elementos en pantalla, responder a eventos del usuario (como clics o pulsaciones de teclas) y separar la lógica de tu programa de su presentación visual. Este cambio no solo mejora la apariencia de tus aplicaciones, sino también la forma de diseñarlas.</p>
+:ET

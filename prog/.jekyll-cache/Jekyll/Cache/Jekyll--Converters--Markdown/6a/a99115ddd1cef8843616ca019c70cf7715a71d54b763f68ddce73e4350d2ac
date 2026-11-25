@@ -1,0 +1,245 @@
+I"�d<h2 class="no_toc" id="87-el-patrón-dao-data-access-object">8.7. El patrón DAO (Data Access Object)</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#871-qué-es-el-patrón-dao" id="markdown-toc-871-qué-es-el-patrón-dao">8.7.1. ¿Qué es el patrón DAO?</a></li>
+  <li><a href="#872-componentes-de-dao" id="markdown-toc-872-componentes-de-dao">8.7.2. Componentes de DAO</a></li>
+  <li><a href="#873-un-ejemplo-de-implementación" id="markdown-toc-873-un-ejemplo-de-implementación">8.7.3. Un ejemplo de implementación</a></li>
+  <li><a href="#874-ventajas-de-usar-el-patrón-dao" id="markdown-toc-874-ventajas-de-usar-el-patrón-dao">8.7.4. Ventajas de usar el patrón DAO</a></li>
+</ul>
+
+<p>El código de la sección anterior mezcla el manejo del interfaz gráfico con el acceso a la base de datos, puesto que las dos cosas se han hecho desde el controlador.</p>
+
+<p><strong>Esto se considera una mala práctica.</strong> A medida que las aplicaciones crecen, escribir el código JDBC (conexiones, try-catch, SQL) directamente dentro de los controladores se vuelve inmanejable. Para solucionar esto, se ha creado el Patrón DAO.</p>
+
+<h3 id="871-qué-es-el-patrón-dao">8.7.1. ¿Qué es el patrón DAO?</h3>
+
+<p>El Patrón DAO es un patrón de arquitectura, es decir, una forma predefinda de organizar el código de clases que se ha visto que se adapta a muchos proyectos con éxito.</p>
+
+<p>El objetivo del Patrón DAO es aislar la lógica de negocio de la lógica de acceso a datos. De esta forma, si el día de mañana cambiamos de base de datos (por ejemplo, de MySQL a MongoDB), solo tendremos que modificar una de las clases del programa, mientras que el resto de la aplicación permanecerá intacta. Del mismo modo, si queremos cambiar el interfaz gráfico por un interfaz web, solo habría que cambiar una de las capas del programa, y el resto seguiría igual.</p>
+
+<h3 id="872-componentes-de-dao">8.7.2. Componentes de DAO</h3>
+
+<p>Para implementar este patrón, solemos crear cinco elementos:</p>
+
+<ol>
+  <li><strong>Clase de Modelo</strong>: Es una clase Java simple que representa una tabla de la base de datos (p. ej. Alumno.java, Cliente.java, Producto.java, o lo que corresponda con nuestra base de datos). Los atributos de esa clase deben coincidir en nombre y tipo con los campos de la tabla a la que representa.</li>
+  <li><strong>Interfaz DAO (optativo pero recomendable)</strong>: Define qué operaciones se pueden hacer, pero no cómo se hacen.</li>
+  <li><strong>Implementación DAO</strong>: Contiene el código JDBC (es decir, las instrucciones SQL). Utiliza objetos de tipo Modelo para instanciar registros de la tabla y pasárselos al interfaz gráfico o recibirlos de él. Si se ha usado un interfaz DAO, esta clase debe implementar ese interfaz.</li>
+  <li><strong>Clase Conexión</strong>: Una clase encargada de gestionar la conexión a la base de datos de forma centralizada, de manera que solo se pueda abrir una conexión simultáneamente.</li>
+  <li><strong>Interfaz de usuario</strong>: El interfaz de usuario se maneja en otra clase diferente, que accederá a la implementación DAO para obtener los datos de la BD o para enviar datos a la BD. Si usamos JavaFX, este interfaz de usuario lo constituirán los controladores y vistas. Si usamos un interfaz de texto, será una clase que centralizará la entrada/salida por teclado y pantalla.</li>
+</ol>
+
+<h3 id="873-un-ejemplo-de-implementación">8.7.3. Un ejemplo de implementación</h3>
+
+<p>Imaginemos que tenemos una tabla clientes con los campos id, nombre y email.</p>
+
+<p><strong>1) Clase Modelo (Cliente.java)</strong></p>
+
+<p>Para manejar la tabla clientes según el Patrón DAO, deberíamos crear una <strong>clase Cliente</strong> que funcione como <strong>modelo de datos</strong> de esa tabla. Cada objeto Cliente se corresponde con un registro de la tabla:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Modelo Cliente (Cliente.java)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Cliente</span> <span class="o">{</span>
+    <span class="c1">// Aquí se ponen todos los campos que tenga la tabla de clientes</span>
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">id</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">email</span><span class="o">;</span>
+
+    <span class="c1">// Añadir constructores, Getters y Setters</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>2) Interfaz DAO (DAO.java) - Optativo pero recomendable</strong></p>
+
+<p>Optativamente, se puede declarar un interfaz con las operaciones que se quieren realizar sobre la tabla Cliente o cualquier otra de la aplicación. Por ejemplo, el siguiente interfaz usa un tipo genérico T para que sirva para Cliente o para cualquier otro modelo, y define varias operaciones típicas con la base de datos, como findAll(), insert() o delete().</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">DAO</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="nc">List</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="nf">findAll</span><span class="o">()</span> <span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">;</span>
+    <span class="no">T</span> <span class="nf">findById</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">;</span>
+    <span class="kt">void</span> <span class="nf">insert</span><span class="o">(</span><span class="no">T</span> <span class="n">entidad</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">;</span>
+    <span class="kt">void</span> <span class="nf">update</span><span class="o">(</span><span class="no">T</span> <span class="n">entidad</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">;</span>
+    <span class="kt">void</span> <span class="nf">delete</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>3) Implementación DAO para Cliente (ClienteDAO.java)</strong></p>
+
+<p>La <strong>clase ClienteDAO</strong> funcionará como <strong>intermediario entre el modelo Cliente y el interfaz de usuario</strong>.</p>
+
+<p>Esta clase implementará el acceso a la base de datos que tengan que ver con clientes: búsquedas, inserciones, borrados y modificaciones de clientes.</p>
+
+<p>Al conjunto de operaciones típicas que suelen implementar estas clases se le denomina CRUD (Create, Read, Update, Delete).</p>
+
+<p>Por ejemplo, en el siguiente ClienteDAO vamos a implementar solo el método findAll()  del interfaz DAO. Este método devuelve un array con todos los clientes de la tabla para que el interfaz de usuario haga con el array lo que estime oportuno (por ejemplo, mostrarlo en un TableView).</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">ClienteDAO</span> <span class="kd">implements</span> <span class="no">DAO</span><span class="o">&lt;</span><span class="nc">Cliente</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">URL</span> <span class="o">=</span> <span class="s">"jdbc:mysql://localhost:3306/mi_bd"</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">USER</span> <span class="o">=</span> <span class="s">"root"</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">PASS</span> <span class="o">=</span> <span class="s">""</span><span class="o">;</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Cliente</span><span class="o">&gt;</span> <span class="nf">findAll</span><span class="o">()</span> <span class="kd">throws</span> <span class="nc">SQLException</span> <span class="o">{</span>
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Cliente</span><span class="o">&gt;</span> <span class="n">lista</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+        <span class="nc">String</span> <span class="n">sql</span> <span class="o">=</span> <span class="s">"SELECT * FROM clientes"</span><span class="o">;</span>
+
+        <span class="k">try</span> <span class="o">(</span><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span> <span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span><span class="no">URL</span><span class="o">,</span> <span class="no">USER</span><span class="o">,</span> <span class="no">PASS</span><span class="o">);</span>
+             <span class="nc">PreparedStatement</span> <span class="n">ps</span> <span class="o">=</span> <span class="n">con</span><span class="o">.</span><span class="na">prepareStatement</span><span class="o">(</span><span class="n">sql</span><span class="o">);</span>
+             <span class="nc">ResultSet</span> <span class="n">rs</span> <span class="o">=</span> <span class="n">ps</span><span class="o">.</span><span class="na">executeQuery</span><span class="o">())</span> <span class="o">{</span>
+
+            <span class="k">while</span> <span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">next</span><span class="o">())</span> <span class="o">{</span>
+                <span class="nc">Cliente</span> <span class="n">c</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Cliente</span><span class="o">();</span>
+                <span class="n">c</span><span class="o">.</span><span class="na">setId</span><span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">getInt</span><span class="o">(</span><span class="s">"id"</span><span class="o">));</span>
+                <span class="n">c</span><span class="o">.</span><span class="na">setNombre</span><span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">));</span>
+                <span class="n">c</span><span class="o">.</span><span class="na">setEmail</span><span class="o">(</span><span class="n">rs</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"email"</span><span class="o">));</span>
+                <span class="n">lista</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">c</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="n">lista</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// Aquí añadiríamos el resto de métodos, como findById(), update(),</span>
+    <span class="c1">// insert(), delete(), etc.</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>4) La clase Conexión (Conexion.java)</strong></p>
+
+<p>El último elemento típico del patrón DAO es la clase Conexión, que evita tener que repetir el código para conectarnos/desconectarnos de la BD en todos los modelos DAO. Suele manejarse con variables estáticas para evitar abrir más de una conexión simultáneamente.</p>
+
+<p>Podría ser algo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.sql.Connection</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.sql.DriverManager</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.sql.SQLException</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">ConexionBD</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">URL</span> <span class="o">=</span> <span class="s">"jdbc:mysql://localhost:3306/mi_bd"</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">USER</span> <span class="o">=</span> <span class="s">"root"</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kd">static</span> <span class="kd">final</span> <span class="nc">String</span> <span class="no">PASS</span> <span class="o">=</span> <span class="s">""</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="kd">static</span> <span class="nc">Connection</span> <span class="n">conexion</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+    <span class="c1">// Constructor privado para evitar que se creen instancias con 'new'</span>
+    <span class="kd">private</span> <span class="nf">ConexionBD</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="nc">Connection</span> <span class="nf">getConexion</span><span class="o">()</span> <span class="kd">throws</span> <span class="nc">SQLException</span> <span class="o">{</span>
+        <span class="c1">// Si la conexión no existe o se ha cerrado, la creamos</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">conexion</span> <span class="o">==</span> <span class="kc">null</span> <span class="o">||</span> <span class="n">conexion</span><span class="o">.</span><span class="na">isClosed</span><span class="o">())</span> <span class="o">{</span>
+            <span class="k">try</span> <span class="o">{</span>
+                <span class="n">conexion</span> <span class="o">=</span> <span class="nc">DriverManager</span><span class="o">.</span><span class="na">getConnection</span><span class="o">(</span><span class="no">URL</span><span class="o">,</span> <span class="no">USER</span><span class="o">,</span> <span class="no">PASS</span><span class="o">);</span>
+            <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error al conectar: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+                <span class="k">throw</span> <span class="n">e</span><span class="o">;</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="n">conexion</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">cerrarConexion</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">conexion</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">try</span> <span class="o">{</span>
+                <span class="n">conexion</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+            <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">SQLException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+                <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error al cerrar: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>De este modo, cualquier modelo DAO que quiera establecer una conexión con la BD, puede hacerlo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">Connection</span> <span class="n">con</span> <span class="o">=</span> <span class="nc">ConexionBD</span><span class="o">.</span><span class="na">getConexion</span><span class="o">();</span>
+</code></pre></div></div>
+
+<h3 id="874-ventajas-de-usar-el-patrón-dao">8.7.4. Ventajas de usar el patrón DAO</h3>
+
+<p>Usar el patrón DAO puede parecer un poco engorroso al principio, sobre todo si el programa es pequeño: puedes tener la sensación de que lo complica todo en lugar de facilitarte la labor.</p>
+
+<p>Pero, a la larga, y sobre todo cuando el tamaño del proyecto crece mucho, este patrón aporta muchas ventajas al proyecto:</p>
+
+<ul>
+  <li>Código más limpio: El controlador de JavaFX (o el interfaz de usuario que estés usando) solo tiene que llamar a dao.findAll(), o al método DAO que necesite, y recibirá los datos. El interfaz de usuario no ve ni una sola línea de SQL.</li>
+  <li>Reutilización: Puedes usar el mismo DAO para una aplicación gráfica de escritorio (con Swing o JavaFX), para una aplicación en modo texto o para una aplicación web.</li>
+  <li>Mantenimiento más fácil: Es mucho más fácil probar el código y depurarlo si está organizado en clases con responsabilidades bien separadas.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Para</span> <span class="n">terminar</span><span class="o">,</span> <span class="n">una</span> <span class="err">“</span><span class="n">regla</span> <span class="n">de</span> <span class="n">oro</span><span class="err">”</span> <span class="n">cuando</span> <span class="n">usas</span> <span class="n">el</span> <span class="n">patrón</span> <span class="nl">DAO:</span>
+
+<span class="err">¡</span><span class="nc">Nunca</span> <span class="n">pongas</span> <span class="n">un</span> <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span> <span class="n">o</span> <span class="n">un</span> <span class="nc">Alert</span> <span class="n">de</span> <span class="nc">JavaFX</span> <span class="n">o</span> <span class="n">de</span> <span class="nc">Swing</span> <span class="n">dentro</span> <span class="n">de</span> <span class="n">una</span> <span class="n">clase</span> <span class="no">DAO</span> <span class="n">o</span> <span class="n">de</span> <span class="n">un</span> <span class="n">modelo</span><span class="o">!</span>
+<span class="nc">El</span> <span class="no">DAO</span> <span class="n">solo</span> <span class="n">debe</span> <span class="n">ocuparse</span> <span class="n">de</span> <span class="n">los</span> <span class="n">datos</span> <span class="n">y</span> <span class="n">lanzar</span> <span class="nf">excepciones</span> <span class="o">(</span><span class="kd">throws</span> <span class="nc">SQLException</span><span class="o">)</span> <span class="n">para</span> <span class="n">que</span> <span class="n">la</span> <span class="n">clase</span> <span class="n">donde</span> <span class="n">está</span> <span class="n">el</span> <span class="n">interfaz</span> <span class="n">de</span> <span class="n">usuario</span> <span class="n">decida</span> <span class="n">cómo</span> <span class="n">informar</span> <span class="n">al</span> <span class="n">usuario</span><span class="o">.</span>
+</code></pre></div></div>
+
+<ol>
+  <li><strong>Ejercicios propuestos del Tema 8</strong></li>
+  <li><strong>Consulta</strong></li>
+</ol>
+
+<p>Crea una base de datos MySQL en un servidor MySQL (puede ser local o remoto, da igual), y crea una tabla Usuarios</p>
+
+<ul>
+  <li>Usuarios(id#, nick, email)</li>
+</ul>
+
+<p>El campo id es un número entero mientras que nick y email son varchar. Introduce algunos datos de prueba en esa tabla.</p>
+
+<p>Luego escribe una pequeña aplicación que se conecte con la base de datos y permita recuperar los datos de la tabla Usuarios.</p>
+
+<ul>
+  <li>Primero, en modo texto, es decir, que salgan por la <strong>consola</strong>.</li>
+  <li>Luego sácalos por un <strong>TextArea</strong> de un interfaz gráfico.</li>
+  <li>Por último, si te da tiempo, asigna los datos a un <strong>TableView</strong> en un interfaz gráfico.</li>
+</ul>
+
+<p><strong>IMPORTANTE</strong>: utiliza el <strong>patrón DAO</strong> para implementar este ejercicio. Eso implica que tienes que crear:</p>
+
+<ol>
+  <li>Una <strong>clase Usuario</strong> con id, nick y email (más constructor, getters y setters)</li>
+  <li>Un <strong>interface DAO</strong> con los métodos:</li>
+</ol>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">DAO</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="nf">findById</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">);</span>
+    <span class="nc">List</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="nf">findAll</span><span class="o">();</span>
+    <span class="kt">void</span> <span class="nf">insert</span><span class="o">(</span><span class="no">T</span> <span class="n">entity</span><span class="o">);</span>
+    <span class="kt">void</span> <span class="nf">update</span><span class="o">(</span><span class="no">T</span> <span class="n">entity</span><span class="o">);</span>
+    <span class="kt">void</span> <span class="nf">delete</span><span class="o">(</span><span class="kt">int</span> <span class="n">id</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<ol>
+  <li>Una <strong>clase UsuarioDAO</strong> que implemente el interface DAO anterior</li>
+  <li>Una <strong>clase ConexionBD</strong> para hacer la conexión/desconexión de la BD.</li>
+  <li>Una clase con el <strong>interfaz de usuario</strong> (en una aplicación de consola, esta sería la que contiene el main(); si usas JavaFX, esta sería el controlador)</li>
+  <li><strong>Inserción</strong></li>
+</ol>
+
+<p>Añade ahora la posibilidad a la aplicación anterior de insertar usuarios nuevos en la tabla de usuarios. Tendrás que <strong>crear una nueva vista para añadir usuarios</strong>, con su controlador correspondiente.</p>
+
+<p>Comprueba que los usuarios se han añadido usando tu propio ejercicio 1 y también accediendo a tu base de datos con tu cliente MySQL preferido, como MySQL Workbench o DBeaver.</p>
+
+<p>OPCIONAL: Puedes intentar añadir los datos directamente al TableView en lugar de programar una nueva vista (necesitarás investigar un poco para hacer esto).</p>
+
+<p>IMPORTANTE: sigue usando el patrón DAO para implementar todo esto.</p>
+
+<ol>
+  <li><strong>Borrado</strong></li>
+</ol>
+
+<p>Modifica la aplicación de los ejercicios 1 y 2 para que permita <strong>borrar usuarios</strong> de la tabla de usuarios.</p>
+
+<ul>
+  <li>Si tienes los datos en un <strong>TextArea</strong>, necesitarás un TextField adicional donde escribir el ID del registro que quieres borrar.</li>
+  <li>Si tienes los datos en un <strong>TableView</strong>, puedes seleccionar el registro que quieres borrar y luego pulsar el botón de borrado. Este método es mucho más intuitivo para el usuario.
+    <ol>
+      <li><strong>Modificación</strong></li>
+    </ol>
+  </li>
+</ul>
+
+<p>Completa la aplicación de los ejercicios 1, 2 y 3 para que permita <strong>modificar usuarios</strong> existentes de la tabla de usuarios.</p>
+
+<ul>
+  <li>Si has programado una vista y un controlador adicional para añadir usuarios, trata de reutilizarlos para que también sirvan para modificar usuarios.</li>
+  <li>Si, en cambio, estás añadiendo usuarios directamente al <strong>TableView</strong>, puedes hacer la modificación de usuarios directamente sobre la tabla, aunque necesitarás investigar la manera de que esos cambios se tienen que enviar automáticamente a la base de datos a través de UsuarioDAO.</li>
+</ul>
+:ET

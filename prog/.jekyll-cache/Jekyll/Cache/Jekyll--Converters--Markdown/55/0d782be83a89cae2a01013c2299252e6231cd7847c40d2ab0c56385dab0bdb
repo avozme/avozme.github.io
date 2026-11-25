@@ -1,0 +1,68 @@
+I"�<h2 class="no_toc" id="57-el-api-estándar-de-java">5.7. El API estándar de Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#571-un-ejemplo-de-uso-del-api-de-java-fechas-y-horas" id="markdown-toc-571-un-ejemplo-de-uso-del-api-de-java-fechas-y-horas">5.7.1. Un ejemplo de uso del API de Java: fechas y horas</a></li>
+</ul>
+
+<p>El término API (Application Program Interface) se refiere a cualquier biblioteca de clases (o de funciones, en programación estructurada clásica) que ejerza de intermediario entre nuestros programas y algún otro sistema. Este otro sistema puede ser cualquier cosa: el sistema operativo, un gestor de bases de datos, otra aplicación o la máquina virtual de Java. Por eso un API puede ser casi cualquier cosa.</p>
+
+<p>Cuando hablamos del <strong>API estándar de Java</strong> nos referimos a la <strong>biblioteca de clases que constituyen el JDK</strong> de Java y que tenemos a nuestra disposición para usarlas en todas nuestras aplicaciones.</p>
+
+<p>El API de Java es extensísimo. <strong>Ningún programador lo conoce en su totalidad, ni le hace falta</strong>. Tampoco es nuestra intención hacer aquí ni siquiera un resumen del mismo. Para eso ya están los manuales de referencia y el sitio web de Oracle.</p>
+
+<p>Entonces, ¿cómo podemos usar el API de Java, si no conocemos su alcance ni cómo funcionan sus clases? Muy sencillo: usando nuestras dotes detectivescas. Te lo muestro con un ejemplo.</p>
+
+<h3 id="571-un-ejemplo-de-uso-del-api-de-java-fechas-y-horas">5.7.1. Un ejemplo de uso del API de Java: fechas y horas</h3>
+
+<p>Supón que estás desarrollando una aplicación en la que necesitas trabajar con fechas y horas (algo bastante habitual, por otra parte). Parece lógico imaginar que el API de Java debe incluir alguna clase para trabajar con estos elementos tan frecuentes.</p>
+
+<p>Una breve búsqueda por Internet (o un prompt pertinente para una IA) nos revelará que existen varias clases en el paquete java.time como LocalDate o LocalDateTime, además de algunas clases más antiguas y difíciles de usar que solo se conservan por compatibilidad hacia atrás (como Date, Calendar, etc.).</p>
+
+<p>Lo siguiente debería ser ir a la web de Oracle y revisar la referencia de las clases de java.time. O, de nuevo, utilizar <strong>un prompt pertinente para una IA</strong>, es decir, un prompt que nos ayude a aprender, no que resuelva nuestros problemas. Por ejemplo, este prompt:</p>
+
+<p><em>“Quiero aprender a manejar fechas y horas en Java moderno, pero soy principiante. Explícame los conceptos paso a paso, empezando desde lo básico. Hazme pequeñas preguntas o ejercicios para comprobar que he entendido cada concepto antes de continuar. Usa ejemplos de código sencillos y claros, y explícame cada línea importante. Si cometo errores, corrígeme y explícame en qué he fallado de forma comprensible”.</em></p>
+
+<p>Si hacemos esto, pronto aprenderemos que existen varias clases muy útiles, como:</p>
+
+<ul>
+  <li><strong>LocalDate</strong>: representa una fecha sin hora (año, mes y día).</li>
+  <li><strong>LocalTime</strong>: representa una hora sin fecha (hora, minuto, segundo, nanosegundo).</li>
+  <li><strong>LocalDateTime</strong>: combina fecha y hora, pero sin zona horaria.</li>
+  <li><strong>ZonedDateTime</strong>: representa fecha y hora con zona horaria.</li>
+  <li><strong>Instant</strong>: representa un instante concreto en el tiempo.</li>
+</ul>
+
+<p>Por lo tanto, parece claro que LocalDateTime o ZonedDateTime serán normalmente las clases que nos resultarán más útiles para trabajar con fechas y horas completas.</p>
+
+<p>Por ejemplo, podemos obtener la fecha y hora actual del sistema de esta forma tan sencilla:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.time.LocalDateTime</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Ejemplo</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">LocalDateTime</span> <span class="n">ahora</span> <span class="o">=</span> <span class="nc">LocalDateTime</span><span class="o">.</span><span class="na">now</span><span class="o">();</span>
+
+        <span class="kt">int</span> <span class="n">dia</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getDayOfMonth</span><span class="o">();</span>
+        <span class="kt">int</span> <span class="n">mes</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getMonthValue</span><span class="o">();</span>
+        <span class="kt">int</span> <span class="n">ano</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getYear</span><span class="o">();</span>
+        <span class="kt">int</span> <span class="n">hora</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getHour</span><span class="o">();</span>
+        <span class="kt">int</span> <span class="n">minuto</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getMinute</span><span class="o">();</span>
+        <span class="kt">int</span> <span class="n">segundo</span> <span class="o">=</span> <span class="n">ahora</span><span class="o">.</span><span class="na">getSecond</span><span class="o">();</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Fecha y hora actual: "</span>
+            <span class="o">+</span> <span class="n">dia</span> <span class="o">+</span> <span class="s">"/"</span> <span class="o">+</span> <span class="n">mes</span> <span class="o">+</span> <span class="s">"/"</span> <span class="o">+</span> <span class="n">ano</span> <span class="o">+</span> <span class="s">" - "</span>
+            <span class="o">+</span> <span class="n">hora</span> <span class="o">+</span> <span class="s">":"</span> <span class="o">+</span> <span class="n">minuto</span> <span class="o">+</span> <span class="s">":"</span> <span class="o">+</span> <span class="n">segundo</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si necesitamos trabajar con zonas horarias (por ejemplo, para aplicaciones internacionales), podemos usar ZonedDateTime:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.time.ZonedDateTime</span><span class="o">;</span>
+<span class="nc">ZonedDateTime</span> <span class="n">ahora</span> <span class="o">=</span> <span class="nc">ZonedDateTime</span><span class="o">.</span><span class="na">now</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>En conclusión, con solo unos minutos de investigación estaremos haciendo uso de una API moderna y útil que un poco antes no conocíamos en absoluto.</p>
+
+<p>Por eso hemos empezado esta sección afirmando que <strong>ningún programador necesita conocer toda la biblioteca de Java</strong> (suponiendo que ello fuera posible), ni de ningún otro lenguaje de programación. Lo que todos los programadores deben poseer es la habilidad de buscar información pertinente cuando la necesiten, algo que se ha vuelto mucho más sencillo desde que tenemos a la IA para que ejerza de profesor particular.</p>
+:ET

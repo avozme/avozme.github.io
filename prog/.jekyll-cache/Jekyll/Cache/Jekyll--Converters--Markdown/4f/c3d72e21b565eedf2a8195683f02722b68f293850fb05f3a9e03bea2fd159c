@@ -1,0 +1,483 @@
+I"��<h2 class="no_toc" id="95-los-archivos-en-java-moderno-nio2">9.5. Los archivos en Java moderno: NIO2</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#951-en-qué-sentido-es-mejor-nio2-que-javaio" id="markdown-toc-951-en-qué-sentido-es-mejor-nio2-que-javaio">9.5.1. ¿En qué sentido es mejor NIO2 que java.io?</a></li>
+  <li><a href="#952-path-y-rutas-de-archivo" id="markdown-toc-952-path-y-rutas-de-archivo">9.5.2. Path y rutas de archivo</a></li>
+  <li><a href="#953-operaciones-a-nivel-de-archivo-con-la-clase-files" id="markdown-toc-953-operaciones-a-nivel-de-archivo-con-la-clase-files">9.5.3. Operaciones a nivel de archivo con la clase Files</a></li>
+  <li><a href="#954-operaciones-a-nivel-de-contenido-del-fichero-con-la-clase-files" id="markdown-toc-954-operaciones-a-nivel-de-contenido-del-fichero-con-la-clase-files">9.5.4. Operaciones a nivel de contenido del fichero con la clase Files</a></li>
+  <li><a href="#955-manejo-de-directorios-con-la-clase-files" id="markdown-toc-955-manejo-de-directorios-con-la-clase-files">9.5.5. Manejo de directorios con la clase Files</a></li>
+  <li><a href="#956-acceso-aleatorio-directo-filechannel--bytebuffer" id="markdown-toc-956-acceso-aleatorio-directo-filechannel--bytebuffer">9.5.6. Acceso aleatorio directo: FileChannel + ByteBuffer</a></li>
+</ul>
+
+<h3 id="951-en-qué-sentido-es-mejor-nio2-que-javaio">9.5.1. ¿En qué sentido es mejor NIO2 que java.io?</h3>
+
+<p>Durante muchos años, el manejo de archivos en Java se realizó utilizando las clases del paquete <strong>java.io</strong>. Este conjunto de clases forma parte del lenguaje desde sus primeras versiones y, como hemos visto, permite realizar operaciones básicas como leer y escribir archivos, copiar datos o trabajar con flujos de entrada y salida.</p>
+
+<p>Sin embargo, con el paso del tiempo sacó a la luz <strong>algunas limitaciones</strong> de esta API, como:</p>
+
+<ul>
+  <li>Algunas operaciones habituales resultan más complicadas de lo necesario</li>
+  <li>Algunas tareas requieren bastante código repetitivo</li>
+  <li>Ciertas funcionalidades modernas de los sistemas de archivos no están bien integradas</li>
+</ul>
+
+<p>Para solucionar estas carencias, Java introdujo una nueva API de entrada y salida llamada <strong>NIO</strong> (<strong>New Input/Output</strong>). Más adelante, a partir de Java 7, esta API se amplió considerablemente con una versión más completa y potente conocida como <strong>NIO2</strong>.</p>
+
+<p>NIO2 incorpora <strong>nuevas clases y mecanismos</strong> diseñados para trabajar con archivos y directorios de una forma más sencilla, más flexible y más cercana a las capacidades reales de los sistemas operativos actuales. Entre otras cosas, permite gestionar rutas de archivo de forma más clara, realizar operaciones comunes con menos código y acceder a información adicional sobre los archivos.</p>
+
+<p>Esto <strong>no significa que las clases del paquete java.io hayan desaparecido</strong>. De hecho, siguen existiendo y continúan utilizándose en muchos programas y bibliotecas. Pero en proyectos modernos es habitual preferir las herramientas de NIO2 y recurrir a las clases más antiguas solo cuando resulta necesario.</p>
+
+<p>En los apartados siguientes veremos las clases más importantes de esta API moderna y cómo utilizarlas para realizar las operaciones más habituales con archivos y directorios.</p>
+
+<h3 id="952-path-y-rutas-de-archivo">9.5.2. Path y rutas de archivo</h3>
+
+<p>Para trabajar con archivos, es imprescindible poder identificar dónde se encuentra un archivo dentro del sistema de archivos. Esto se hace, como sabemos, mediante su <strong>ruta</strong> (o <strong>path</strong>).</p>
+
+<p>En la API clásica de Java, esta tarea se realizaba principalmente con la clase File. Sin embargo, NIO2 introduce una nueva forma de representar rutas mediante la <strong>interfaz Path</strong>, que forma parte del paquete java.nio.file.</p>
+
+<p>La interfaz Path representa la ubicación de un archivo o directorio en el sistema de archivos, pero <em>no el archivo en sí</em>. Es importante entender esta diferencia: un objeto Path simplemente <strong>describe una ruta</strong>, es decir, una especie de “dirección”. El archivo puede existir o no; el objeto Path solo indica <strong>dónde debería estar</strong>.</p>
+
+<h4 id="creación-de-objetos-path">Creación de objetos Path</h4>
+
+<p>La forma más habitual de crear un objeto Path es mediante el método estático <strong>get()</strong> de la clase Paths. Este método recibe como argumento la ruta del archivo y devuelve un objeto Path que la representa.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos.txt"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>En este caso se crea un objeto Path que representa un archivo llamado datos.txt situado en el directorio de trabajo actual del programa.</p>
+
+<p>También es posible especificar rutas más completas, incluyendo directorios:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Otra posibilidad es construir la ruta a partir de varios elementos separados. Esto permite que Java se encargue automáticamente de usar el separador de directorios adecuado para cada sistema operativo.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos"</span><span class="o">,</span> <span class="s">"clientes"</span><span class="o">,</span> <span class="s">"clientes.txt"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Este enfoque es especialmente útil cuando se quiere escribir código que funcione correctamente tanto en Windows como en Linux o macOS.</p>
+
+<h4 id="algunas-operaciones-básicas-con-path">Algunas operaciones básicas con Path</h4>
+
+<p>La interfaz Path ofrece numerosos métodos para trabajar con rutas y manipularlas. Estos métodos permiten obtener información sobre la ruta o construir nuevas rutas a partir de otras existentes.</p>
+
+<p>Algunos de los métodos más útiles de Path son:</p>
+
+<ul>
+  <li><strong>getFileName()</strong>: devuelve el nombre del archivo o último elemento de la ruta</li>
+  <li><strong>getParent():</strong> devuelve la ruta padre</li>
+  <li><strong>getRoot()</strong>: devuelve la raíz de la ruta</li>
+  <li><strong>getNameCount()</strong>: devuelve el número de elementos de una ruta</li>
+  <li><strong>toAbsolutePath()</strong>: convierte la ruta en absoluta</li>
+  <li><strong>equals(Object otroPath)</strong>: compara si dos rutas son iguales</li>
+</ul>
+
+<p>Aquí tienes un pequeño ejemplo de uso de algunos de ellos:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"clientes.txt"</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">ruta</span><span class="o">.</span><span class="na">getFileName</span><span class="o">());</span>    <span class="c1">// Imprime nombre del archivo</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">ruta</span><span class="o">.</span><span class="na">getParent</span><span class="o">());</span>      <span class="c1">// Imprime el directorio del archivo</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">ruta</span><span class="o">.</span><span class="na">toAbsolutePath</span><span class="o">());</span> <span class="c1">// Imprime la ruta absoluta del archivo</span>
+</code></pre></div></div>
+
+<h4 id="path-como-punto-de-partida">Path como punto de partida</h4>
+
+<p>En NIO2, los objetos Path suelen actuar como <strong>punto de partida para casi todas las operaciones con archivos</strong>. Una vez que se dispone de un objeto Path, puede utilizarse junto con otros métodos de la clase Files para realizar tareas como comprobar si un archivo existe, leer o escribir contenido, copiar o mover archivos o recorrer directorios.</p>
+
+<p>En los siguientes apartados veremos cómo la clase Files utiliza los objetos Path para realizar estas operaciones de forma sencilla y directa. De este modo, Path se convierte en una pieza fundamental de NIO2.</p>
+
+<h3 id="953-operaciones-a-nivel-de-archivo-con-la-clase-files">9.5.3. Operaciones a nivel de archivo con la clase Files</h3>
+
+<p>Una vez que tenemos claro cómo representar la ubicación de un archivo con Path, el siguiente paso en NIO2 es aprender a <strong>realizar operaciones sobre ese archivo o directorio</strong>. Para ello, Java nos ofrece la <strong>clase Files</strong>, que forma parte del paquete java.nio.file. <em>¡No confundir con la clase File del java.io clásico!</em></p>
+
+<p>Files permite realizar prácticamente todas las operaciones habituales que necesitamos, de manera directa, sin tener que lidiar con los detalles de bajo nivel que antes hacíamos con java.io.</p>
+
+<p>Casi todos los métodos de Files son estáticos, por lo que no necesitamos crear un objeto especial para usarlo. Solo basta con pasarle un Path y la operación se realiza de forma clara y concisa.</p>
+
+<h4 id="comprobar-la-existencia-y-el-tipo-de-un-archivo">Comprobar la existencia y el tipo de un archivo</h4>
+
+<p>Antes de trabajar con un archivo, casi siempre necesitamos saber si existe y qué tipo de objeto representa: ¿es un archivo normal, un directorio, o quizá no existe?</p>
+
+<p>La clase Files nos ofrece métodos muy directos para estas comprobaciones, como:</p>
+
+<ul>
+  <li><strong>exists()</strong>: devuelve true si un fichero o directorio existe</li>
+  <li><strong>isDirectory()</strong>: devuelve true si un Path es un directorio</li>
+  <li><strong>isRegularFile()</strong>: devuelve true si un Path es un fichero.</li>
+</ul>
+
+<p>Los vemos en acción en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+
+<span class="c1">// ¿Existe el archivo?</span>
+<span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">exists</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El archivo existe"</span><span class="o">);</span>
+<span class="o">}</span>
+
+<span class="c1">// ¿Es un directorio?</span>
+<span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">isDirectory</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Es un directorio"</span><span class="o">);</span>
+<span class="o">}</span>
+
+<span class="c1">// ¿Es un archivo normal?</span>
+<span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">isRegularFile</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Es un archivo normal"</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="crear-y-borrar-archivos-y-directorios">Crear y borrar archivos y directorios</h4>
+
+<p>Files tiene métodos para crear y borrar tanto archivos como carpetas:</p>
+
+<ul>
+  <li><strong>createFile()</strong>: crea un fichero</li>
+  <li><strong>createDirectory()</strong>: crea un directorio</li>
+  <li><strong>delete()</strong>: borra un fichero o directorio.</li>
+</ul>
+
+<p>He aquí un pequeño ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Crear un archivo nuevo</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">createFile</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/nuevo.txt"</span><span class="o">));</span>
+
+<span class="c1">// Crear un directorio</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">createDirectory</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes"</span><span class="o">));</span>
+
+<span class="c1">// Borrar un archivo o directorio</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">delete</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/nuevo.txt"</span><span class="o">));</span>
+</code></pre></div></div>
+
+<p>Además, hay variantes que no lanzan excepción si el archivo ya existe, lo que facilita manejar situaciones comunes sin tener que escribir mucho código adicional.</p>
+
+<h4 id="copiar-y-mover-archivos">Copiar y mover archivos</h4>
+
+<p>Otra operación habitual es copiar o mover archivos. Con Files esto se hace de forma directa y muy legible:</p>
+
+<ul>
+  <li><strong>copy():</strong> copia un Path de origen en otro de destino</li>
+  <li><strong>move():</strong> mueve un Path de origen a otro de destino</li>
+</ul>
+
+<p>Como siempre, aquí tienes un ejemplo de uso:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">origen</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+<span class="nc">Path</span> <span class="n">destino</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"backup/clientes.txt"</span><span class="o">);</span>
+
+<span class="c1">// Copiar archivo</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">copy</span><span class="o">(</span><span class="n">origen</span><span class="o">,</span> <span class="n">destino</span><span class="o">,</span> <span class="nc">StandardCopyOption</span><span class="o">.</span><span class="na">REPLACE_EXISTING</span><span class="o">);</span>
+
+<span class="c1">// Mover archivo</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">move</span><span class="o">(</span><span class="n">origen</span><span class="o">,</span> <span class="n">destino</span><span class="o">,</span> <span class="nc">StandardCopyOption</span><span class="o">.</span><span class="na">REPLACE_EXISTING</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>El parámetro <strong>StandardCopyOption.REPLACE_EXISTING</strong> indica que, si el archivo de destino ya existe, será reemplazado. Esto evita los errores típicos de “archivo ya existe”.</p>
+
+<h4 id="acceso-a-metadatos">Acceso a metadatos</h4>
+
+<p>Files no solo lee y escribe texto, sino que también puede obtener información sobre el propio archivo, como su tamaño, tipo o permisos (estos son los “metadatos” del archivo):</p>
+
+<ul>
+  <li><strong>size()</strong>: tamaño del archivo</li>
+  <li><strong>getLastModifiedTime()</strong>: fecha última modificación</li>
+  <li><strong>getOwner()</strong>: propietario del archivo</li>
+  <li><strong>isReadeable()</strong>: ¿Tiene permisos de lectura?</li>
+  <li><strong>isWriteable()</strong>: ¿Tiene permisos de escritura?</li>
+  <li><strong>isExecutable()</strong>: ¿Tiene permisos de ejecución?</li>
+  <li><strong>isExecutable()</strong>: ¿Es un archivo o directorio oculto?</li>
+</ul>
+
+<p>Aquí tienes un pequeño ejemplo de uso:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+
+<span class="c1">// Tamaño del archivo en bytes</span>
+<span class="kt">long</span> <span class="n">tamaño</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">size</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+
+<span class="c1">// Última fecha de modificación</span>
+<span class="nc">FileTime</span> <span class="n">ultimaModificacion</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">getLastModifiedTime</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+
+<span class="c1">// Permisos y atributos</span>
+<span class="kt">boolean</span> <span class="n">esLegible</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">isReadable</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+<span class="kt">boolean</span> <span class="n">esEscribible</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">isWritable</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Esto convierte a Files en la herramienta estrella de NIO2 y nos permite trabajar con archivos de forma mucho más segura, moderna y legible que con la API clásica de java.io.</p>
+
+<h3 id="954-operaciones-a-nivel-de-contenido-del-fichero-con-la-clase-files">9.5.4. Operaciones a nivel de contenido del fichero con la clase Files</h3>
+
+<p>Una de las tareas más habituales cuando trabajamos con archivos es, por supuesto, leer su contenido y escribir nuevos datos. NIO2 nos facilita esto de <strong>manera más sencilla que la API clásica</strong> de java.io.</p>
+
+<p>En NIO2, la lectura y escritura de archivos se realiza principalmente a través de objetos Path junto con los métodos de la clase Files. La combinación de estas dos poderosas clases nos permite escribir código más claro, seguro y menos propenso a errores.</p>
+
+<h4 id="leer-y-escribir-texto">Leer y escribir texto</h4>
+
+<p>La clase Files sirve para todo; también nos permite, de manera muy simple, escribir y leer texto en un archivo con los métodos:</p>
+
+<ul>
+  <li><strong>write():</strong> envía texto a un Path. Puede ser un String o un List&lt;String&gt;, da igual.</li>
+  <li><strong>readAllLines()</strong>: lee todo el contenido de un Path y lo devuelve en un List&lt;String&gt;</li>
+  <li><strong>readString()</strong>: lee todo el contenido de un Path y lo devuelve en un único String</li>
+</ul>
+
+<p>Aquí tienes un ejemplo sencillo de uso:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Escribimos varias líneas en un archivo</span>
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">lineas</span> <span class="o">=</span> <span class="nc">List</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"Juan"</span><span class="o">,</span> <span class="s">"Marta"</span><span class="o">,</span> <span class="s">"Luis"</span><span class="o">);</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/nombres.txt"</span><span class="o">),</span> <span class="n">lineas</span><span class="o">);</span>
+
+<span class="c1">// Leemos todas las líneas de un archivo</span>
+<span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">contenido</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">readAllLines</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/nombres.txt"</span><span class="o">));</span>
+
+<span class="c1">// Mostramos las líneas leídas por pantalla</span>
+<span class="k">for</span><span class="o">(</span><span class="nc">String</span> <span class="nl">linea:</span> <span class="n">contenido</span><span class="o">)</span> <span class="o">{</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">linea</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En comparación con java.io, esto evita tener que abrir y cerrar los flujos manualmente, lo que hace que el código sea más corto, más claro y menos propenso a errores.</p>
+
+<p>Files tiene más métodos, además de los tres que hemos mencionado más arriba, que permiten manipular los archivos de manera más avanzada. Por ejemplo, Files.lines() nos devuelve el fichero convertido en un Stream, que podemos procesar con expresiones lambda, dando lugar a código ultracompacto como este:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">stream</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">lines</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="n">stream</span><span class="o">.</span><span class="na">filter</span><span class="o">(</span><span class="n">linea</span> <span class="o">-&gt;</span> <span class="n">linea</span><span class="o">.</span><span class="na">startsWith</span><span class="o">(</span><span class="s">"A"</span><span class="o">))</span>
+          <span class="o">.</span><span class="na">forEach</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">::</span><span class="n">println</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="leer-y-escribir-bytes">Leer y escribir bytes</h4>
+
+<p>La clase Files, por supuesto, también permite trabajar con archivos binarios mediante flujos de bytes, como FileInputStream y FileOutputStream.</p>
+
+<p>Los métodos más útiles para ello son:</p>
+
+<ul>
+  <li><strong>write()</strong>: escribe un array de bytes en un archivo. Se puede usar para cualquier tipo de datos binarios, como imágenes, audio o archivos .bin.</li>
+  <li><strong>readAllBytes()</strong>: lee todo el contenido de un archivo y lo devuelve como un array de bytes.</li>
+  <li><strong>newInputStream() / newOutputStream()</strong>: permiten leer o escribir bytes de forma secuencial, útil cuando el archivo es muy grande y no queremos cargarlo todo en memoria de golpe.</li>
+</ul>
+
+<p>En este ejemplo puedes ver cómo se escriben varios bytes en un archivo y luego se recuperan:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Creamos un array de bytes</span>
+<span class="kt">byte</span><span class="o">[]</span> <span class="n">datos</span> <span class="o">=</span> <span class="o">{</span><span class="mh">0x01</span><span class="o">,</span> <span class="mh">0x02</span><span class="o">,</span> <span class="mh">0x03</span><span class="o">,</span> <span class="mh">0x04</span><span class="o">};</span>  <span class="c1">// Números binarios</span>
+
+<span class="c1">// Escribimos los bytes en un archivo</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="nc">Path</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"datos/archivo.bin"</span><span class="o">),</span> <span class="n">datos</span><span class="o">);</span>
+
+<span class="c1">// Recuperamos los bytes del archivo</span>
+<span class="kt">byte</span><span class="o">[]</span> <span class="n">contenido</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">readAllBytes</span><span class="o">(</span><span class="nc">Path</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"datos/archivo.bin"</span><span class="o">));</span>
+
+<span class="c1">// Mostramos los bytes leídos por pantalla</span>
+<span class="k">for</span> <span class="o">(</span><span class="kt">byte</span> <span class="n">b</span> <span class="o">:</span> <span class="n">contenido</span><span class="o">)</span> <span class="o">{</span>
+     <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">b</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En comparación con java.io, usar Files para leer y escribir bytes evita tener que abrir y cerrar manualmente InputStream o OutputStream en muchos casos, lo que hace que el código sea más corto, más claro y menos propenso a errores.</p>
+
+<h4 id="serialización-de-objetos">Serialización de objetos</h4>
+
+<p>NIO2 puede serializar objetos igual que java.io, es decir, con <strong>ObjectInputStream</strong> y <strong>ObjectOutputStream</strong>, solo que, en este caso, esas clases trabajarán con sobre Files.</p>
+
+<p>Basta con crear un InputStream o un OutputStream a partir de Files y usarlo para construir el ObjectInputStream o el ObjectOutputStream con los métodos <strong>newInputStream()</strong> y <strong>newOutputStream()</strong>.</p>
+
+<p>Como es lógico, el objeto que se pretende serializar debe implementar el interface Serializable, como hacíamos con java.io (repasa el apartado correspondiente si no recuerdas cómo se hace esto).</p>
+
+<p>Aquí tienes un pequeño ejemplo en el que se escribe un objeto de tipo Persona en un fichero y luego se recupera.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Persona</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Persona</span><span class="o">(</span><span class="s">"Juan"</span><span class="o">);</span>
+
+<span class="c1">// Serializamos con ObjectOutputStream</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">ObjectOutputStream</span> <span class="n">oos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ObjectOutputStream</span><span class="o">(</span>
+      <span class="nc">Files</span><span class="o">.</span><span class="na">newOutputStream</span><span class="o">(</span><span class="nc">Path</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"datos/persona.dat"</span><span class="o">))))</span> <span class="o">{</span>
+      <span class="n">oos</span><span class="o">.</span><span class="na">writeObject</span><span class="o">(</span><span class="n">p</span><span class="o">);</span>
+<span class="o">}</span>
+
+<span class="c1">// Leemos con ObjectInputStream</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">ObjectInputStream</span> <span class="n">ois</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ObjectInputStream</span><span class="o">(</span>
+      <span class="nc">Files</span><span class="o">.</span><span class="na">newInputStream</span><span class="o">(</span><span class="nc">Path</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="s">"datos/persona.dat"</span><span class="o">))))</span> <span class="o">{</span>
+          <span class="nc">Persona</span> <span class="n">p2</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Persona</span><span class="o">)</span> <span class="n">ois</span><span class="o">.</span><span class="na">readObject</span><span class="o">();</span>
+          <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p2</span><span class="o">.</span><span class="na">nombre</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="leer-y-escribir-con-buffer-bufferedreader-y-bufferedwriter-con-nio2">Leer y escribir con buffer: BufferedReader y BufferedWriter con NIO2</h4>
+
+<p>Otra forma de leer y escribir archivos de texto con NIO2 es mediante <strong>buffers de lectura y escritura</strong>.</p>
+
+<p>Esto nos da más control sobre el proceso, especialmente si necesitamos manipular los datos mientras se leen o escriben, y hace que las operaciones de entrada/salida sean mucho más eficientes.</p>
+
+<p>Para lectura y escritura con buffer, Files dispone de los métodos <strong>newBufferedReader()</strong> y <strong>newBufferedWriter()</strong>. Mira cómo se usan:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Escritura con buffer</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedWriter</span> <span class="n">writer</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedWriter</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"Pedro"</span><span class="o">);</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">newLine</span><span class="o">();</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"Lucía"</span><span class="o">);</span>
+<span class="o">}</span>
+<span class="c1">// Lectura con buffer</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedReader</span> <span class="n">reader</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedReader</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">linea</span><span class="o">;</span>
+    <span class="k">while</span> <span class="o">((</span><span class="n">linea</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">readLine</span><span class="o">())</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">linea</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Los buffers son especialmente útiles para archivos grandes, ya que reducen la cantidad de accesos al disco, haciendo la operación más eficiente.</p>
+
+<h3 id="955-manejo-de-directorios-con-la-clase-files">9.5.5. Manejo de directorios con la clase Files</h3>
+
+<p>Cuando trabajamos con archivos, no solo necesitamos leer y escribir su contenido: en muchas ocasiones también necesitamos organizar, explorar o modificar las carpetas que los contienen.</p>
+
+<p>Con NIO2, el manejo de directorios se hace también con una combinación de Path y Files. Te lo muestro con algunos ejemplos rápidos:</p>
+
+<p>Crear un directorio:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">directorio</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes"</span><span class="o">);</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">createDirectory</span><span class="o">(</span><span class="n">directorio</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Crear varios directorios (carpeta dentro de carpeta):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">directorioCompleto</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes/2026"</span><span class="o">);</span>
+<span class="nc">Files</span><span class="o">.</span><span class="na">createDirectories</span><span class="o">(</span><span class="n">directorioCompleto</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Borrar directorio (debe de estar vacío):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Files</span><span class="o">.</span><span class="na">delete</span><span class="o">(</span><span class="n">directorio</span><span class="o">);</span> <span class="c1">// solo funciona si la carpeta está vacía</span>
+</code></pre></div></div>
+
+<p>Listar el contenido de un directorio (como nos devuelve un Stream, lo procesamos con una lambda):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">Stream</span><span class="o">&lt;</span><span class="nc">Path</span><span class="o">&gt;</span> <span class="n">contenidos</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">list</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos"</span><span class="o">)))</span> <span class="o">{</span>
+    <span class="n">contenidos</span><span class="o">.</span><span class="na">forEach</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">::</span><span class="n">println</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Comprobar existencia y tipo de un directorio</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes"</span><span class="o">);</span>
+
+<span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">exists</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">isDirectory</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Es un directorio"</span><span class="o">);</span>
+    <span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="nc">Files</span><span class="o">.</span><span class="na">isRegularFile</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Es un archivo normal"</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="956-acceso-aleatorio-directo-filechannel--bytebuffer">9.5.6. Acceso aleatorio directo: FileChannel + ByteBuffer</h3>
+
+<p>Las operaciones de lectura y escritura que hemos visto son secuenciales, que es la forma habitual de acceder a los ficheros pues, como ya hemos discutido, es más sencillas y suficiente la mayoría de las veces.</p>
+
+<p>Si necesitamos hacer <strong>acceso aleatorio directo</strong>, es decir, leer o escribir en una posición concreta del fichero, con NIO2 puedes hacerlo con <strong>la clase FileChannel</strong>. Aunque hay otros medios, este es el más flexible… aunque al principio resulta un poco engorroso.</p>
+
+<h4 id="la-clase-filechannel">La clase FileChannel</h4>
+
+<p>FileChannel se construye, como Files, a partir de un Path, y nos proporciona un montón de métodos para acceso aleatorio directo.</p>
+
+<p><strong>A) Métodos para abrir el canal:</strong></p>
+
+<ul>
+  <li><strong>open(Path path, OpenOption options…)</strong> → devuelve un FileChannel abierto con una o varias de estas opciones, separadas por comas:
+    <ul>
+      <li>StandardOptions.CREATE → crea el fichero (siempre, aunque exista)</li>
+      <li>StandardOptions.CREATE_NEW → crea el fichero si no existe (falla si existe)</li>
+      <li>StandardOptions.READ → habilita la lectura</li>
+      <li>StandardOptions.WRITE → habilita la escritura</li>
+      <li>StandardOptions.APPEND → todos los write() se añaden al final del fichero</li>
+      <li>StandardOptions.DELETE_ON_CLOSE → borra el fichero nada más cerrarlo</li>
+    </ul>
+  </li>
+</ul>
+
+<p><strong>B) Métodos de posicionamiento:</strong></p>
+
+<ul>
+  <li><strong>position()</strong> → devuelve la posición actual del canal.</li>
+  <li><strong>position(long newPosition)</strong> → establece la posición del canal para la próxima lectura/escritura.</li>
+  <li><strong>size()</strong> → devuelve el tamaño actual del archivo (en bytes).</li>
+  <li><strong>truncate(long size)</strong> → reduce el tamaño del archivo a la cantidad de bytes indicada.</li>
+</ul>
+
+<p><strong>C) Métodos para cerrar el canal:</strong></p>
+
+<ul>
+  <li><strong>force(boolean metaData)</strong> → fuerza que los cambios se escriban en disco; metaData = true hace que se incluyan los metadatos que se hayan podido modificar.</li>
+  <li><strong>close()</strong> → cierra el canal.</li>
+</ul>
+
+<p><strong>D) Métodos de lectura/escritura:</strong></p>
+
+<ul>
+  <li><strong>read(ByteBuffer dst)</strong> → lee desde la posición actual.</li>
+  <li><strong>read(ByteBuffer dst, long position)</strong> → lee desde una posición específica.</li>
+  <li><strong>write(ByteBuffer src)</strong> → escribe desde el buffer a la posición actual.</li>
+  <li><strong>write(ByteBuffer src, long position)</strong> → escribe en una posición específica.</li>
+</ul>
+
+<p>Además, FileChannel tiene varios métodos de <strong>mapeo</strong>, que se usan para transferir porciones del fichero a la memoria para trabajar más rápidamente con ellos. No entraremos en ellos en esta introducción, pero no son demasiado difíciles de manejar y los necesitarás si tus archivos son muy grandes y haces un uso masivo de ellos en algún programa.</p>
+
+<p>Si observas la lista de métodos para lectura y escritura, verás que usan la <strong>clase ByteBuffer</strong>, otra clase de NIO2 que al principio resulta un poco liosa, así que vamos a verla con cierta calma.</p>
+
+<h4 id="cómo-funciona-un-bytebuffer">Cómo funciona un ByteBuffer</h4>
+
+<p>Un ByteBuffer funciona como “bandeja de entrada” o “bandeja de salida” de los datos. Internamente mantiene tres números que especifican su estado:</p>
+
+<ul>
+  <li><strong>position</strong>: dónde estás escribiendo o leyendo el buffer</li>
+  <li><strong>capacity</strong>: cuánto espacio total tienes. Lo defines al crear el buffer.</li>
+  <li><strong>limit</strong>: hasta dónde puedes leer (límite de datos efectivos del buffer; no tiene por qué coincidir con la capacidad, pues el buffer puede no haberse llenado de datos completamente)</li>
+</ul>
+
+<p>El ByteBuffer, además, tiene <strong>dos modos</strong> de funcionamiento: <strong>escritura o lectura</strong>. Se permuta de uno a otro con el <strong>método flip()</strong>, como si fuera un interruptor.</p>
+
+<p>Cuando se crea, el ByteBuffer siempre está en “modo escritura”, como una libreta en blanco esperando para llenarse. Al ir metiendo cosas en el buffer con el método <strong>put()</strong>, él va avanzando automáticamente la posición de escritura mientras acumula datos en su interior.</p>
+
+<p>En cuanto haces flip(), el ByteBuffer pasa de “modo escritura” o “modo lectura”, y puedes empezar a sacar datos de él. Si intentas leer antes de hacer flip(), el buffer te dirá que no hay datos útiles para leer.</p>
+
+<p>(Lo que hace internamente flip() es colocar el limit donde estaba la position, y resetear la position a 0. Es decir, convierte “lo que se ha escrito” en “lo que se puede leer”).</p>
+
+<p>A partir de ahí, entras en modo lectura y puede hacer <strong>get()</strong>. El buffer va avanzando la posición igual que antes, pero ahora consumiendo datos en lugar de acumularlos.</p>
+
+<p>Cuando terminas de leer, lo más común es hacer <strong>clear()</strong> para limpiar completamente el buffer.</p>
+
+<p>Aquí tienes un ejemplo completo de uso de FileChannel + ByteBuffer:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">path</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos.bin"</span><span class="o">);</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">FileChannel</span> <span class="n">fc</span> <span class="o">=</span> <span class="nc">FileChannel</span><span class="o">.</span><span class="na">open</span><span class="o">(</span>
+        <span class="n">path</span><span class="o">,</span>
+        <span class="nc">StandardOpenOption</span><span class="o">.</span><span class="na">CREATE</span><span class="o">,</span>
+        <span class="nc">StandardOpenOption</span><span class="o">.</span><span class="na">READ</span><span class="o">,</span>
+        <span class="nc">StandardOpenOption</span><span class="o">.</span><span class="na">WRITE</span><span class="o">))</span> <span class="o">{</span>
+
+    <span class="c1">// -------- ESCRIBIR --------</span>
+    <span class="c1">// Creamos un buffer de 4 bytes de capacidad (cabe un int)</span>
+    <span class="nc">ByteBuffer</span> <span class="n">buffer</span> <span class="o">=</span> <span class="nc">ByteBuffer</span><span class="o">.</span><span class="na">allocate</span><span class="o">(</span><span class="mi">4</span><span class="o">);</span>
+    <span class="n">buffer</span><span class="o">.</span><span class="na">putInt</span><span class="o">(</span><span class="mi">12345</span><span class="o">);</span>  <span class="c1">// Metemos un int en el buffer</span>
+    <span class="n">buffer</span><span class="o">.</span><span class="na">flip</span><span class="o">();</span>         <span class="c1">// Lo ponemos en “modo lectura”</span>
+
+    <span class="kt">long</span> <span class="n">posicion</span> <span class="o">=</span> <span class="mi">20</span><span class="o">;</span>    <span class="c1">// Escribiremos en la posición 20 del archivo</span>
+    <span class="n">fc</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="n">buffer</span><span class="o">,</span> <span class="n">posicion</span><span class="o">);</span>
+
+
+    <span class="c1">// -------- LEER --------</span>
+    <span class="c1">// De nuevo, creamos un buffer de 4 bytes (para un int)</span>
+    <span class="nc">ByteBuffer</span> <span class="n">bufferLectura</span> <span class="o">=</span> <span class="nc">ByteBuffer</span><span class="o">.</span><span class="na">allocate</span><span class="o">(</span><span class="mi">4</span><span class="o">);</span>
+
+    <span class="n">fc</span><span class="o">.</span><span class="na">read</span><span class="o">(</span><span class="n">bufferLectura</span><span class="o">,</span> <span class="n">posicion</span><span class="o">);</span>  <span class="c1">// Leemos en la posición 20 del fichero</span>
+
+    <span class="c1">// Ponemos el buffer en “modo lectura”</span>
+    <span class="n">bufferLectura</span><span class="o">.</span><span class="na">flip</span><span class="o">();</span>
+    <span class="kt">int</span> <span class="n">valor</span> <span class="o">=</span> <span class="n">bufferLectura</span><span class="o">.</span><span class="na">getInt</span><span class="o">();</span>  <span class="c1">// Recuperamos info del buffer</span>
+
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">valor</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+:ET

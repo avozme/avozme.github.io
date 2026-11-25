@@ -1,0 +1,129 @@
+I"86<h2 class="no_toc" id="54-interfaces-y-clases-abstractas">5.4. Interfaces y clases abstractas</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#541-interfaces" id="markdown-toc-541-interfaces">5.4.1. Interfaces</a></li>
+  <li><a href="#542-clases-y-métodos-abstractos-y-finales" id="markdown-toc-542-clases-y-métodos-abstractos-y-finales">5.4.2. Clases y métodos abstractos y finales</a></li>
+  <li><a href="#543-diferencia-entre-interfaces-y-clases-abstractas" id="markdown-toc-543-diferencia-entre-interfaces-y-clases-abstractas">5.4.3. Diferencia entre interfaces y clases abstractas</a></li>
+</ul>
+
+<p>Son parecidos pero no son iguales: dos métodos para modelar el mundo con sutiles diferencias. Estamos hablando de herramientas muy específicas para los trabajos más finos y delicados.</p>
+
+<h3 id="541-interfaces">5.4.1. Interfaces</h3>
+
+<p>Un interfaz es una clase sin código, es decir, una clase con sus atributos y las definiciones de sus métodos, pero sin código dentro de estos.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">interface</span> <span class="nc">FiguraGeometrica</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">area</span><span class="o">();</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">perimetro</span><span class="o">();</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Un interfaz por sí mismo no sirve para nada. Su utilidad es servir de molde para formar otras clases que sí implementarán el código. Por ejemplo, estas dos:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Rectangulo</span> <span class="kd">implements</span> <span class="nc">FiguraGeometrica</span> <span class="o">{</span>
+   <span class="kd">private</span> <span class="kt">double</span> <span class="n">base</span><span class="o">,</span> <span class="n">altura</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="nf">Rectangulo</span> <span class="o">(</span><span class="kt">double</span> <span class="n">b</span><span class="o">,</span> <span class="kt">double</span> <span class="n">h</span><span class="o">)</span> <span class="o">{</span>
+      <span class="n">base</span> <span class="o">=</span> <span class="n">b</span><span class="o">;</span>
+      <span class="n">altura</span> <span class="o">=</span> <span class="n">h</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">area</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="n">base</span><span class="o">*</span><span class="n">altura</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">perimetro</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="mi">2</span><span class="o">*(</span><span class="n">base</span><span class="o">+</span><span class="n">altura</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Circulo</span> <span class="kd">implements</span> <span class="nc">FiguraGeometrica</span>
+<span class="o">{</span>
+   <span class="kd">private</span> <span class="kt">double</span> <span class="n">radio</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="nf">Circulo</span> <span class="o">(</span><span class="kt">double</span> <span class="n">r</span><span class="o">)</span> <span class="o">{</span>
+      <span class="n">radio</span> <span class="o">=</span> <span class="n">r</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">area</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="mf">3.14</span> <span class="o">*</span> <span class="n">radio</span> <span class="o">*</span> <span class="n">radio</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="kt">double</span> <span class="nf">perimetro</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="mi">2</span> <span class="o">*</span> <span class="mf">3.14</span> <span class="o">*</span> <span class="n">radio</span><span class="o">;</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si lo observas un momento, verás que las clases rectángulo y círculo <em>implementan</em> los dos métodos del interfaz, area() y perimetro(), y cada una lo hace de un modo distinto. Podríamos añadir muchas otras clases que usarían el mismo interfaz y lo implementarían de diferentes maneras.</p>
+
+<p>Cualquier persona un poco escéptica, y el escepticismo es una cualidad muy necesaria, oiga, se preguntaría en este punto: ¿y esto para qué demonios sirve?</p>
+
+<p>Es una buena pregunta, y tiene una buena respuesta: sirve para forzar que todas las clases similares obedezcan a un interfaz común. Muchas veces hemos dicho que, para que la OOP funcione, las clases deben comportarse como cajas negras cuyo funcionamiento interno sea desconocido para el resto, que solo acceden a ellas a través de su interfaz. Su interfaz. Ahí lo tienes.</p>
+
+<p>El interfaz no debe cambiar una vez establecido, aunque la clase se reforme por dentro de los pies a la cabeza. Es como cuando tiran uno de esos edificios antiguos en el centro de la ciudad y solo dejan en pie la fachada: las tripas del edificio cambian por completo, pero lo que se ve desde la calle permanece invariable. Los interfaces ayudan a ello: obligan a todas las clases rectángulo, círculo y cualesquiera que haya del mismo tipo a estar cortadas por el mismo patrón, y a no cambiarlo caprichosamente.</p>
+
+<h3 id="542-clases-y-métodos-abstractos-y-finales">5.4.2. Clases y métodos abstractos y finales</h3>
+
+<h4 id="clases-y-métodos-abstractos">Clases y métodos abstractos</h4>
+
+<p>Las clases abstractas son clases genéricas. Esto quiere decir que no pueden instanciarse, es decir, no pueden crearse objetos de esa clase. Se usan únicamente para crear clases derivadas a partir de ellas.</p>
+
+<p>Por ejemplo, Vehículo puede ser una clase abstracta en una jerarquía de clases. De ella pueden derivar clases más concretas como Motocicleta, Furgoneta o Camión, y de estas últimas sí que se instanciarán los objetos. Pero no tiene sentido crear objetos de tipo Vehículo, puesto que faltarán detalles importantes en su implementación debido, precisamente, a que es una clase genérica.</p>
+
+<p>Las clases abstractas se usan, por lo tanto, para representar correctamente jerarquías entre objetos del mundo real, y permiten reutilizar gran cantidad de código de forma comprensible.</p>
+
+<p>Las características de una clase abstracta son:</p>
+
+<ul>
+  <li>No puede instanciarse.</li>
+  <li>Puede tener métodos abstractos y no abstractos.
+    <ul>
+      <li>Los métodos no abstractos son heredados por las clases hijas como en cualquier otra herencia. Estas pueden o no redefinirlos.</li>
+      <li>Los métodos abstractos deben ser implementados forzosamente por las clases hijas, a menos que sean también clases abstractas y los sigan declarando como abstractos.</li>
+    </ul>
+  </li>
+  <li>Si una clase tiene algún método abstracto, entonces la clase también tiene que ser abstracta.</li>
+  <li>Los métodos abstractos no pueden ser static.</li>
+</ul>
+
+<p>La declaración de una clase o un método abstractos se hace anteponiendo el modificador abstract a la misma. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">abstract</span> <span class="kd">class</span> <span class="nc">Vehiculo</span> <span class="o">{</span>
+   <span class="kd">private</span> <span class="kt">int</span> <span class="n">peso</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setPeso</span><span class="o">(</span><span class="kt">int</span> <span class="n">p</span><span class="o">)</span> <span class="o">{</span> <span class="n">peso</span> <span class="o">=</span> <span class="n">p</span><span class="o">;</span> <span class="o">}</span>      <span class="c1">// Método convencional</span>
+   <span class="kd">public</span> <span class="kd">abstract</span> <span class="kt">int</span> <span class="nf">getVelocidadMaxima</span><span class="o">();</span>     <span class="c1">// Método abstracto.</span>
+                                                 <span class="c1">// No se implementa aquí.</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="objetos-clases-y-métodos-finales">Objetos, clases y métodos finales</h4>
+
+<p>Un objeto final hace que sea imposible que otro objeto tenga la misma referencia. Por ejemplo, si compilamos este código obtendremos un error en la tercera línea:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">final</span> <span class="nc">Persona</span> <span class="n">p1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Persona</span><span class="o">();</span>
+<span class="nc">Persona</span> <span class="n">p2</span><span class="o">;</span>
+<span class="n">p2</span> <span class="o">=</span> <span class="n">p1</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Recuerda que hemos usado la palabra final aplicada a variables de tipos primitivos para declararlas como constantes. Más o menos así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">final</span> <span class="kt">int</span> <span class="no">PI</span> <span class="o">=</span> <span class="mf">3.141592</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Esto hace que la variable PI no pueda volver a asignarse a lo largo de su vida en el programa.</p>
+
+<p>Pues bien, con los objetos finales ocurre algo parecido pero de forma aún más estricta, puesto que ni siquiera pueden ser asignados a otros objetos. Esto ocurre para impedir que el objeto original (p1 en el ejemplo anterior) pueda ser modificado mediante el segundo objeto (p2)</p>
+
+<p>Los objetos finales se usan con propósitos de seguridad (para prevenir modificaciones accidentales en el estado de un objeto) y por eficiencia (al existir una sola instancia de ese objeto, el optimizador de la JVM lo colocará en la memoria RAM y el acceso al mismo será ḿuy rápido)</p>
+
+<p>Los métodos finales son aquellos que no van a modificarse nunca. Es decir, si otra clase los hereda, no podrá modificarlos. Esto se utiliza en aquellos métodos cuyo comportamiento no debería ser alterado por ninguna de las clases desdendientes, normalmente por motivos de seguridad y/o de eficiencia. Así prevenimos que una mala práctica de programación pueda hacer que nuestro código deje de funcionar correctamente.</p>
+
+<p>Por último, las clases finales son aquellas que no pueden tener descendencia. Esto tiene importancia en la eficiencia y en la seguridad de nuestra estructura de clases. Por ejemplo, java.lang.System es una clase final.</p>
+
+<h3 id="543-diferencia-entre-interfaces-y-clases-abstractas">5.4.3. Diferencia entre interfaces y clases abstractas</h3>
+
+<p>Decíamos al principio de este apartado que los interfaces y las clases abstractas son similares pero no completamente iguales. Ambos sirven para forzar un interfaz común a todas las clases que heredan de ella (en el caso de las clases abstractas) o que lo implementan (en el caso de los interfaces). ¿Cuándo debemos usar uno u otro?</p>
+
+<p>Las clases abstractas son clases, aunque no puedan instanciarse. Pueden contener código en varios de sus métodos, y los interfaces no (y ahí está la primera gran diferencia). Cualquiera que herede de ellas debe implementar los métodos forzosamente, pero no solo eso, sino que cualquiera que herede de ellas debe ser un hijo natural. Es decir, si Vehiculo es una clase abstracta, todas las clases que deriven de ella <em>tienen</em> que ser vehículos.</p>
+
+<p>Esto con los interfaces no ocurre, y es la gran (y sutil) diferencia entre unos y otros. Un interfaz solo define un conjunto de métodos comunes que luego pueden ser implementados por una gran variedad de clases, que pueden tener mucho o poco que ver entre sí. Un ejemplo clásico es el interfaz Drawable (“dibujable”). Proporciona un método draw() que hace que el objeto se represente gráficamente en la pantalla. Un interfaz como Drawable puede aplicarse a muchas familias de clases: figuras geométricas, vehículos, vegetales, personas, etc. Una figura geométrica y un vehículo no tienen nada que ver: difícilmente podríamos imaginar una estructura de clases en las que unas acaben derivando de otras. Y, sin embargo, todas ellas pueden implementar el interfaz Drawable.</p>
+
+<p>Existen otras diferencias aún más sutiles, desde luego. Por ejemplo, como una clase puede implementar varios interfaces a la vez, supone una especie de herencia múltiple camuflada (ya que, recuerda, en Java no está permitida la herencia múltiple). Pero estas cuestiones son demasiado sutiles para un libro que se titula como este. Todo llegará a su debido tiempo, y con lo que hemos hablado aquí ya puedes hacer muchas, muchísimas cosas.</p>
+:ET

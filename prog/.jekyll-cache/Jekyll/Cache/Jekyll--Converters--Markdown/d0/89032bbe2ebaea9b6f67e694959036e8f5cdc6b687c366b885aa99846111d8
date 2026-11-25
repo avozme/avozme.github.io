@@ -1,0 +1,391 @@
+I"d�<h2 class="no_toc" id="72-clases-y-métodos-con-tipos-genéricos">7.2. Clases y métodos con tipos genéricos</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#721-restricciones" id="markdown-toc-721-restricciones">7.2.1. Restricciones</a></li>
+</ul>
+
+<p>En Java, se pueden definir clases (y también interfaces) con tipos genéricos, es decir, clases que son capaces de <strong>trabajar con diversos tipos de datos</strong>.</p>
+
+<p>Los tipos genéricos se indican con los símbolos “&lt;” y “&gt;”. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Ejemplo</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="no">T</span> <span class="n">valor</span><span class="o">;</span>
+
+
+    <span class="kd">public</span> <span class="nf">Ejemplo</span><span class="o">(</span><span class="no">T</span> <span class="n">valor</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">valor</span> <span class="o">=</span> <span class="n">valor</span><span class="o">;</span>
+    <span class="o">}</span>
+
+
+    <span class="kd">public</span> <span class="no">T</span> <span class="nf">getValor</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">valor</span><span class="o">;</span>
+    <span class="o">}</span>
+
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setValor</span><span class="o">(</span><span class="no">T</span> <span class="n">valor</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">valor</span> <span class="o">=</span> <span class="n">valor</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>La clase <code class="language-plaintext highlighter-rouge">Ejemplo</code> implementa un constructor, un getter y un setter, y contiene un atributo <em>private</em> llamado <em>valor</em>. ¿Te has fijado en el tipo de datos de <em>valor</em>? ¡Exacto! No tiene ningún tipo de datos conocido, sino que lo hemos declarado como <em>tipo T</em>.</p>
+
+<p>Ahora fíjate en la declaración de la clase: <code class="language-plaintext highlighter-rouge">public class Ejemplo&lt;T&gt;</code>. Esa “T” entre los símbolos “&lt;” y “&gt;” indica que esta clase utilizará un tipo genérico, que llamaremos T, y que puede ser sustituido por cualquier otro tipo de datos real en el momento de instanciar un objeto de tipo <code class="language-plaintext highlighter-rouge">Ejemplo</code>. Esto se haría así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Ejemplo</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span> <span class="n">e1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Ejemplo</span><span class="o">&lt;&gt;(</span><span class="mi">10</span><span class="o">);</span>
+<span class="nc">Ejemplo</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">e2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Ejemplo</span><span class="o">&lt;&gt;(</span><span class="s">"Hola"</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>En las dos líneas anteriores hemos creado dos objetos de tipo <code class="language-plaintext highlighter-rouge">Ejemplo</code>, pero el primero sustituye la <code class="language-plaintext highlighter-rouge">T</code> por <code class="language-plaintext highlighter-rouge">Integer</code> y el segundo por <code class="language-plaintext highlighter-rouge">String</code>. Es decir, el primero trabajará con enteros y el segundo con cadenas. ¡Y eso que son la misma clase!</p>
+
+<p>Observa, además, que el valor que pasamos como parámetro en el constructor coincide con el del tipo con el que hemos construido la clase. Si no, provocaríamos un error de ejecución. Fíjate también en que, para los tipos primitivos, tenemos que usar su <em>wrapper</em> (<code class="language-plaintext highlighter-rouge">Integer</code> en lugar de <code class="language-plaintext highlighter-rouge">int</code>) para este tipo de construcciones.</p>
+
+<p>Ya has estado usando tipos genéricos, aunque sin saber lo que eran, en algunas clases típicas del API de Java. Por ejemplo, <code class="language-plaintext highlighter-rouge">ArrayList</code>. ¿No es verdad que has visto estas declaraciones a veces?</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">ArrayList</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span> <span class="n">a1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+<span class="nc">ArrayList</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">a2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+</code></pre></div></div>
+
+<p>Ahí lo tienes: dos <code class="language-plaintext highlighter-rouge">ArrayList</code>, solo que uno construido con enteros y otro con cadenas, exactamente igual que nuestra clase de ejemplo.</p>
+
+<p>Los tipos genéricos se pueden usar en otros contextos, como en la declaración de interfaces o incluso de métodos. Fíjate en este último caso:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">static</span> <span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="kt">void</span> <span class="nf">imprimir</span><span class="o">(</span><span class="no">T</span> <span class="n">valor</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">valor</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Aquí estamos definiendo un método llamado imprimir() que va a usar un tipo genérico que hemos denominado, de nuevo, T. Por eso aparece “&lt;T&gt;” entre <em>static</em> y <em>void</em>. A partir de ahí, podemos usar la letra T como sustituto de un tipo cualquiera en el código del método.</p>
+
+<p>Para invocar al método, basta con poner cualquier variable como parámetro actual, y la T tomará el tipo de datos de esa variable. Por ejemplo, si llamamos al método imprimir() así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">imprimir</span><span class="o">(</span><span class="s">"Hola"</span><span class="o">);</span>   <span class="c1">// T = String</span>
+<span class="n">imprimir</span><span class="o">(</span><span class="mi">10</span><span class="o">);</span>       <span class="c1">// T = Integer</span>
+</code></pre></div></div>
+
+<p>…tenemos que, en la primera llamada, el tipo T se convertirá automáticamente en String, puesto que el dato que hemos pasado como parámetro es un String; mientras que, en la segunda llamada, el tipo T será Integer.</p>
+
+<p>Veamos otro ejemplo más ilustrativo. Para empezar, definimos la jerarquía de clases:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Ordenador</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Ordenador</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span> <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="s">"Ordenador: "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Portatil</span> <span class="kd">extends</span> <span class="nc">Ordenador</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="kt">double</span> <span class="n">peso</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Portatil</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">double</span> <span class="n">peso</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">peso</span> <span class="o">=</span> <span class="n">peso</span><span class="o">;</span>
+    <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Portatil: "</span> <span class="o">+</span> <span class="n">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" (Peso: "</span> <span class="o">+</span> <span class="n">peso</span> <span class="o">+</span> <span class="s">")"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Sobremesa</span> <span class="kd">extends</span> <span class="nc">Ordenador</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">placaBase</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Sobremesa</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="nc">String</span> <span class="n">placaBase</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">placaBase</span> <span class="o">=</span> <span class="n">placaBase</span><span class="o">;</span>
+    <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Sobremesa: "</span> <span class="o">+</span> <span class="n">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" (Placa base: "</span> <span class="o">+</span> <span class="n">placaBase</span> <span class="o">+</span> <span class="s">")"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Ahora definimos una clase <code class="language-plaintext highlighter-rouge">Almacen</code> para cualquier elemento que queramos introducir. Es decir, una clase genérica:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Almacen</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="no">T</span> <span class="n">objeto</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">guardar</span><span class="o">(</span><span class="no">T</span> <span class="n">objeto</span><span class="o">)</span> <span class="o">{</span> <span class="k">this</span><span class="o">.</span><span class="na">objeto</span> <span class="o">=</span> <span class="n">objeto</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="no">T</span> <span class="nf">recuperar</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">objeto</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Uso de la clase genérica con Portatil</span>
+        <span class="nc">Almacen</span><span class="o">&lt;</span><span class="nc">Portatil</span><span class="o">&gt;</span> <span class="n">almacenPortatil</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Almacen</span><span class="o">&lt;&gt;();</span>
+        <span class="n">almacenPortatil</span><span class="o">.</span><span class="na">guardar</span><span class="o">(</span><span class="k">new</span> <span class="nc">Portatil</span><span class="o">(</span><span class="s">"MSI Cyborg 17"</span><span class="o">,</span> <span class="mf">2.5</span><span class="o">));</span>
+
+        <span class="c1">// No es necesario casting, el compilador sabe que es un Portatil</span>
+        <span class="nc">Portatil</span> <span class="n">e</span> <span class="o">=</span> <span class="n">almacenPortatil</span><span class="o">.</span><span class="na">recuperar</span><span class="o">();</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">e</span><span class="o">);</span>
+
+        <span class="c1">// Uso de la clase genérica con Sobremesa</span>
+        <span class="nc">Almacen</span><span class="o">&lt;</span><span class="nc">Sobremesa</span><span class="o">&gt;</span> <span class="n">almacenSobremesa</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Almacen</span><span class="o">&lt;&gt;();</span>
+        <span class="n">almacenSobremesa</span><span class="o">.</span><span class="na">guardar</span><span class="o">(</span>
+            <span class="k">new</span> <span class="nf">Sobremesa</span><span class="o">(</span><span class="s">"PcCom Ready"</span><span class="o">,</span> <span class="s">"ASUS PRIME B550M-A/CSM"</span><span class="o">));</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">almacenSobremesa</span><span class="o">.</span><span class="na">recuperar</span><span class="o">());</span>
+
+        <span class="c1">// Esto aporta algo de seguridad:</span>
+        <span class="c1">// almacenPortatil.guardar(new Ordenador("Asus ExpertCenter P500"));</span>
+        <span class="c1">// El almacén de portátiles no admite cualquier Ordenador, sólo portátiles</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="721-restricciones">7.2.1. Restricciones</h3>
+
+<p>En el ejemplo anterior, el <code class="language-plaintext highlighter-rouge">Ejemplo&lt;T&gt;</code> podía guardar absolutamente cualquier cosa (un <code class="language-plaintext highlighter-rouge">String</code>, un <code class="language-plaintext highlighter-rouge">Integer</code> o incluso una clase tan disparatada e inusual como <code class="language-plaintext highlighter-rouge">Persona</code>…).</p>
+
+<p>Pero en muchos de nuestros desarrollos hemos de acotar esos tipos de datos, ya que no podremos realizar operaciones concretas con culturizar de ellos. Por ejemplo, si queremos una clase que solo acepte objetos de tipo <code class="language-plaintext highlighter-rouge">Persona</code> o de sus subclases <code class="language-plaintext highlighter-rouge">Empleado</code> y <code class="language-plaintext highlighter-rouge">Cliente</code> para poder usar sus métodos (como, por ejemplo, <code class="language-plaintext highlighter-rouge">getNombre()</code>), tenemos que decirle a esa clase genérica que no puede aceptar cualquier tipo de dato.</p>
+
+<p>Aquí es donde entras las <strong>restricciones</strong> (<strong><em>bounds</em></strong> para los amigos angloparlantes):</p>
+
+<ul>
+  <li><strong>Tipos restringidos</strong>, como es el caso que vamos a ver a continuación para el ejemplo que estamos explicando en el párrafo anterior.</li>
+</ul>
+
+<p>Se utiliza al definir el genérico de una clase para obligar a aceptar clases de una jerarquía concreta para poder usar sus métodos comunes en todos ellos. Por ejemplo, el consabido <code class="language-plaintext highlighter-rouge">getNombre()</code> que está presente en <code class="language-plaintext highlighter-rouge">Persona</code> y, por herencia, en sus subclases <code class="language-plaintext highlighter-rouge">Empleado</code> y <code class="language-plaintext highlighter-rouge">Cliente</code>.</p>
+
+<ul>
+  <li>El <strong>comodín con límite superior</strong>, también conocido como <strong>comodín de salida</strong>, usado generalmente para indicar que un parámetro pueda ser leído como cualquier subclase (<code class="language-plaintext highlighter-rouge">Empleado</code> o <code class="language-plaintext highlighter-rouge">Cliente</code>) y tratado como su superclase (<code class="language-plaintext highlighter-rouge">Persona</code>).</li>
+  <li><strong>Genéricos aplicados a interfaces</strong>, para definir un comportamiento común (como un <code class="language-plaintext highlighter-rouge">Validador&lt;T&gt;</code>) que se implemente de forma distinta para cada clase (de una forma para <code class="language-plaintext highlighter-rouge">Empleado</code> y de otra diferente para <code class="language-plaintext highlighter-rouge">Cliente</code>).</li>
+</ul>
+
+<h4 id="tipos-restringidos">Tipos restringidos</h4>
+
+<p>Hasta ahora, cuando usábamos <code class="language-plaintext highlighter-rouge">&lt;T&gt;</code>, esa <code class="language-plaintext highlighter-rouge">T</code> podía ser cualquier cosa: un <code class="language-plaintext highlighter-rouge">String</code>, un <code class="language-plaintext highlighter-rouge">Integer</code> o una <code class="language-plaintext highlighter-rouge">Persona</code>. El problema es que al admitir cualquier cosa, no podemos usar métodos específicos de esas clases dentro de la clase genérica. Por ejemplo, si intentamos hacer <code class="language-plaintext highlighter-rouge">T.getNombre()</code>, Java no sabe si <code class="language-plaintext highlighter-rouge">T</code> tiene ese método, porque <code class="language-plaintext highlighter-rouge">T</code> podría ser un número <code class="language-plaintext highlighter-rouge">String</code>, un <code class="language-plaintext highlighter-rouge">Integer</code> o vaya usted a saber.</p>
+
+<p>Aquí es donde entran en juego los <strong>tipos restringidos</strong> (<em>bounded type parameters</em>). Para restringir qué clases aceptamos y cuáles no usamos la palabra clave <code class="language-plaintext highlighter-rouge">extends</code>. Así, al declarar <code class="language-plaintext highlighter-rouge">&lt;T extends Persona&gt;</code>, le estamos diciendo a Java que <code class="language-plaintext highlighter-rouge">T</code> puede ser cualquier tipo, <strong>siempre y cuando sea una</strong> <code class="language-plaintext highlighter-rouge">Persona</code> <strong>o herede de ella</strong>.</p>
+
+<p>De esta forma podemos usar todos los métodos de <code class="language-plaintext highlighter-rouge">Persona</code> dentro de tu clase genérica, además de aplicar un filtro de seguridad, evitando que alguien intente usar nuestra clase genérica con tipos que no tienen sentido (como por ejemplo, una <code class="language-plaintext highlighter-rouge">Empresa&lt;Double&gt;)</code>.</p>
+
+<p>Veámoslo con este ejemplo, empezando por establecer la jerarquía de clases:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span> <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="s">"Persona: "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Empleado</span> <span class="kd">extends</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">puesto</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Empleado</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="nc">String</span> <span class="n">puesto</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">puesto</span> <span class="o">=</span> <span class="n">puesto</span><span class="o">;</span>
+    <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Empleado: "</span> <span class="o">+</span> <span class="n">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" (Puesto: "</span> <span class="o">+</span> <span class="n">puesto</span> <span class="o">+</span> <span class="s">")"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Cliente</span> <span class="kd">extends</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">idCliente</span><span class="o">;</span>
+    <span class="kd">public</span> <span class="nf">Cliente</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">int</span> <span class="n">idCliente</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kd">super</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">idCliente</span> <span class="o">=</span> <span class="n">idCliente</span><span class="o">;</span>
+    <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="s">"Cliente: "</span> <span class="o">+</span> <span class="n">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" (ID: "</span> <span class="o">+</span> <span class="n">idCliente</span> <span class="o">+</span> <span class="s">")"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Supongamos que queremos una clase que gestione una oficina, un club, etc. y que admita solamente clientes o empleados (objetos que hereden de <code class="language-plaintext highlighter-rouge">Persona</code>):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Solo acepta tipos que sean una Persona o alguna de sus subclases:</span>
+<span class="c1">// Empleado o Cliente</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Registro</span><span class="o">&lt;</span><span class="no">T</span> <span class="kd">extends</span> <span class="nc">Persona</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="n">sujetos</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Registro</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="n">sujetos</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">sujetos</span> <span class="o">=</span> <span class="n">sujetos</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">Registro</span><span class="o">()</span> <span class="o">{</span>
+        <span class="n">sujetos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">add</span><span class="o">(</span><span class="no">T</span> <span class="n">sujeto</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">sujeto</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="n">sujetos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">sujeto</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="cm">/**
+     * Gracias a 'extends Persona' podemos usar getNombre() en cualquier T
+     * ya que T va a ser de tipo Persona, es decir, Persona, Empleado o
+     * Cliente.
+     */</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">imprimirRegistro</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"LISTA DEL REGISTRO DE PERSONAS"</span><span class="o">);</span>
+        <span class="k">for</span><span class="o">(</span><span class="no">T</span> <span class="n">sujeto</span> <span class="o">:</span> <span class="n">sujetos</span><span class="o">)</span> <span class="o">{</span>
+           <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">sujeto</span><span class="o">.</span><span class="na">getNombre</span><span class="o">());</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+
+<span class="c1">// Probémoslo:</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">Registro</span><span class="o">&lt;</span><span class="nc">Persona</span><span class="o">&gt;</span> <span class="n">registro</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Registro</span><span class="o">&lt;&gt;();</span>
+
+        <span class="c1">// Introducimos cualquier Persona (Cliente, Empleado o incluso Persona):</span>
+        <span class="n">registro</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Persona</span><span class="o">(</span><span class="s">"Anselmo Persona Persona"</span><span class="o">));</span>
+        <span class="n">registro</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Empleado</span><span class="o">(</span><span class="s">"Genara Persona Empleada"</span><span class="o">,</span> <span class="s">"Supervisora"</span><span class="o">));</span>
+        <span class="n">registro</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Cliente</span><span class="o">(</span><span class="s">"Federico Persona Cliente"</span><span class="o">,</span> <span class="mi">334</span><span class="o">));</span>
+
+        <span class="n">registro</span><span class="o">.</span><span class="na">imprimirRegistro</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>E imprime por pantalla lo siguiente:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>LISTA DEL REGISTRO DE PERSONAS
+Anselmo Persona Persona
+Genara Persona Empleada
+Federico Persona Cliente
+</code></pre></div></div>
+
+<h4 id="comodín-con-límite-superior-de-salida">Comodín con límite superior (de salida)</h4>
+
+<p>Veamos otro ejemplo con productos financieros. La jerarquía de clases sería la siguiente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">abstract</span> <span class="kd">class</span> <span class="nc">ProductoFinanciero</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">titular</span><span class="o">;</span>
+    <span class="kd">protected</span> <span class="kt">double</span> <span class="n">saldo</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">ProductoFinanciero</span><span class="o">(</span><span class="nc">String</span> <span class="n">titular</span><span class="o">,</span> <span class="kt">double</span> <span class="n">saldo</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">titular</span> <span class="o">=</span> <span class="n">titular</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">saldo</span> <span class="o">=</span> <span class="n">saldo</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// Cada producto hará el cálculo a su manera:</span>
+    <span class="kd">public</span> <span class="kd">abstract</span> <span class="kt">double</span> <span class="nf">calcularInteres</span><span class="o">();</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getTitular</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">titular</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">Cuenta</span> <span class="kd">extends</span> <span class="nc">ProductoFinanciero</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="nf">Cuenta</span><span class="o">(</span><span class="nc">String</span> <span class="n">titular</span><span class="o">,</span> <span class="kt">double</span> <span class="n">saldo</span><span class="o">)</span> <span class="o">{</span> <span class="kd">super</span><span class="o">(</span><span class="n">titular</span><span class="o">,</span> <span class="n">saldo</span><span class="o">);</span> <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">double</span> <span class="nf">calcularInteres</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">saldo</span> <span class="o">*</span> <span class="mf">0.01</span><span class="o">;</span> <span class="o">}</span> <span class="c1">// 1% interés</span>
+<span class="o">}</span>
+
+<span class="kd">class</span> <span class="nc">FondoInversion</span> <span class="kd">extends</span> <span class="nc">ProductoFinanciero</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="nf">FondoInversion</span><span class="o">(</span><span class="nc">String</span> <span class="n">titular</span><span class="o">,</span> <span class="kt">double</span> <span class="n">saldo</span><span class="o">)</span> <span class="o">{</span> <span class="kd">super</span><span class="o">(</span><span class="n">titular</span><span class="o">,</span> <span class="n">saldo</span><span class="o">);</span> <span class="o">}</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">double</span> <span class="nf">calcularInteres</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">saldo</span> <span class="o">*</span> <span class="mf">0.05</span><span class="o">;</span> <span class="o">}</span> <span class="c1">// 5% interés</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Es importante tener claro que una <code class="language-plaintext highlighter-rouge">Cuenta</code> sea un <code class="language-plaintext highlighter-rouge">ProductoFinanciero</code>, una <code class="language-plaintext highlighter-rouge">List&lt;Cuenta&gt;</code> <strong>no es una</strong> <code class="language-plaintext highlighter-rouge">List&lt;ProductoFinanciero&gt;</code>. Esto se llama <strong>invarianza</strong> y suele generar confusión. Si intentamos pasar una lista de cuentas a un método que espera una lista de productos financieros, el compilador suele quejarse.</p>
+
+<p>Aquí es donde entra el comodín de salida: <code class="language-plaintext highlighter-rouge">&lt;? extends ProductoFinanciero&gt;</code>, donde “<code class="language-plaintext highlighter-rouge">?</code>” es el comodín o <em>wildcard</em>.</p>
+
+<p>Este comodín le dice a Java que acepta una lista de cualquier cosa que sea <code class="language-plaintext highlighter-rouge">ProductoFinanciero</code> o una de sus subclases. Se conoce como comodín <strong>de salida</strong> porque es muy útil cuando queremos sacar datos de una estructura.</p>
+
+<p>Veamos esto con un ejemplo en el que vamos a implementar un procesador de auditoría. El banco nos ha pedido un método que sume el saldo total de cualquier grupo de productos, ya sean solo cuentas, solo depósitos o una mezcla.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Auditor</span> <span class="o">{</span>
+    <span class="cm">/**
+     * Este método usa el comodín &lt;? extends ProductoFinanciero&gt;, que permite
+     * recibir List&lt;Cuenta&gt;, List&lt;Deposito&gt;, List&lt;FondoInversion&gt;
+     * o incluso List&lt;ProductoFinanciero&gt;.
+     */</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">double</span> <span class="nf">calcularSaldoTotal</span><span class="o">(</span>
+            <span class="nc">List</span><span class="o">&lt;?</span> <span class="kd">extends</span> <span class="nc">ProductoFinanciero</span><span class="o">&gt;</span> <span class="n">productos</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="kt">double</span> <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">ProductoFinanciero</span> <span class="n">p</span> <span class="o">:</span> <span class="n">productos</span><span class="o">)</span> <span class="o">{</span>
+            <span class="c1">// Podemos leer porque Java garantiza que cualquier elemento</span>
+            <span class="c1">// de la lista es, como mínimo, un ProductoFinanciero.</span>
+            <span class="n">total</span> <span class="o">+=</span> <span class="n">p</span><span class="o">.</span><span class="na">saldo</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="n">total</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Probemoslo introduciendo listas de distintos productos financieros:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Cuenta</span><span class="o">&gt;</span> <span class="n">listaCuentas</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+        <span class="n">listaCuentas</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Cuenta</span><span class="o">(</span><span class="s">"Juan"</span><span class="o">,</span> <span class="mi">1000</span><span class="o">));</span>
+        <span class="n">listaCuentas</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Cuenta</span><span class="o">(</span><span class="s">"Maria"</span><span class="o">,</span> <span class="mi">2000</span><span class="o">));</span>
+
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">FondoInversion</span><span class="o">&gt;</span> <span class="n">listaFondos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+        <span class="n">listaFondos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">FondoInversion</span><span class="o">(</span><span class="s">"Pedro"</span><span class="o">,</span> <span class="mi">5000</span><span class="o">));</span>
+
+        <span class="c1">// El método admite cualquiera de las estructuras de datos:</span>
+        <span class="kt">double</span> <span class="n">saldoCuentas</span> <span class="o">=</span> <span class="nc">Auditor</span><span class="o">.</span><span class="na">calcularSaldoTotal</span><span class="o">(</span><span class="n">listaCuentas</span><span class="o">);</span>
+        <span class="kt">double</span> <span class="n">saldoFondos</span> <span class="o">=</span> <span class="nc">Auditor</span><span class="o">.</span><span class="na">calcularSaldoTotal</span><span class="o">(</span><span class="n">listaFondos</span><span class="o">);</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Total en cuentas: "</span> <span class="o">+</span> <span class="n">saldoCuentas</span> <span class="o">+</span> <span class="s">"€"</span><span class="o">);</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Total en fondos: "</span> <span class="o">+</span> <span class="n">saldoFondos</span> <span class="o">+</span> <span class="s">"€"</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>⚠️ Hay una <strong>regla de oro</strong> que debemos tener en cuenta <strong>sobre</strong> <code class="language-plaintext highlighter-rouge">&lt;? extends T&gt;</code>: podemos leer, pero <strong>no podemos escribir</strong>.</p>
+
+<p>Si dentro del método <code class="language-plaintext highlighter-rouge">calcularSaldoTotal</code> intentamos hacer lo siguiente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">productos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Cuenta</span><span class="o">(</span><span class="s">"Nuevo"</span><span class="o">,</span> <span class="mi">100</span><span class="o">));</span> <span class="c1">// ERROR</span>
+</code></pre></div></div>
+
+<p>Saldrá un error de compilación. Esto se debe a que cuando usamos <code class="language-plaintext highlighter-rouge">List&lt;? extends ProductoFinanciero&gt;</code>, el compilador interpreta que esa lista es de un <strong>tipo específico pero desconocido</strong> que hereda de <code class="language-plaintext highlighter-rouge">ProductoFinanciero</code>. Veámoslo más claramente en el siguiente escenario:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">Cuenta</span><span class="o">&gt;</span> <span class="n">misCuentas</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+<span class="c1">// Llamamos a un método que usa el wildcard</span>
+<span class="n">metodoConWildcard</span><span class="o">(</span><span class="n">misCuentas</span><span class="o">);</span>
+
+<span class="kd">public</span> <span class="kt">void</span> <span class="nf">metodoConWildcard</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;?</span> <span class="kd">extends</span> <span class="nc">ProductoFinanciero</span><span class="o">&gt;</span> <span class="n">lista</span><span class="o">)</span> <span class="o">{</span>
+    <span class="c1">// Java no puede permitir esto...</span>
+    <span class="n">lista</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">FondoInversion</span><span class="o">(</span><span class="s">"Inversión Arriesgada"</span><span class="o">,</span> <span class="mi">5000</span><span class="o">));</span> <span class="c1">// ❌ ERROR</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El método no sabe qué hay realmente en la lista. El parámetro <code class="language-plaintext highlighter-rouge">List&lt;? extends ProductoFinanciero&gt;</code> dice que puede recibir una <code class="language-plaintext highlighter-rouge">List&lt;Cuenta&gt;</code>, una <code class="language-plaintext highlighter-rouge">List&lt;FondoInversion&gt;</code> o una <code class="language-plaintext highlighter-rouge">List&lt;Deposito&gt;</code>, pero <strong>no una lista de productos mezclados</strong>. Si se permitiera, Java estaría rompiendo la integridad de la lista que se le ha pasado (<code class="language-plaintext highlighter-rouge">misCuentas</code>) y al volver al código principal e intentar leer <code class="language-plaintext highlighter-rouge">misCuentas</code>, nos encontraríamos con un <code class="language-plaintext highlighter-rouge">FondoInversion</code>… Esto provocaría una <code class="language-plaintext highlighter-rouge">ClassCastException</code> al intentar usarlo.</p>
+
+<h4 id="genéricos-aplicados-a-interfaces">Genéricos aplicados a interfaces</h4>
+
+<p>En el mundo bancario hay acciones que se repiten para todos los productos, pero se ejecutan de forma <strong>distinta</strong>. Por ejemplo, todos los productos deben poder validarse (comprobar si el saldo es positivo, si el titular es correcto, etc.) o exportarse a un formato de informe.</p>
+
+<p>Si creamos una <strong>interfaz genérica</strong>, definimos un <strong>contrato estándar</strong> que puede adaptarse a cualquier tipo de dato. Supongamos que necesitamos un sistema para validar si una operación financiera es legal o posible. Para ello definimos una interfaz <code class="language-plaintext highlighter-rouge">Validador&lt;T&gt;</code>.:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">interface</span> <span class="nc">Validador</span><span class="o">&lt;</span><span class="no">T</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kt">boolean</span> <span class="nf">esValido</span><span class="o">(</span><span class="no">T</span> <span class="n">producto</span><span class="o">);</span>
+<span class="o">}</span>
+
+<span class="c1">// En la validación para Cuentas, T se convierte en Cuenta</span>
+<span class="kd">class</span> <span class="nc">ValidadorCuenta</span> <span class="kd">implements</span> <span class="nc">Validador</span><span class="o">&lt;</span><span class="nc">Cuenta</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">esValido</span><span class="o">(</span><span class="nc">Cuenta</span> <span class="n">c</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Una cuenta es válida si tiene saldo positivo</span>
+        <span class="k">return</span> <span class="n">c</span><span class="o">.</span><span class="na">saldo</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="c1">// En la validación para Fondos, T se convierte en FondoInversion</span>
+<span class="kd">class</span> <span class="nc">ValidadorFondo</span> <span class="kd">implements</span> <span class="nc">Validador</span><span class="o">&lt;</span><span class="nc">FondoInversion</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">esValido</span><span class="o">(</span><span class="nc">FondoInversion</span> <span class="n">f</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Un fondo solo es válido si tiene más de 500€ (mínimo de inversión)</span>
+        <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="na">saldo</span> <span class="o">&gt;=</span> <span class="mi">500</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si a estas alturas te ha pasado por la cabeza eso de “¿Para qué complicarse tanto la vida? ¿Por qué no usamos un Object, que es genérico, y ya está?”, resetea… Si la interfaz fuera <code class="language-plaintext highlighter-rouge">esValido(Object obj)</code>, dentro de <code class="language-plaintext highlighter-rouge">ValidadorCuenta</code> tendríamos que hacer un casting: <code class="language-plaintext highlighter-rouge">Cuenta c = (Cuenta) obj;</code>.</p>
+
+<p>Esto es <strong>peligroso</strong> porque si alguien pasa por error un <code class="language-plaintext highlighter-rouge">FondoInversion</code> a ese método, el programa explotaría en tiempo de ejecución.</p>
+
+<p>Con la <strong>interfaz genérica</strong>, el compilador <strong>nos obliga a usar el tipo correcto</strong>. ¡Así no te equivocarás nunca! Aunque decir eso en programación es arriesgarse demasiado…</p>
+:ET

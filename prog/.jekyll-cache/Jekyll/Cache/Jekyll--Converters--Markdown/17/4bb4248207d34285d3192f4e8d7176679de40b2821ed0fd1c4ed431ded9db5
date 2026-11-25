@@ -1,0 +1,97 @@
+I"<h2 class="no_toc" id="56-wrappers">5.6. Wrappers</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#561-un-ejemplo-de-wrapper-la-clase-integer" id="markdown-toc-561-un-ejemplo-de-wrapper-la-clase-integer">5.6.1. Un ejemplo de wrapper: la clase Integer</a></li>
+</ul>
+
+<p>¿Te has fijado en que, en Java, todo es una clase excepto los tipos primitivos? ¿No te parece raro? ¿Por qué hacer esa distinción tan artificial?</p>
+
+<p>Los diseñadores de Java pensaron que utilizar tipos primitivos para variables enteras, de carácter o booleanas facilitaría la labor de programación. Pero, al mismo tiempo, vieron que, en ocasiones, es necesario usar esas variables como objetos. Por ejemplo, para pasarlo por referencia a un método (recuerda que los tipos primitivos siempre se pasan por valor), o para poder hacer conversiones explícitas (casting) entre objetos.</p>
+
+<p>Y aquí es donde entran en juego los wrappers.</p>
+
+<p>Los <strong>wrappers</strong> (“envoltorios”, literalmente) con clases para los tipos primitivos. Cada tipo primitivo tiene su wrapper asociado, y así los datos de esos tipos pueden usarse como objetos cuando convenga hacerlo.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tipo primitivo</th>
+      <th>Wrapper</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>byte</td>
+      <td>Byte</td>
+    </tr>
+    <tr>
+      <td>short</td>
+      <td>Short</td>
+    </tr>
+    <tr>
+      <td>int</td>
+      <td>Integer</td>
+    </tr>
+    <tr>
+      <td>long</td>
+      <td>Long</td>
+    </tr>
+    <tr>
+      <td>float</td>
+      <td>Float</td>
+    </tr>
+    <tr>
+      <td>double</td>
+      <td>Double</td>
+    </tr>
+    <tr>
+      <td>char</td>
+      <td>Character</td>
+    </tr>
+    <tr>
+      <td>boolean</td>
+      <td>Boolean</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="561-un-ejemplo-de-wrapper-la-clase-integer">5.6.1. Un ejemplo de wrapper: la clase Integer</h3>
+
+<p>Vamos a describir con un poco más de detalle un wrapper. El resto funcionan más o menos igual, así que te podrás hacer una idea de cómo utilizarlos cuando los necesites.</p>
+
+<p>La clase Integer tiene dos constructores:</p>
+
+<ul>
+  <li><strong>Integer(int)</strong></li>
+  <li><strong>Integer(String)</strong></li>
+</ul>
+
+<p>Y, como cualquier clase, tiene una colección de métodos. Aquí tienes algunos:</p>
+
+<ul>
+  <li><strong>Byte byteValue()</strong>: devuelve el valor de número convertido a byte.</li>
+  <li><strong>Short shortValue(), Integer intValue(), Long longValue(), Float floatValue(), Double doubleValue()</strong>: devuelve el valor del número convertido, respectivamente, a short, int, long, float o double.</li>
+  <li><strong>Integer decode(String)</strong>: convierte el String en un Integer. Acepta valores decimales, binarios, octales y hexadecimales.</li>
+  <li><strong>Integer parseInt(String)</strong>: convierte el String en un Integer. Solo acepta valores decimales.</li>
+  <li><strong>Integer parseInt(String, int)</strong>: convierte el String en un Integer. Solo procesa el número de caracteres especificados en el segundo argumento.</li>
+  <li><strong>Integer valueOf(String)</strong>: otra forma de convertir String a Integer.</li>
+  <li><strong>String toString()</strong>: el método inverso, ya que convierte el Integer (this) a un String.</li>
+  <li><strong>String toBinaryString(int)</strong>: convierte el número (this) a un String con el mismo número representado en binario.</li>
+  <li><strong>String toHexString(int)</strong>: convierte el número (this) a un String con el mismo número representado en hexadecimal.</li>
+  <li><strong>String toOctalString(int)</strong>: convierte el número (this) a un String con el mismo número representado en octal.</li>
+</ul>
+
+<p>La clase Integer también tiene definidas algunas constantes públicas muy útiles, como:</p>
+
+<ul>
+  <li><strong>MAX_VALUE:</strong> el valor más alto que puede representarse con un Integer.</li>
+  <li><strong>MIN_VALUE</strong>: el valor más pequeño que puede representarse con un Integer.</li>
+  <li><strong>TYPE</strong>: el nombre de la clase a la que pertenece el número.</li>
+  <li><strong>SIZE</strong>: el número de bytes usados para representar el Integer en la memoria (en complemento a dos).</li>
+</ul>
+
+<p>Ahora puedes comprender qué demonios hace esa llamada a Integer.parseInt() que has visto decenas de veces en líneas como esta, ¿verdad?:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="nc">Integer</span><span class="o">.</span><span class="na">parseInt</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">.</span><span class="na">readLine</span><span class="o">());</span>
+</code></pre></div></div>
+:ET

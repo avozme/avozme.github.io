@@ -1,0 +1,115 @@
+I"F$<h2 class="no_toc" id="51-paquetes">5.1. Paquetes</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#511-los-paquetes-de-java" id="markdown-toc-511-los-paquetes-de-java">5.1.1. Los paquetes de Java</a></li>
+  <li><a href="#512-cómo-crear-un-paquete" id="markdown-toc-512-cómo-crear-un-paquete">5.1.2. Cómo crear un paquete</a></li>
+</ul>
+
+<h3 id="511-los-paquetes-de-java">5.1.1. Los paquetes de Java</h3>
+
+<p>Los paquetes, como vimos en el capítulo 3, son <strong>agrupaciones de clases.</strong></p>
+
+<p>El JDK de Java proporciona todos los paquetes estándar para hacer gran diversidad de tareas (entrada/salida, manejo de ficheros o bases de datos, creación de interfaces gráficos, etc) y, además, podemos usar paquetes de terceras partes o desarrollar los nuestros propios.</p>
+
+<p>Lo lógico es que las clases de un paquete tengan alguna clase de relación. Por ejemplo, en el paquete estándar java.io están todas las clases relativas a la entrada/salida de datos.</p>
+
+<p>Recordemos ahora algunas cosas importantes que ya dijimos sobre los paquetes:</p>
+
+<ul>
+  <li>Un paquete es un conjunto de clases relacionadas entre sí.</li>
+  <li>Un paquete puede contener subpaquetes.</li>
+  <li>La estructura de paquetes del JDK es jerárquica.</li>
+  <li>Para usar una clase de un paquete, tenemos dos modos:
+    <ul>
+      <li>Utilizar la ruta entera, como java.io.File, cada vez que nos tengamos que referir a la clase File.</li>
+      <li>Importar el paquete con import java.io.File. A partir de entonces,  podemos referirnos a la clase File directamente, sin anteponer toda la ruta.</li>
+    </ul>
+  </li>
+</ul>
+
+<p>Cuando nos referimos a una clase de un paquete (salvo que se haya importado el paquete) hay que especificar el paquete (y subpaquete si es necesario) al que pertenece. Por ejemplo: java.io es un paquete, y java.io.File es una clase de ese paquete.</p>
+
+<p>Los paquetes permiten reducir los conﬂictos con los nombres puesto que dos clases que se llaman igual, si pertenecen a paquetes distintos, no deberían de dar problemas.</p>
+
+<p>Los paquetes permiten proteger ciertas clases no públicas al acceso desde fuera del mismo. Esto lo veremos en detalle más adelante, al hablar de visibilidad.</p>
+
+<h3 id="512-cómo-crear-un-paquete">5.1.2. Cómo crear un paquete</h3>
+
+<p>Vamos a ver cómo se crea un paquete mediante un ejemplo muy simple. La idea es reunir en un paquete dos clases y llamarlas desde otro programa para comprobar que todo funciona.</p>
+
+<p><strong>Paso 1. Crear un subdirectorio dentro del directorio de trabajo</strong></p>
+
+<p>Lo llamaremos, por ejemplo, “geometría”. Dentro de este subdirectorio crearemos otros, destinados a los subpaquetes de nuestro paquete. Vamos a crear ahora uno llamado “triángulo”.</p>
+
+<p>Por lo tanto, dentro de tu directorio de trabajo, tienes que crear un subdirectorio “geometría”, y, dentro de éste, otro llamado “triángulo”. <em>Es necesario respetar esta estructura de directorios para que los paquetes funcionen correctamente.</em></p>
+
+<p><strong>Paso 2. Escribir el código de las clases</strong></p>
+
+<p>En el directorio geometría/triángulo, vamos a crear las clases Equilátero e Isósceles.</p>
+
+<p>El código de Equilatero.java puede ser, por ejemplo, así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">geometria.triangulo</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Equilatero</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">saludo</span><span class="o">()</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola, soy un triángulo equilátero"</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Podemos hacer algo parecido en el archivo Isosceles.java:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">package</span> <span class="nn">geometria.triangulo</span><span class="o">;</span>
+
+<span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Isosceles</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">saludo</span><span class="o">()</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola, soy un triángulo isósceles"</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Observa que la primera línea de ambos archivos señala que estas clases pertenecen al paquete geometria.triangulo.</p>
+
+<p>Para hacer uso de las clases de este paquete desde una tercera clase que no pertenece a él, bastará con escribir algo como esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">geometria.triangulo.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">PruebaPaquete</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nc">Equilatero</span> <span class="n">e</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Equilatero</span><span class="o">();</span>
+      <span class="nc">Isosceles</span> <span class="n">i</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Isosceles</span><span class="o">();</span>
+      <span class="n">e</span><span class="o">.</span><span class="na">saludo</span><span class="o">();</span>
+      <span class="n">i</span><span class="o">.</span><span class="na">saludo</span><span class="o">();</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Fíjate en cómo se importa el paquete (el asterisco al final indica “importar TODAS las clases del paquete geometria.triangulo) y cómo, a partir de entonces, puede usarse cualquier clase del paquete, como son Equilatero e Isosceles.</p>
+
+<p>El código de esta clase (PruebaPaquete) debe estar situado en el directorio de trabajo, no en los subdirectorios del paquete.</p>
+
+<p><strong>Paso 3. Compilar y probar el paquete</strong></p>
+
+<p>Una vez creado el código fuente necesario, lo compilaremos, como siempre, con javac o con nuestro IDE preferido. Obviamente, la forma de proceder será distinta en cada caso.</p>
+
+<p>Como siempre, te recomendamos que hagas la compilación directamente con javac desde la línea de comandos las primeras veces: es la forma más lenta, pero también la que te proporciona mayor control sobre lo que ocurre y la que te permite comprender bien la forma en la que trabaja el compilador de java.</p>
+
+<p>Para compilar las clases de un paquete desde la consola de texto, debes situarte en el directorio de trabajo (NO en el directorio del paquete, sino más arriba, en el directorio padre). Una vez allí, puedes compilar las clases con:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>javac geometria/triangulo/Equilatero.java
+<span class="nv">$ </span>javac geometria/triangulo/Isosceles.java
+</code></pre></div></div>
+
+<p>(no olvides cambiar la barra “/” por “\” en sistemas Windows)</p>
+
+<p>Si algo falla, asegúrate de tener bien definida la variable CLASSPATH, que debe apuntar al directorio donde se encuentra el paquete o, como alternativa, utiliza la opción -cp de la línea de comandos al ejecutar el programa con el comando java. Todo esto se explicó en el capítulo 2, de modo que es un buen momento para revisarlo si no sabes de qué estamos hablando.</p>
+
+<p>Si vas a compilar el paquete con un IDE, la forma de hacerlo dependerá, lógicamente, del IDE que utilices. Por ejemplo, en Netbeans puedes iniciar un nuevo proyecto. Puede ser “Java Library” si quieres crear solo los paquetes (sin aplicación ejecutable), o una aplicación Java convencional. Luego, al añadir archivos fuente, eliges la opción “Java package”. Netbeans se encargará de crear los directorios correspondientes en el lugar correcto, y de indicar el “package” adecuado en el código fuente de cualquier clase que crees dentro del paquete. También se encargará de compilarlo y ejecutarlo todo como es debido.</p>
+
+<p>Aunque estos detalles pueden cambiar, el procedimiento básico será el mismo con cualquier otro IDE.</p>
+:ET

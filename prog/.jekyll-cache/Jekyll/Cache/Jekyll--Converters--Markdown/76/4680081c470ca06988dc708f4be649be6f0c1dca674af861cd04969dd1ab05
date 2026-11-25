@@ -1,0 +1,14 @@
+I"�<h2 id="16-hemos-aprendido">1.6. Hemos aprendido…</h2>
+
+<p>Hasta aquí llega el primer tema de este curso de programación.</p>
+
+<p>En este capítulo hemos sentado las bases sobre las que edificar nuestros futuros programas. Aún no hemos creado ningún código ejecutable (salvo el “Hola, mundo”, por supuesto), pero un carpintero necesita aprender a manejar ciertas herramientas básicas, tales como el serrucho o el destornillador, antes de lanzarse a construir una mesa o una silla. Pues bien, eso es lo que hemos hecho: presentarte al serrucho y al destornillador para que los guardes en tu caja de herramientas.</p>
+
+<p>Hemos aprendido en qué consiste programar un ordenador y qué es un algoritmo. También sabemos algo más sobre los diferentes lenguajes de programación que existen y qué lugar ocupa Java en ese universo superpoblado de lenguajes diferentes.</p>
+
+<p>Ya sabemos qué es el JDK y que para programar con Java, además de él, necesitamos un editor de texto y una consola. Eso, de momento: más adelante podemos (y debemos) probar uno o varios IDEs como Netbeans, Visual Studio, Geany o Eclipse.</p>
+
+<p>Por último, hemos hecho un recorrido bastante exhaustivo por los tipos primitivos de Java, y hemos visto qué operaciones pueden hacerse con cada uno de ellos, así como qué son las constantes, las variables y las expresiones.</p>
+
+<p>Ahora es el momento de ejercitarse un poco con todo ello.</p>
+:ET

@@ -1,0 +1,208 @@
+I"3?<h2 class="no_toc" id="76-reflections">7.6. Reflections</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#761-reflections" id="markdown-toc-761-reflections">7.6.1. Reflections</a></li>
+  <li><a href="#762-usar-reflection-para-obtener-información-de-una-clase" id="markdown-toc-762-usar-reflection-para-obtener-información-de-una-clase">7.6.2. Usar Reflection para obtener información de una clase</a></li>
+  <li><a href="#763-usar-reflection-para-crear-objetos-dinámicamente" id="markdown-toc-763-usar-reflection-para-crear-objetos-dinámicamente">7.6.3. Usar Reflection para crear objetos dinámicamente</a></li>
+  <li><a href="#764-usar-reflection-para-acceder-a-campos-privados" id="markdown-toc-764-usar-reflection-para-acceder-a-campos-privados">7.6.4. Usar Reflection para acceder a campos privados</a></li>
+  <li><a href="#765-métodos-útiles-de-la-clase-class" id="markdown-toc-765-métodos-útiles-de-la-clase-class">7.6.5. Métodos útiles de la clase Class</a></li>
+  <li><a href="#766-precauciones-al-usar-reflection" id="markdown-toc-766-precauciones-al-usar-reflection">7.6.6. Precauciones al usar Reflection</a></li>
+</ul>
+
+<h3 id="761-reflections">7.6.1. Reflections</h3>
+
+<p>Las <strong>reflexiones</strong> (<strong>Reflections</strong>) son un mecanismo de Java que permite inspeccionar y manipular clases, métodos, atributos y constructores en tiempo de ejecución, incluso aunque no se conozcan en tiempo de compilación. Vamos a introducirlas someramente en este apartado.</p>
+
+<p>Hasta ahora hemos trabajado con clases, objetos y métodos que conocemos en <strong>tiempo de compilación</strong>. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">saludar</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola, soy "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="nc">Persona</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Persona</span><span class="o">(</span><span class="s">"Ana"</span><span class="o">);</span>
+<span class="n">p</span><span class="o">.</span><span class="na">saludar</span><span class="o">();</span> <span class="c1">// Hola, soy Ana</span>
+</code></pre></div></div>
+
+<p>En este código, todo lo que hacemos se sabe en tiempo de compilación: sabemos que p es de tipo Persona y que tiene un método saludar().</p>
+
+<p>El mecanismo de “reflection” permite a Java inspeccionar clases, métodos, campos y constructores sin conocerlos en tiempo de compilación. Esto proporciona un enorme nivel de flexibilidad, más allá de la herencia y los interfaces, al permitir que los programas “se estudien a sí mismos” y actúen sobre esa información dinámicamente.</p>
+
+<p>Entre otras cosas, eso hace posible:</p>
+
+<ul>
+  <li><strong>Descubrir información de clases dinámicamente</strong>. Por ejemplo, saber qué métodos o campos tiene una clase sin instanciarla de antemano.</li>
+  <li><strong>Invocar métodos o acceder a campos dinámicamente</strong>, incluso si son private. Esto es útil para frameworks que manejan objetos de manera genérica (como Spring o Hibernate).</li>
+  <li><strong>Crear objetos de forma dinámica</strong>. Es útil cuando no sabemos qué clase se usará hasta ejecutar el programa.</li>
+  <li><strong>Metaprogramación</strong>. Reflection nos permite escribir programas que trabajen con cualquier clase sin codificar nombres específicos.</li>
+</ul>
+
+<p>Veamos algunos usos concretos de este mecanismo.</p>
+
+<h3 id="762-usar-reflection-para-obtener-información-de-una-clase">7.6.2. Usar Reflection para obtener información de una clase</h3>
+
+<p>Las reflexiones siempre usan la <strong>clase Class</strong> como punto de partida.</p>
+
+<p>Supongamos que tenemos una clase Persona. Usando una reflexión podemos inspeccionar su estructura sin instanciarla:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Class</span><span class="o">&lt;?&gt;</span> <span class="n">clase</span> <span class="o">=</span> <span class="nc">Persona</span><span class="o">.</span><span class="na">class</span><span class="o">;</span>   <span class="c1">// ? es un símbolo comodín</span>
+
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Nombre de la clase: "</span> <span class="o">+</span> <span class="n">clase</span><span class="o">.</span><span class="na">getName</span><span class="o">());</span>
+
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Métodos:"</span><span class="o">);</span>
+<span class="k">for</span> <span class="o">(</span><span class="kt">var</span> <span class="n">metodo</span> <span class="o">:</span> <span class="n">clase</span><span class="o">.</span><span class="na">getDeclaredMethods</span><span class="o">())</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">" - "</span> <span class="o">+</span> <span class="n">metodo</span><span class="o">.</span><span class="na">getName</span><span class="o">());</span>
+<span class="o">}</span>
+
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Campos:"</span><span class="o">);</span>
+<span class="k">for</span> <span class="o">(</span><span class="kt">var</span> <span class="n">campo</span> <span class="o">:</span> <span class="n">clase</span><span class="o">.</span><span class="na">getDeclaredFields</span><span class="o">())</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">" - "</span> <span class="o">+</span> <span class="n">campo</span><span class="o">.</span><span class="na">getName</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Como ves, la clase Class tiene varios métodos útiles, como getDeclaredMethods() (devuelve un array con los nombres de los métodos) o getDeclaredFields() (lo mismo, con los campos). Así que el código anterior generará una salida de este estilo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Nombre de la clase: Persona
+Métodos:
+ - getNombre
+ - setNombre
+ - saludar
+ - &lt;init&gt;
+Campos:
+ - nombre
+ - etc.
+</code></pre></div></div>
+
+<h3 id="763-usar-reflection-para-crear-objetos-dinámicamente">7.6.3. Usar Reflection para crear objetos dinámicamente</h3>
+
+<p>Supongamos que no sabemos qué clase vamos a instanciar hasta que se ejecute el programa. ¿Cómo podrías instanciar objetos de una clase que no conoces en tiempo de compilación?</p>
+
+<p>A partir del nombre de la clase (que puede estar almacenado en un String) podemos crear un objeto de ese tipo y lanzar su constructor o cualquier otro método:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Dime qué clase quieres instanciar"</span><span class="o">);</span>
+<span class="nc">String</span> <span class="n">nombreClase</span> <span class="o">=</span> <span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">();</span>
+
+<span class="nc">Class</span><span class="o">&lt;?&gt;</span> <span class="n">clase</span> <span class="o">=</span> <span class="nc">Class</span><span class="o">.</span><span class="na">forName</span><span class="o">(</span><span class="n">nombreClase</span><span class="o">);</span>
+<span class="nc">Constructor</span><span class="o">&lt;?&gt;</span> <span class="n">constructor</span> <span class="o">=</span> <span class="n">clase</span><span class="o">.</span><span class="na">getConstructor</span><span class="o">(</span><span class="n">clase</span><span class="o">.</span><span class="na">class</span><span class="o">);</span>
+<span class="nc">Object</span> <span class="n">objeto</span> <span class="o">=</span> <span class="n">constructor</span><span class="o">.</span><span class="na">newInstance</span><span class="o">(</span><span class="s">"Luis"</span><span class="o">);</span>
+
+<span class="nc">Method</span> <span class="n">metodoSaludar</span> <span class="o">=</span> <span class="n">clase</span><span class="o">.</span><span class="na">getMethod</span><span class="o">(</span><span class="s">"saludar"</span><span class="o">);</span>
+<span class="n">metodoSaludar</span><span class="o">.</span><span class="na">invoke</span><span class="o">(</span><span class="n">objeto</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Si a este programa le decimos que queremos instanciar la clase Persona, podríamos obtener una salida como esta:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Hola, soy Luis
+</code></pre></div></div>
+
+<p>Observa que aquí no usamos new Persona(“Luis”) directamente, sino que creamos la instancia con newInstance() e invocamos los métodos con invoke().</p>
+
+<h3 id="764-usar-reflection-para-acceder-a-campos-privados">7.6.4. Usar Reflection para acceder a campos privados</h3>
+
+<p>Reflection permite incluso romper el encapsulamiento, lo cual es útil en algunos contextos, pero también peligroso. (¡No hagan esto en sus casas, niños y niñas! ¡Puede explotar!)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Persona</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Persona</span><span class="o">(</span><span class="s">"Ana"</span><span class="o">);</span>
+<span class="nc">Field</span> <span class="n">campoNombre</span> <span class="o">=</span> <span class="nc">Persona</span><span class="o">.</span><span class="na">class</span><span class="o">.</span><span class="na">getDeclaredField</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">);</span>
+<span class="n">campoNombre</span><span class="o">.</span><span class="na">setAccessible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span> <span class="c1">// ¡¡Permite acceso a private!!</span>
+<span class="n">campoNombre</span><span class="o">.</span><span class="na">set</span><span class="o">(</span><span class="n">p</span><span class="o">,</span> <span class="s">"Carlos"</span><span class="o">);</span>
+
+<span class="n">p</span><span class="o">.</span><span class="na">saludar</span><span class="o">();</span> <span class="c1">// Hola, soy Carlos</span>
+</code></pre></div></div>
+
+<p>Esto nos muestra el poder (y el riesgo) de Reflection: podemos cambiar incluso lo que debería ser inaccesible.</p>
+
+<h3 id="765-métodos-útiles-de-la-clase-class">7.6.5. Métodos útiles de la clase Class</h3>
+
+<p>Como has visto en estos ejemplos, la clase <strong>Class</strong> tiene un montón de <strong>métodos útiles</strong> para usar las reflexiones. Aquí te dejo una lista de los más habituales:</p>
+
+<p>Métodos para obtener información general de una clase</p>
+
+<ul>
+  <li>getName() → devuelve el nombre completo (incluye paquete)</li>
+  <li>getSimpleName() → devuelve solo el nombre de la clase</li>
+  <li>getPackageName() → devuelve el nombre del paquete</li>
+  <li>getSuperclass() → devuelve la superclase</li>
+  <li>getInterfaces() → devuelve las interfaces implementadas</li>
+  <li>getModifiers() → devuelve los modificadores (public, abstract, etc.)</li>
+</ul>
+
+<p>Métodos para acceder a los métodos de una clase:</p>
+
+<ul>
+  <li>getMethods() → métodos públicos (incluye heredados)</li>
+  <li>getDeclaredMethods() → todos los métodos (incluye privados, no heredados)</li>
+  <li>getMethod(String nombre, Class&lt;?&gt;… params) → método público concreto</li>
+  <li>getDeclaredMethod(String nombre, Class&lt;?&gt;… params) → método concreto (incluye privados)</li>
+</ul>
+
+<p>Métodos para acceder a los campos (atributos) de una clase:</p>
+
+<ul>
+  <li>getFields() → campos públicos (incluye heredados)</li>
+  <li>getDeclaredFields() → todos los campos (incluye privados)</li>
+  <li>getField(String nombre) → campo público concreto</li>
+  <li>getDeclaredField(String nombre) → campo concreto (incluye privados)</li>
+</ul>
+
+<p>Métodos para acceder a los constructores de una clase:</p>
+
+<ul>
+  <li>getConstructors() → constructores públicos</li>
+  <li>getDeclaredConstructors() → todos los constructores</li>
+  <li>getConstructor(Class&lt;?&gt;… params) → constructor público concreto</li>
+  <li>getDeclaredConstructor(Class&lt;?&gt;… params) → constructor concreto (incluye privados)</li>
+</ul>
+
+<p>Métodos para crear objetos mediante Reflection:</p>
+
+<ul>
+  <li>getConstructor(…).newInstance(…) → crear instancia con constructor específico</li>
+  <li>getDeclaredConstructor(…).newInstance(…) → incluso si es privado</li>
+</ul>
+
+<p>Métodos para invocar y manipular objetos creados con Reflection:</p>
+
+<ul>
+  <li>Obtener Method → luego usar invoke(obj, args…)</li>
+  <li>Obtener Field → luego usar get(obj) / set(obj, valor)</li>
+</ul>
+
+<p>Método para cargar dinámicamente una clases:</p>
+
+<ul>
+  <li>Class.forName(String nombreClase) → carga una clase por nombre</li>
+</ul>
+
+<p>Métodos de comprobación de tipos:</p>
+
+<ul>
+  <li>isInterface() → si es una interfaz</li>
+  <li>isEnum() → si es un enum</li>
+  <li>isArray() → si es un array</li>
+  <li>isPrimitive() → si es tipo primitivo</li>
+  <li>isAnnotation() → si es una anotación</li>
+</ul>
+
+<p>Métodos para comprobar relaciones entre clases:</p>
+
+<ul>
+  <li>isAssignableFrom(Class&lt;?&gt; otraClase) → comprobar herencia/polimorfismo</li>
+</ul>
+
+<h3 id="766-precauciones-al-usar-reflection">7.6.6. Precauciones al usar Reflection</h3>
+
+<p>Como todo en esta vida, las reflexiones de Java son una característica muy poderosa que nos proporciona un control muy grande sobre la ejecución de nuestros programas pero, sin embargo, no está exenta de ciertos problemas. Estos son los principales:</p>
+
+<ul>
+  <li><strong>Rendimiento</strong>: Reflection es más lento que el acceso normal a métodos/propiedades.</li>
+  <li><strong>Seguridad</strong>: como se viola el encapsulamiento (private), podemos tocar datos sensibles y romper objetos que de otro modo funcionarían bien.</li>
+  <li><strong>Mantenimiento</strong>: los errores aparecen en tiempo de ejecución, no en compilación, y eso siempre es más costoso de depurar.</li>
+</ul>
+:ET

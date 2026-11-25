@@ -1,0 +1,11 @@
+I"�<h1 class="no_toc" id="ud-10-acceso-a-bases-de-datos-nosql">UD 10. Acceso a bases de datos NoSQL</h1>
+
+<p><img src="../assets/images/10_intro.png" alt="Imagen de introducción al tema 10" /></p>
+
+
+<p>En este capítulo exploraremos los <strong>límites de las bases de datos relacionales</strong> cuando se utilizan desde Java y las alternativas que han surgido para superarlos. Aunque el modelo relacional y JDBC son herramientas fundamentales, no siempre se adaptan bien a la forma en que representamos los objetos en programación, lo que da lugar al conocido “desajuste objeto-relacional” o “desajuste de impedancia”.</p>
+
+<p>A partir de aquí, conoceremos distintos enfoques para abordar este problema. Revisaremos brevemente las <strong>bases de datos orientadas a objetos</strong>, hoy en desuso, y nos introduciremos en los <strong>ORM (Object-Relational Mapping)</strong>, que permiten mapear objetos Java a tablas de forma más natural. En este contexto, introduciremos <strong>JPA</strong> como el API estándar de Java para hacer ORM e <strong>Hibernate</strong> como una de sus implementaciones más utilizadas.</p>
+
+<p>Finalmente, presentaremos una primera aproximación a las <strong>bases de datos NoSQL</strong>, en particular <strong>MongoDB</strong>, que propone un modelo diferente basado en el uso de documentos en lugar de tablas y que pone énfasis en la flexibilidad más que en la estructura.</p>
+:ET

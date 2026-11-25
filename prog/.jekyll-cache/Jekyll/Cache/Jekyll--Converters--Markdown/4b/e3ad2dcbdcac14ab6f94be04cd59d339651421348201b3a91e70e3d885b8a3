@@ -1,0 +1,257 @@
+I"�r<h2 class="no_toc" id="75-comparable-vs-comparator">7.5. Comparable vs Comparator</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#751-el-interface-comparable" id="markdown-toc-751-el-interface-comparable">7.5.1. El interface Comparable</a></li>
+  <li><a href="#752-qué-significa-comparar-objetos" id="markdown-toc-752-qué-significa-comparar-objetos">7.5.2. ¿Qué significa “comparar objetos”?</a></li>
+  <li><a href="#753-la-interface-comparable" id="markdown-toc-753-la-interface-comparable">7.5.3. La interface Comparable</a></li>
+  <li><a href="#754-la-interface-comparator" id="markdown-toc-754-la-interface-comparator">7.5.4. La interface Comparator</a></li>
+  <li><a href="#755-comparadores-con-expresiones-lambda" id="markdown-toc-755-comparadores-con-expresiones-lambda">7.5.5. Comparadores con expresiones lambda</a></li>
+  <li><a href="#756-comparadores-con-comparing" id="markdown-toc-756-comparadores-con-comparing">7.5.6. Comparadores con comparing()</a></li>
+  <li><a href="#757-un-ejemplo-completo" id="markdown-toc-757-un-ejemplo-completo">7.5.7. Un ejemplo completo</a></li>
+</ul>
+
+<h3 id="751-el-interface-comparable">7.5.1. El interface Comparable</h3>
+
+<p>En un tema anterior ya introdujimos el interface <strong>Comparable</strong>. Ahora vamos a profundizar en ello y a compararlo con el interface <strong>Comparator</strong>, que hace algo parecido, es decir, permite comparar y ordenar objetos complejos, pero de manera diferente a Comparable.</p>
+
+<p>Cuanto empezamos a manejar colecciones (listas, conjuntos, etc.), surge una necesidad muy habitual: ordenar objetos. Es decir, establecer un orden entre ellos: cuál va antes, cuál va después.</p>
+
+<p>Con los números enteros, el orden está claro: el 1 va antes que el 2, el 2 antes que el 3, el 3 antes que el 995. Con las palabras, también hay un orden claro: el orden alfabético. Por eso Java ya sabe cómo ordenar y comparar objetos de tipo Integer o de tipo String.</p>
+
+<p>Pero si creas tus propias clases, la cosa cambia. Imagina que tienes una clase Alumno que contiene nombre, apellidos, edad y curso. ¿Cómo debería ordenar Java los objetos de tipo Alumno? Es decir, dados dos alumnos cualesquiera, ¿cuál va antes y cuál después? ¿Los ordenamos alfabéticamente por nombre? ¿Por apellido? ¿Tal vez por edad o por curso?</p>
+
+<p>La verdad es que todas esas ordenaciones tendrían sentido y serían válidas, y elegir una u otra dependerá de lo que necesitemos hacer. Pero una cosa está clara: Java no tendrá ni idea de cómo ordenarlas a menos que nosotros se lo digamos.</p>
+
+<p>Y para hacer eso existen dos herramientas fundamentales en el JDK de Java:</p>
+
+<ul>
+  <li><strong>El interface Comparable</strong>: se usa cuando la clase tiene un orden lógico principal.</li>
+  <li><strong>El interface Comparator</strong>: se usa cuando necesitas flexibilidad o hay múltiples formas de ordenar los objetos de una clase.</li>
+</ul>
+
+<h3 id="752-qué-significa-comparar-objetos">7.5.2. ¿Qué significa “comparar objetos”?</h3>
+
+<p>Comparar dos objetos consiste en establecer un orden entre ellos. Por ejemplo, ¿qué alumno tiene mayor nota?, ¿qué producto es más barato?, ¿qué libro va antes alfabéticamente?</p>
+
+<p>En Java, esto se expresa con un método que devuelve:</p>
+
+<ul>
+  <li><strong>Un número negativo</strong> si el objeto actual es “menor”</li>
+  <li><strong>El valor 0</strong> si los dos objetos son iguales, es decir, si tienen el mismo orden</li>
+  <li><strong>Un número positivo</strong> si el objeto actual es “mayor”</li>
+</ul>
+
+<p>Esto se ve muy claro con Strings. Observa este código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">s1</span> <span class="o">=</span> <span class="s">"Charles"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">s2</span> <span class="o">=</span> <span class="s">"Xavier"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">s3</span> <span class="o">=</span> <span class="s">"Charles"</span><span class="o">;</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">s1</span><span class="o">.</span><span class="na">compareTo</span><span class="o">(</span><span class="n">s2</span><span class="o">));</span>  <span class="c1">// Imprime -21 (negativo)</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">s2</span><span class="o">.</span><span class="na">compareTo</span><span class="o">(</span><span class="n">s1</span><span class="o">));</span>  <span class="c1">// Imprime 21 (positivo)</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">s1</span><span class="o">.</span><span class="na">compareTo</span><span class="o">(</span><span class="n">s3</span><span class="o">));</span>  <span class="c1">// Imprime 0</span>
+</code></pre></div></div>
+
+<h3 id="753-la-interface-comparable">7.5.3. La interface Comparable</h3>
+
+<p>La interface Comparable se usa cuando queremos definir un <strong>orden natural</strong> para una clase.</p>
+
+<p>Este interface se implementa en la propia clase y <strong>solo permite un criterio de ordenación</strong>. Obliga a implementar el método:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="nf">compareTo</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Por ejemplo, supongamos que tenemos una clase Alumno y que queremos ordenar los alumnos por nota. Podemos hacerlo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Alumno</span> <span class="kd">implements</span> <span class="nc">Comparable</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">double</span> <span class="n">nota</span><span class="o">;</span>
+
+    <span class="c1">// Aquí irían constructores, getters y setters</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">compareTo</span><span class="o">(</span><span class="nc">Alumno</span> <span class="n">otro</span><span class="o">)</span> <span class="o">{</span>
+      <span class="k">if</span> <span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">nota</span> <span class="o">&lt;</span> <span class="n">otro</span><span class="o">.</span><span class="na">getNota</span><span class="o">())</span> <span class="o">{</span>
+           <span class="k">return</span> <span class="o">-</span><span class="mi">1</span><span class="o">;</span>
+       <span class="o">}</span> <span class="k">else</span> <span class="k">if</span> <span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">nota</span> <span class="o">&gt;</span> <span class="n">otro</span><span class="o">.</span><span class="na">getNota</span><span class="o">())</span> <span class="o">{</span>
+           <span class="k">return</span> <span class="mi">1</span><span class="o">;</span>
+       <span class="o">}</span> <span class="k">else</span> <span class="o">{</span>
+           <span class="k">return</span> <span class="mi">0</span><span class="o">;</span>
+       <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Aquí estamos diciendo que un alumno es “mayor” que otro si tiene mayor nota, y estamos devolviendo un número negativo, un número positivo o un cero en cada caso, justo lo que se espera de compareTo().</p>
+
+<p>Ahora podemos usar ese comparador, por ejemplo, para ordenar una lista de alumnos usando el método <strong>ArrayList.sort()</strong>. ¡Si no hubiéramos implementado compareTo() en la clase Alumno, sort() no sabría cómo ordenarlos!</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">alumnos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Ana"</span><span class="o">,</span> <span class="mf">8.5</span><span class="o">));</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Luis"</span><span class="o">,</span> <span class="mf">6.2</span><span class="o">));</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Marta"</span><span class="o">,</span> <span class="mf">9.1</span><span class="o">));</span>
+
+<span class="c1">// Ordenamos los alumnos. null indica que debe ordenarse por el</span>
+<span class="c1">// método “natural” definido en la clase Alumno</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="kc">null</span><span class="o">);</span>
+
+<span class="c1">// Imprimimos la lista de alumnos ordenados por nota</span>
+<span class="k">for</span> <span class="o">(</span><span class="nc">Alumno</span> <span class="n">a</span> <span class="o">:</span> <span class="n">alumnos</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">a</span><span class="o">.</span><span class="na">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" - "</span> <span class="o">+</span> <span class="n">a</span><span class="o">.</span><span class="na">getNota</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="754-la-interface-comparator">7.5.4. La interface Comparator</h3>
+
+<p>A veces nos interesa tener <strong>varias formas de ordenar objetos de la misma clase</strong>.</p>
+
+<p>Por ejemplo, puede pasarnos con la clase Alumno. ¿Y si los queremos ordenar no solo por nota, sino también por nombre, o incluso por algo más rebuscado, como la longitud del nombre?</p>
+
+<p>En estos casos, usamos el <strong>interface Comparator</strong> en lugar de Comparable.</p>
+
+<p>El interface Comparator es externo a la clase y permite múltiples criterios de ordenación. En lugar del método compareTo(), define un método compare(), que recibe dos objetos del tipo que sea y los compara.</p>
+
+<p>Por ejemplo, para comparar alumnos por su nombre tendremos que crear una clase especial que ejerza de “comparador de alumnos por nombre”:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.Comparator</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">ComparadorPorNombre</span> <span class="kd">implements</span> <span class="nc">Comparator</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">compare</span><span class="o">(</span><span class="nc">Alumno</span> <span class="n">a1</span><span class="o">,</span> <span class="nc">Alumno</span> <span class="n">a2</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">a1</span><span class="o">.</span><span class="na">getNombre</span><span class="o">().</span><span class="na">compareTo</span><span class="o">(</span><span class="n">a2</span><span class="o">.</span><span class="na">getNombre</span><span class="o">());</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Ahora podemos usar el nuevo comparador, por ejemplo, para ordenar una lista de alumnos por nombre:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">ArrayList</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">alumnos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+<span class="c1">// Aquí rellenaríamos el array con alumnos</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="k">new</span> <span class="nc">ComparadorPorNombre</span><span class="o">());</span>
+</code></pre></div></div>
+
+<p>Como ves, si método ArrayList.sort() recibe como parámetro un objeto de tipo “Comparador”, que implemente el interfaz Comparator, en lugar de un null, no usará el “método de ordenación natural” para ordenar, sino el objeto comparador pasado como parámetro.</p>
+
+<p>Si construiremos otras clases comparadoras (ComparadorPorEdad, ComparadorPorLongitudDelNombre o lo que sea), podemos ordenar nuestra lista por cualquier criterio:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="k">new</span> <span class="nc">ComparadorPorNombre</span><span class="o">());</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="k">new</span> <span class="nc">ComparadorPorEdad</span><span class="o">());</span>
+<span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="k">new</span> <span class="nc">ComparadorPorLongitudDelNombre</span><span class="o">());</span>
+</code></pre></div></div>
+
+<h3 id="755-comparadores-con-expresiones-lambda">7.5.5. Comparadores con expresiones lambda</h3>
+
+<p>Desde Java 8, se puede simplificar mucho el código de los comparadores gracias a las <strong>expresiones lambda</strong>.</p>
+
+<p>Un Comparator tradicional tiene este aspecto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="k">new</span> <span class="nc">Comparator</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;()</span> <span class="o">{</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">compare</span><span class="o">(</span><span class="nc">Alumno</span> <span class="n">a1</span><span class="o">,</span> <span class="nc">Alumno</span> <span class="n">a2</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">a1</span><span class="o">.</span><span class="na">getNombre</span><span class="o">().</span><span class="na">compareTo</span><span class="o">(</span><span class="n">a2</span><span class="o">.</span><span class="na">getNombre</span><span class="o">());</span>
+    <span class="o">}</span>
+<span class="o">});</span>
+</code></pre></div></div>
+
+<p>(Hemos usado una clase anónima en lugar de una clase con nombre)</p>
+
+<p>Pero Comparator&lt;Alumno&gt; no es más que un interface funcional con un solo método abstracto, compare(). Por lo tanto, puede resumirse en una expresión lambda:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(a1, a2) -&gt; a1.getNombre().compareTo(a2.getNombre())
+</code></pre></div></div>
+
+<p>Como el método sort() de un ArrayList espera un Comparator&lt;Alumno&gt;, podemos <strong>alimentarlo con la expresión lambda</strong> directamente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">((</span><span class="n">a1</span><span class="o">,</span> <span class="n">a2</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">a1</span><span class="o">.</span><span class="na">getNombre</span><span class="o">().</span><span class="na">compareTo</span><span class="o">(</span><span class="n">a2</span><span class="o">.</span><span class="na">getNombre</span><span class="o">()));</span>
+</code></pre></div></div>
+
+<h3 id="756-comparadores-con-comparing">7.5.6. Comparadores con comparing()</h3>
+
+<p>Hay una forma incluso más compacta que las expresiones lambda para comparar con Comparator: <strong>el método Comparator.comparing()</strong>.</p>
+
+<p>Este comparador es equivalente a la expresión lambda anterior:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">alumnos</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="nc">Comparator</span><span class="o">.</span><span class="na">comparing</span><span class="o">(</span><span class="nl">Alumno:</span><span class="o">:</span><span class="n">getNombre</span><span class="o">));</span>
+</code></pre></div></div>
+
+<p>Comparator.comparing(…) es un método de ayuda que recibe una función (lambda o referencia a método), extrae un valor de cada objeto y compara automáticamente esos valores.</p>
+
+<p>Por lo tanto, Alumno::getNombre es equivalente a la lambda (a) -&gt; a.getNombre(), es decir, que este código:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Comparator.comparing(Alumno::getNombre)
+</code></pre></div></div>
+
+<p>…significa literalmente: “Crea un comparador que compare alumnos usando su nombre”</p>
+
+<h3 id="757-un-ejemplo-completo">7.5.7. Un ejemplo completo</h3>
+
+<p>Vamos a ver, para terminar esta sección, un ejemplo más realista donde usamos ambos enfoques (Comparable y Comparator).</p>
+
+<p>Usaremos una clase <strong>Producto</strong>. El “orden natural” de los productos será el precio, y lo implementaremos con el interfaz Comparable. Pero también haremos ordenaciones adicionales por otros criterios usando Comparator con expresiones lambda y con comparing:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Producto</span> <span class="kd">implements</span> <span class="nc">Comparable</span><span class="o">&lt;</span><span class="nc">Producto</span><span class="o">&gt;</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">double</span> <span class="n">precio</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">stock</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Producto</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">double</span> <span class="n">precio</span><span class="o">,</span> <span class="kt">int</span> <span class="n">stock</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">precio</span> <span class="o">=</span> <span class="n">precio</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">stock</span> <span class="o">=</span> <span class="n">stock</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">double</span> <span class="nf">getPrecio</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">precio</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getStock</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">stock</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="c1">// Orden natural: por precio</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">compareTo</span><span class="o">(</span><span class="nc">Producto</span> <span class="n">otro</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="nc">Double</span><span class="o">.</span><span class="na">compare</span><span class="o">(</span><span class="k">this</span><span class="o">.</span><span class="na">precio</span><span class="o">,</span> <span class="n">otro</span><span class="o">.</span><span class="na">precio</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Observa ahora cómo comparamos productos en un programa que hace uso de la clase Producto, la ordena de forma “natural” (por precio) y de formas “no naturales” (por nombre y por stock descendente):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Producto</span><span class="o">&gt;</span> <span class="n">productos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+
+        <span class="n">productos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Teclado"</span><span class="o">,</span> <span class="mf">30.0</span><span class="o">,</span> <span class="mi">10</span><span class="o">));</span>
+        <span class="n">productos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Ratón"</span><span class="o">,</span> <span class="mf">15.0</span><span class="o">,</span> <span class="mi">50</span><span class="o">));</span>
+        <span class="n">productos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Monitor"</span><span class="o">,</span> <span class="mf">200.0</span><span class="o">,</span> <span class="mi">5</span><span class="o">));</span>
+
+        <span class="c1">// 1. Orden natural de la clase (por precio)</span>
+        <span class="nc">Collections</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="n">productos</span><span class="o">);</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Ordenados por precio:"</span><span class="o">);</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Producto</span> <span class="n">p</span> <span class="o">:</span> <span class="n">productos</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p</span><span class="o">.</span><span class="na">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" - "</span> <span class="o">+</span> <span class="n">p</span><span class="o">.</span><span class="na">getPrecio</span><span class="o">());</span>
+        <span class="o">}</span>
+
+        <span class="c1">// 2. Ordenamos por nombre usando lambdas</span>
+        <span class="n">productos</span><span class="o">.</span><span class="na">sort</span><span class="o">((</span><span class="n">p1</span><span class="o">,</span> <span class="n">p2</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">p1</span><span class="o">.</span><span class="na">getNombre</span><span class="o">().</span><span class="na">compareTo</span><span class="o">(</span><span class="n">p2</span><span class="o">.</span><span class="na">getNombre</span><span class="o">()));</span>
+        <span class="c1">// Expresión equivalente usando comparing():</span>
+        <span class="c1">// productos.sort(Comparator.comparing(Producto::getNombre));</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"\nOrdenados por nombre:"</span><span class="o">);</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Producto</span> <span class="n">p</span> <span class="o">:</span> <span class="n">productos</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p</span><span class="o">.</span><span class="na">getNombre</span><span class="o">());</span>
+        <span class="o">}</span>
+
+        <span class="c1">// 3. Orden por stock descendente</span>
+               <span class="n">productos</span><span class="o">.</span><span class="na">sort</span><span class="o">((</span><span class="n">p1</span><span class="o">,</span> <span class="n">p2</span><span class="o">)</span> <span class="o">-&gt;</span>
+                           <span class="nc">Integer</span><span class="o">.</span><span class="na">compare</span><span class="o">(</span><span class="n">p2</span><span class="o">.</span><span class="na">getStock</span><span class="o">(),</span> <span class="n">p1</span><span class="o">.</span><span class="na">getStock</span><span class="o">()));</span>
+        <span class="c1">// Expresión equivalente usando comparing():</span>
+        <span class="c1">// productos.sort(Comparator.comparing(Producto::getStock.reversed());</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Ordenados por stock descendente:"</span><span class="o">);</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Producto</span> <span class="n">p</span> <span class="o">:</span> <span class="n">productos</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p</span><span class="o">.</span><span class="na">getNombre</span><span class="o">()</span> <span class="o">+</span> <span class="s">" - "</span> <span class="o">+</span> <span class="n">p</span><span class="o">.</span><span class="na">getStock</span><span class="o">());</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+:ET

@@ -1,0 +1,396 @@
+I"��<h2 class="no_toc" id="74-expresiones-lambda-clases-anónimas-y-programación-funcional-con-java">7.4. Expresiones lambda, clases anónimas y programación funcional con Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#741-expresiones-lambda" id="markdown-toc-741-expresiones-lambda">7.4.1. Expresiones lambda</a></li>
+  <li><a href="#742-interfaces-funcionales-clases-anónimas" id="markdown-toc-742-interfaces-funcionales-clases-anónimas">7.4.2. Interfaces funcionales, clases anónimas</a></li>
+  <li><a href="#743-expresiones-lambda" id="markdown-toc-743-expresiones-lambda">7.4.3. Expresiones lambda</a></li>
+  <li><a href="#744-programación-funcional-con-java-y-streams" id="markdown-toc-744-programación-funcional-con-java-y-streams">7.4.4. Programación funcional con Java y Streams</a></li>
+  <li><a href="#745-el-api-streams" id="markdown-toc-745-el-api-streams">7.4.5. El API Streams</a></li>
+  <li><a href="#746-ventajas-e-inconvenientes-de-la-programación-funcional" id="markdown-toc-746-ventajas-e-inconvenientes-de-la-programación-funcional">7.4.6. Ventajas e inconvenientes de la programación funcional</a></li>
+</ul>
+
+<h3 id="741-expresiones-lambda">7.4.1. Expresiones lambda</h3>
+
+<p>Las <strong>expresiones lambda</strong> (a veces llamadas erróneamente <em>funciones lambda</em>), son una característica introducida en Java 8 que permite escribir funciones anónimas de forma concisa. Son una herramienta muy poderosa para simplificar el código y mejorar la legibilidad en ciertas circunstancias.</p>
+
+<p>Las expresiones lambda proporcionan <strong>características de programación funcional</strong> a Java. La programación funcional es un paradigma de programación que se basa en la ejecución de funciones ya existentes para resolver problemas en lugar de en la elaboración de algoritmos y en la interacción de objetos para resolver esos mismos problemas.</p>
+
+<p>Es decir, la programación funcional persigue que el programador indique <em>qué quiere</em> calcular en lugar de escribir <em>cómo</em> calcularlo.</p>
+
+<p>Este paradigma, que en realidad es muy antiguo (ya existía en la década de 1960 con el lenguaje Lisp), está de moda últimamente debido a la pujanza de lenguajes como JavaScript o Python, lenguajes multiparadigma que incorporan muchas características de programación funcional. Por eso, lenguajes más clásicos como PHP o Java se han subido al carro y han añadido también sus propias características de programación funcional: las expresiones lambda.</p>
+
+<p>No es nuestra intención impartir ahora un curso de programación funcional, pero vamos a mostrarte por encima qué es eso de las expresiones lambda. Fíjate en esta línea de código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">(</span><span class="n">x</span><span class="o">,</span> <span class="n">y</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>No parece Java, ¿verdad? Nadie lo diría, pero en esa línea se <strong>está declarando una función</strong>.</p>
+
+<p>Esta expresión lambda define una función sin nombre que toma dos números como entrada (x e y) y devuelve la suma de ambos. El código equivalente en programación imperativa clásica sería este:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">int</span> <span class="nf">sumar</span><span class="o">(</span><span class="kt">int</span> <span class="n">x</span><span class="o">,</span> <span class="kt">int</span> <span class="n">y</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span><span class="o">;</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Aquí tienes otro ejemplo de expresión lambda:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Ejemplo de expresión lambda: devuelve true si x es par</span>
+<span class="n">x</span> <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="o">;</span>
+<span class="c1">// El mismo ejemplo, escrito de forma tradicional</span>
+<span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">esPar</span><span class="o">(</span><span class="kt">int</span> <span class="n">x</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="o">(</span><span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Estas funciones, como cualquier otra función, pueden capturarse en una variable y usarse para lo que necesitemos:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="kt">boolean</span> <span class="n">b1</span> <span class="o">=</span> <span class="o">(</span><span class="n">x</span> <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="o">);</span>
+<span class="kt">boolean</span> <span class="n">b2</span> <span class="o">=</span> <span class="n">esPar</span><span class="o">(</span><span class="n">x</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">b1</span><span class="o">);</span>           <span class="c1">// Imprime “false”</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">b2</span><span class="o">);</span>           <span class="c1">// Imprime “false”</span>
+
+<span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">esPar</span><span class="o">(</span><span class="kt">int</span> <span class="n">x</span><span class="o">)</span> <span class="o">{</span>
+    <span class="k">return</span> <span class="o">(</span><span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="742-interfaces-funcionales-clases-anónimas">7.4.2. Interfaces funcionales, clases anónimas</h3>
+
+<p>Te voy a contar un secreto: <strong>en realidad, Java no hace programación funcional, solo la simula</strong> (chssst, no se lo digas a nadie).</p>
+
+<p>Es decir, cuando usamos una expresión lambda, <em>parece</em> que estamos escribiendo programación funcional, pero, por debajo, Java está instanciando un objeto de una clase, que es lo único que sabe hacer.</p>
+
+<p>El secreto de Java para hacernos creer lo que no es se llama <em>interface funcional</em>. Un <strong>interface funcional</strong> en Java es un tipo especial de interface caracterizado porque solo tiene un método abstracto. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@FunctionalInterface</span>
+<span class="kd">interface</span> <span class="nc">Operacion</span> <span class="o">{</span>
+    <span class="kt">double</span> <span class="nf">calcular</span><span class="o">(</span><span class="kt">double</span> <span class="n">a</span><span class="o">,</span> <span class="kt">double</span> <span class="n">b</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>(La anotación <strong>@FuncionalInterface</strong>, por cierto, no es obligatoria, pero ayuda a que el compilador nos diga si estamos definiendo un interface funcional correcto, esto es, con un solo método abstracto).</p>
+
+<p>Este interface funcional que hemos declarado (Operacion) puede implementarse ahora desde una clase tradicional de Java, por ejemplo la siguiente clase Suma:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Suma</span> <span class="kd">implements</span> <span class="nc">Operacion</span> <span class="o">{</span>
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">double</span> <span class="nf">calcular</span><span class="o">(</span><span class="kt">double</span> <span class="n">a</span><span class="o">,</span> <span class="kt">double</span> <span class="n">b</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Una vez implementado el interface en la clase Suma, podemos proceder como con cualquier otra clase:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Operacion</span> <span class="n">miSuma</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Suma</span><span class="o">();</span> <span class="c1">// Usamos una variable de tipo Operacion</span>
+<span class="kt">int</span> <span class="n">suma</span> <span class="o">=</span> <span class="n">miSuma</span><span class="o">.</span><span class="na">calcular</span><span class="o">(</span><span class="mi">5</span><span class="o">,</span> <span class="mi">3</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"La suma de 5 + 3 es "</span> <span class="o">+</span> <span class="n">suma</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Pero existe una forma alternativa de implementar el interface funcional: con una <strong>clase anónima</strong>, esto es, una clase sin nombre que se define en el mismo momento de implementar el interface. Obsérvalo en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Operacion</span> <span class="n">sumaAnonima</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Operacion</span><span class="o">()</span> <span class="o">{</span>
+  <span class="nd">@Override</span>
+  <span class="kd">public</span> <span class="kt">double</span> <span class="nf">calcular</span><span class="o">(</span><span class="kt">double</span> <span class="n">a</span><span class="o">,</span> <span class="kt">double</span> <span class="n">b</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">;</span>
+  <span class="o">}</span>
+<span class="o">};</span>
+<span class="kt">int</span> <span class="n">suma</span> <span class="o">=</span> <span class="n">sumaAnonima</span><span class="o">.</span><span class="na">calcular</span><span class="o">(</span><span class="mi">5</span><span class="o">,</span><span class="mi">3</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"La suma de 5 + 3 es "</span> <span class="o">+</span> <span class="n">suma</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Esto no representa, en principio, ninguna mejora: solo hemos escrito el código de la clase Suma en otro sitio y hemos prescindido de su nombre. Lo que necesitamos para que todo esto resulte en una reducción notable de código es la expresión lambda.</p>
+
+<h3 id="743-expresiones-lambda">7.4.3. Expresiones lambda</h3>
+
+<p>Una expresión lambda no es más que <strong>una clase anónima escrita de forma superresumida</strong>.</p>
+
+<p>Observa bien la clase anónima que hemos definido más arriba para implementar el interface funcional Operación. ¿Lo tienes? Pues ahora compáralo con el siguiente código, que es otra implementación 100% equivalente, pero donde nos ahorramos volver a escribir el nombre del método (calcular()), el “new” de creación de la clase y, en realidad, casi todo el código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Operacion</span> <span class="n">sumaLambda</span> <span class="o">=</span> <span class="o">(</span><span class="n">a</span><span class="o">,</span> <span class="n">b</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">suma</span> <span class="o">=</span> <span class="n">sumaLambda</span><span class="o">.</span><span class="na">cacular</span><span class="o">(</span><span class="n">a</span><span class="o">,</span> <span class="n">b</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"La suma de 5 + 3 es "</span> <span class="o">+</span> <span class="n">suma</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>¡En la primera línea ya lo hemos hecho todo! Hemos prescindido de gran parte del código de creación de la clase anónima para hacer lo mismo: implementar el método calcular() (el único método abstracto) del interface Operacion.</p>
+
+<p>Y esta es, en fin, la forma que tiene Java de “simular” la programación funcional: implementando interfaces funcionales, esto es, interfaces con un solo método. El resultado es bastante parecido al de un lenguaje funcional real.</p>
+
+<h4 id="interfaces-funcionales-predefinidas-en-java">Interfaces funcionales predefinidas en Java</h4>
+
+<p>Java ya incluye muchas interfaces funcionales listas para usar en el paquete <code class="language-plaintext highlighter-rouge">java.util.function</code>. Las más comunes son:</p>
+
+<ul>
+  <li><a href="https://docs.oracle.com/javase/8/docs/api/java/util/function/Predicate.html"><code class="language-plaintext highlighter-rouge">Predicate&lt;T&gt;</code></a>: su método <code class="language-plaintext highlighter-rouge">test</code> recibe un valor y devuelve un booleano. Puede ser muy útil para filtrar datos.</li>
+  <li><a href="https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html"><code class="language-plaintext highlighter-rouge">Consumer&lt;T&gt;</code></a>: su método <code class="language-plaintext highlighter-rouge">accept</code> recibe un valor y no devuelve nada. Es habitual a la hora de imprimir.</li>
+  <li><a href="https://docs.oracle.com/javase/8/docs/api/java/util/function/Function.html"><code class="language-plaintext highlighter-rouge">Function&lt;T, R&gt;</code></a>: usa el método <code class="language-plaintext highlighter-rouge">apply</code>, que recibe un valor de tipo T y devuelve un resultado de tipo R.</li>
+  <li><a href="https://docs.oracle.com/javase/8/docs/api/java/util/function/Supplier.html"><code class="language-plaintext highlighter-rouge">Supplier&lt;T&gt;</code></a>: su método <code class="language-plaintext highlighter-rouge">get</code> no recibe nada y devuelve un valor de tipo T.</li>
+</ul>
+
+<p>¡Y hay <a href="https://docs.oracle.com/javase/8/docs/api/java/util/function/package-summary.html"><strong>muchas más</strong></a>!</p>
+
+<p>Veamoslas en acción en el siguiente ejemplo, donde se define la clase Alumno, se crea una lista de objetos de ese tipo y luego se aplican una serie de reglas definidas mediante interfaces funcionales:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.ArrayList</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.List</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.function.Consumer</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.function.Function</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.function.Predicate</span><span class="o">;</span>
+
+<span class="kd">class</span> <span class="nc">Alumno</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kt">double</span> <span class="n">nota</span><span class="o">;</span>
+
+    <span class="nc">Alumno</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">double</span> <span class="n">nota</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nota</span> <span class="o">=</span> <span class="n">nota</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nombre</span> <span class="o">+</span> <span class="s">" (Nota: "</span> <span class="o">+</span> <span class="n">nota</span> <span class="o">+</span> <span class="s">")"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Generamos valores aleatorios</span>
+        <span class="nc">Supplier</span><span class="o">&lt;</span><span class="nc">Double</span><span class="o">&gt;</span> <span class="n">nota</span> <span class="o">=</span> <span class="o">()</span> <span class="o">-&gt;</span>
+                <span class="o">(</span><span class="k">new</span> <span class="nc">Random</span><span class="o">()).</span><span class="na">nextDouble</span><span class="o">(</span><span class="mi">0</span><span class="o">,</span> <span class="mf">10.000001</span><span class="o">);</span>
+
+        <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">listaAlumnos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+        <span class="n">listaAlumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Ana"</span><span class="o">,</span> <span class="n">nota</span><span class="o">.</span><span class="na">get</span><span class="o">()));</span>
+        <span class="n">listaAlumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Pedro"</span><span class="o">,</span> <span class="n">nota</span><span class="o">.</span><span class="na">get</span><span class="o">()));</span>
+        <span class="n">listaAlumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Luc�a"</span><span class="o">,</span> <span class="n">nota</span><span class="o">.</span><span class="na">get</span><span class="o">()));</span>
+        <span class="n">listaAlumnos</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Alumno</span><span class="o">(</span><span class="s">"Juan"</span><span class="o">,</span> <span class="n">nota</span><span class="o">.</span><span class="na">get</span><span class="o">()));</span>
+
+
+        <span class="c1">// Definimos las Interfaces Funcionales con lambdas</span>
+        <span class="c1">// Predicate: ¿Tiene un sobresaliente (&gt;= 9)?</span>
+        <span class="nc">Predicate</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">esSobresaliente</span> <span class="o">=</span> <span class="n">a</span> <span class="o">-&gt;</span> <span class="n">a</span><span class="o">.</span><span class="na">nota</span> <span class="o">&gt;=</span> <span class="mf">9.0</span><span class="o">;</span>
+
+        <span class="c1">// Function: dado un alumno, devuelve solo su nombre en mayúsculas</span>
+        <span class="nc">Function</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">obtenerNombreMayusculas</span> <span class="o">=</span>
+            <span class="n">a</span> <span class="o">-&gt;</span> <span class="n">a</span><span class="o">.</span><span class="na">nombre</span><span class="o">.</span><span class="na">toUpperCase</span><span class="o">();</span>
+
+        <span class="c1">// Consumer: simplemente imprime un String</span>
+        <span class="nc">Consumer</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">imprimir</span> <span class="o">=</span>
+            <span class="n">s</span> <span class="o">-&gt;</span> <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Candidato Premiado: "</span> <span class="o">+</span> <span class="n">s</span><span class="o">);</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"--- Alumnos con Mención de Honor ---"</span><span class="o">);</span>
+        <span class="n">procesarAlumnos</span><span class="o">(</span>
+            <span class="n">listaAlumnos</span><span class="o">,</span>
+            <span class="n">esSobresaliente</span><span class="o">,</span>
+            <span class="n">obtenerNombreMayusculas</span><span class="o">,</span>
+            <span class="n">imprimir</span>
+        <span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="cm">/**
+     * Método genérico que utiliza interfaces funcionales para
+     * procesar datos.
+     */</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">procesarAlumnos</span><span class="o">(</span>
+            <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">alumnos</span><span class="o">,</span>
+            <span class="nc">Predicate</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">&gt;</span> <span class="n">filtro</span><span class="o">,</span>
+            <span class="nc">Function</span><span class="o">&lt;</span><span class="nc">Alumno</span><span class="o">,</span> <span class="nc">String</span><span class="o">&gt;</span> <span class="n">transformador</span><span class="o">,</span>
+            <span class="nc">Consumer</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">accion</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Alumno</span> <span class="n">a</span> <span class="o">:</span> <span class="n">alumnos</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">if</span> <span class="o">(</span><span class="n">filtro</span><span class="o">.</span><span class="na">test</span><span class="o">(</span><span class="n">a</span><span class="o">))</span> <span class="o">{</span>
+                <span class="nc">String</span> <span class="n">resultado</span> <span class="o">=</span> <span class="n">transformador</span><span class="o">.</span><span class="na">apply</span><span class="o">(</span><span class="n">a</span><span class="o">);</span>
+
+                <span class="n">accion</span><span class="o">.</span><span class="na">accept</span><span class="o">(</span><span class="n">resultado</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En el código vemos cómo lanzamos los métodos de cada interfaz funcional (<code class="language-plaintext highlighter-rouge">get</code>, <code class="language-plaintext highlighter-rouge">test</code>, <code class="language-plaintext highlighter-rouge">apply</code> y <code class="language-plaintext highlighter-rouge">accept</code>), que ejecutarán las funcionalidades que hemos definido en las expresiones lambda.</p>
+
+<p>Esto hace que nuestro código sea más modular, de forma que si mañana queremos filtrar por edad en lugar de por nota, <strong>sólo cambiamos la expresión lambda</strong>, dejando intacta la lógica del programa.</p>
+
+<h3 id="744-programación-funcional-con-java-y-streams">7.4.4. Programación funcional con Java y Streams</h3>
+
+<p>Las expresiones lambda se usan mucho en Java combinadas con el <strong>API Streams</strong>. Este API se usa para convertir una colección (típicamente, un List) en un flujo de datos que pueden procesarse con muchos métodos funcionales predefinidos.</p>
+
+<p>Mira estos ejemplos antes de que entremos en detalles sobre el API Streams:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">Integer</span><span class="o">&gt;</span> <span class="n">numeros</span> <span class="o">=</span> <span class="nc">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span><span class="mi">1</span><span class="o">,</span> <span class="mi">2</span><span class="o">,</span> <span class="mi">3</span><span class="o">,</span> <span class="mi">4</span><span class="o">,</span> <span class="mi">5</span><span class="o">);</span>
+<span class="kt">int</span> <span class="n">suma</span> <span class="o">=</span> <span class="n">numeros</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                <span class="o">.</span><span class="na">filter</span><span class="o">(</span><span class="n">x</span> <span class="o">-&gt;</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">sum</span><span class="o">();</span>
+
+<span class="c1">// Imprime "Suma de números pares: 6"</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Suma de números pares: "</span> <span class="o">+</span> <span class="n">suma</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>En este ejemplo, se usa una expresión lambda para filtrar los números pares de una lista y luego se calcula la suma de los números pares.</p>
+
+<p>Esos métodos que ves ahí, como filter() o sum(), son métodos del API Streams de Java, pensado específicamente para procesar colecciones de manera funcional.</p>
+
+<p>Quizá se comprenda mejor cómo trabaja esto de la programación funcional con un ejemplo que compare este paradigma con la programación orientada a objetos convencional. Observa el siguiente código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">FiltroNombres</span> <span class="o">{</span>
+
+  <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">filtrar</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">nombres</span><span class="o">,</span> <span class="nc">String</span> <span class="n">filtro</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">nombresFiltrados</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+    <span class="k">for</span> <span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span> <span class="o">:</span> <span class="n">nombres</span><span class="o">)</span> <span class="o">{</span>
+      <span class="k">if</span> <span class="o">(</span><span class="n">nombre</span><span class="o">.</span><span class="na">startsWith</span><span class="o">(</span><span class="n">filtro</span><span class="o">))</span> <span class="o">{</span>
+        <span class="n">nombresFiltrados</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+    <span class="k">return</span> <span class="n">nombresFiltrados</span><span class="o">;</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Se trata de una clase, FiltroNombres, con un método filtrar() que recibe una lista de nombres y un String que funciona como filtro. Después, toma la lista de nombres y la recorre para buscar todos los nombres que comienzan por el String que actúa como filtro. Los nombres que cumplen la condición son añadidos a otra lista, que es la que el método devuelve.</p>
+
+<p>Aquí tienes la versión funcional del mismo algoritmo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">static</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">filtrarNombres</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">nombres</span><span class="o">,</span> <span class="nc">String</span> <span class="n">filtro</span><span class="o">)</span> <span class="o">{</span>
+  <span class="k">return</span> <span class="n">nombres</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+      <span class="o">.</span><span class="na">filter</span><span class="o">(</span><span class="n">nombre</span> <span class="o">-&gt;</span> <span class="n">nombre</span><span class="o">.</span><span class="na">startsWith</span><span class="o">(</span><span class="n">filtro</span><span class="o">))</span>
+      <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Como puedes ver, el código es más compacto y se limita a invocar en el orden adecuado a otros métodos que ya existen. No necesitamos iterar sobre la colección, porque los Streams iteran automáticamente, y no necesitamos plantear el if de forma imperativa, porque filter() trabaja con una expresión lambda.</p>
+
+<h3 id="745-el-api-streams">7.4.5. El API Streams</h3>
+
+<p>El API Streams de Java. como acabamos de ver, permite trabajar de forma funcional con colecciones de datos, como, por ejemplo, arrays de todo tipo.</p>
+
+<p>De hecho, las operaciones con arrays son tan frecuentes, que se prestan mucho a usar programación funcional con ellas. ¿No es cierto que has recorrido muchas veces un array desde el principio hasta el final, aplicando alguna operación repetitiva a todos los elementos?</p>
+
+<p>Esto de usar siempre un algoritmo similar (como el recorrido de un array) para resolver muchos problemas distintos se denomina <strong>patrón de software</strong>. Y los patrones de software pueden implementarse en métodos de la API para poder reutilizarlos sin tener que escribir sus algoritmos una y otra vez. Y así, de forma bastante natural, aterrizamos en la programación funcional.</p>
+
+<p>Los métodos del API Streams se dividen en <strong>intermedios</strong> y <strong>terminales</strong>. Los intermedios no lanzan el proceso todavía, sino que permiten ir acumulando operaciones sobre la colección, hasta que se invoca un método terminal, que lanza el proceso, devuelve el resultado y cerra el Stream.</p>
+
+<p><strong>Algunos métodos intermedios</strong> habituales son:</p>
+
+<ul>
+  <li><strong>filter()</strong>: filtra (selecciona) los elementos del stream que cumplen una condición.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">filtered</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                            <span class="o">.</span><span class="na">filter</span><span class="o">(</span><span class="n">s</span> <span class="o">-&gt;</span> <span class="n">s</span><span class="o">.</span><span class="na">startsWith</span><span class="o">(</span><span class="s">"A"</span><span class="o">))</span>
+                            <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>map():</strong> transforma cada elemento del stream.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">upperCaseList</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                                 <span class="o">.</span><span class="na">map</span><span class="o">(</span><span class="nl">String:</span><span class="o">:</span><span class="n">toUpperCase</span><span class="o">)</span>
+                                 <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>distinct()</strong>: elimina los duplicados (usará el método equals() para determinar qué elementos del stream son iguales)</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">distinctElements</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                                    <span class="o">.</span><span class="na">distinct</span><span class="o">()</span>
+                                    <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>sorted()</strong>: ordena los datos. Puede indicarse el tipo de ordenación usando un método de la clase Comparator.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">sortedList</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                              <span class="o">.</span><span class="na">sorted</span><span class="o">()</span>
+                              <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+</code></pre></div></div>
+
+<p>Algunos <strong>métodos terminales</strong> habituales son:</p>
+
+<ul>
+  <li><strong>forEach()</strong>: realiza la acción o acciones especificadas para cada elemento del stream.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">forEach</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">::</span><span class="n">println</span><span class="o">);</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>collect()</strong>: transforma los elementos en una colección u otro tipo de resultado.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">collectedList</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">()</span>
+                                 <span class="o">.</span><span class="na">collect</span><span class="o">(</span><span class="nc">Collectors</span><span class="o">.</span><span class="na">toList</span><span class="o">());</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>toArray()</strong>: transforma los elementos en un array.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span><span class="o">[]</span> <span class="n">array</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">toArray</span><span class="o">(</span><span class="nc">String</span><span class="o">[]::</span><span class="k">new</span><span class="o">);</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>reduce()</strong>: reduce los elementos a un único valor.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">reduced</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">reduce</span><span class="o">((</span><span class="n">s1</span><span class="o">,</span> <span class="n">s2</span><span class="o">)</span> <span class="o">-&gt;</span> <span class="n">s1</span> <span class="o">+</span> <span class="s">", "</span> <span class="o">+</span> <span class="n">s2</span><span class="o">);</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>max() y min()</strong>: devuelve el máximo o el mínimo de entre los elementos del stream. Se puede indicar el mecanismo de comparación.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">min</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">min</span><span class="o">(</span><span class="nc">Comparator</span><span class="o">.</span><span class="na">naturalOrder</span><span class="o">());</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>count()</strong>: cuenta el número de elementos del stream.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">long</span> <span class="n">count</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">count</span><span class="o">();</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>anyMatch(), allMatch(), noneMatch()</strong>: Verifica si algún, todos o ningún elemento del stream cumple con el predicado dado.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">boolean</span> <span class="n">anyMatch</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">anyMatch</span><span class="o">(</span><span class="n">s</span> <span class="o">-&gt;</span> <span class="n">s</span><span class="o">.</span><span class="na">startsWith</span><span class="o">(</span><span class="s">"A"</span><span class="o">));</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>findFirst()</strong>: Devuelve el primer elemento del stream.</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">first</span> <span class="o">=</span> <span class="n">list</span><span class="o">.</span><span class="na">stream</span><span class="o">().</span><span class="na">findFirst</span><span class="o">();</span>
+</code></pre></div></div>
+
+<h3 id="746-ventajas-e-inconvenientes-de-la-programación-funcional">7.4.6. Ventajas e inconvenientes de la programación funcional</h3>
+
+<p>Con estos sencillos ejemplos es posible que ya te hayas imaginado algunas de las <strong>ventajas</strong> de las expresiones lambda:</p>
+
+<ul>
+  <li><strong>Código más compacto</strong>: Permiten escribir, en teoría, código más conciso y fácil de leer.</li>
+  <li><strong>Flexibilidad</strong>: Se pueden usar en una variedad de contextos donde se hayan identificado patrones de software, como colecciones, streams y programación reactiva.</li>
+  <li><strong>Menos efectos laterales</strong>: el código funcional es más “cerrado” sobre sí mismo, lo que implica que es más difícil que un error en otra parte del programa pueda afectar a este código.</li>
+  <li><strong>Eficacia</strong>: Una vez que se controla este paradigma de programación, el desarrollo es más rápido y el tiempo de depuración se reduce.</li>
+</ul>
+
+<p>Como todo en esta vida, las expresiones lambda también tienen sus <strong>inconvenientes</strong>:</p>
+
+<ul>
+  <li><strong>Dificultad de depuración</strong>: Cuando algo falla, puede ser más difícil depurar el código funcional, precisamente porque es muy compacto.</li>
+  <li><strong>Peor rendimiento</strong>: Parece ser que, en Java, el rendimiento del código funcional es algo peor que el del código tradicional. En otros lenguajes no tiene por qué ocurrir esto.</li>
+  <li><strong>Curva de aprendizaje</strong>: Se requiere un poco de tiempo para familiarizarse con la sintaxis de la programación funcional.</li>
+</ul>
+
+<p>Por último, tengo que decirte que las expresiones lambda y el API Streams no son la única característica de programación funcional que tiene Java. Desde la versión 8 en adelante, han ido apareciendo otros componentes de Java en la librería estándar que proporcionan muchas posibilidades para utilizar este paradigma de programación dentro de Java.</p>
+
+<p>Sin embargo, eso no convierte a Java en un lenguaje de programación funcional, sino que más bien se trata de parches que han conferido ciertas características funcionales a un lenguaje orientado a objetos. En cambio, hay otros lenguajes, como Python o Javascript, que, sin ser puramente funcionales, han integrado mejor el paradigma funcional en la propia naturaleza del lenguaje.</p>
+
+<p>Por último, debes saber que hay lenguajes de programación 100% funcionales, como Haskell o Erlang (muy usado en programación concurrente y en telecomunicaciones).</p>
+:ET

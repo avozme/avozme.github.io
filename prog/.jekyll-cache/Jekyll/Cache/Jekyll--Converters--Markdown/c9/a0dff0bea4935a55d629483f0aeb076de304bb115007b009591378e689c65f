@@ -1,0 +1,176 @@
+I"�T<h2 class="no_toc" id="96-buenas-prácticas-de-programación-con-ficheros">9.6. Buenas prácticas de programación con ficheros</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#961-try-with-resources" id="markdown-toc-961-try-with-resources">9.6.1. try-with-resources</a></li>
+  <li><a href="#962-manejo-de-excepciones-de-es" id="markdown-toc-962-manejo-de-excepciones-de-es">9.6.2. Manejo de excepciones de E/S</a></li>
+  <li><a href="#963-codificación-de-caracteres-sin-problemas" id="markdown-toc-963-codificación-de-caracteres-sin-problemas">9.6.3. Codificación de caracteres sin problemas</a></li>
+  <li><a href="#bloque-i-archivos-de-texto----1" id="markdown-toc-bloque-i-archivos-de-texto----1">BLOQUE I: ARCHIVOS DE TEXTO    1</a></li>
+  <li><a href="#bloque-ii-archivos-binarios-secuenciales----5" id="markdown-toc-bloque-ii-archivos-binarios-secuenciales----5">BLOQUE II: ARCHIVOS BINARIOS SECUENCIALES    5</a></li>
+  <li><a href="#bloque-iii-archivos-binarios-de-acceso-directo----6" id="markdown-toc-bloque-iii-archivos-binarios-de-acceso-directo----6">BLOQUE III: ARCHIVOS BINARIOS DE ACCESO DIRECTO    6</a></li>
+</ul>
+
+<p>Trabajar con archivos en Java puede parecer sencillo al principio: abrir, leer, escribir y cerrar. Sin embargo, en cuanto los proyectos crecen, surgen <strong>problemas sutiles</strong> que pueden causar errores difíciles de detectar, como archivos bloqueados, pérdidas de datos, fugas de memoria o problemas de codificación de caracteres.</p>
+
+<p>Esta sección reunimos un conjunto de buenas prácticas modernas que nos permiten:</p>
+
+<ul>
+  <li>Manejar archivos y directorios de manera segura y confiable.</li>
+  <li>Evitar errores comunes al leer y escribir datos.</li>
+  <li>Escribir código claro, limpio y fácil de mantener, tanto con NIO2 y como con la API clásica (java.io).</li>
+</ul>
+
+<h3 id="961-try-with-resources">9.6.1. try-with-resources</h3>
+
+<p>Uno de los problemas más comunes al trabajar con archivos en Java —ya sea con la API clásica (java.io) o con NIO2— es <strong>olvidar cerrar los recursos</strong> después de usarlos.</p>
+
+<p>Un recurso puede ser un archivo, un flujo de lectura/escritura o cualquier objeto que consuma recursos del sistema, como una conexión con una base de datos. ¡Si no los cerramos correctamente, podemos encontrarnos con archivos bloqueados, fugas de memoria o comportamientos imprevisibles en nuestra aplicación!</p>
+
+<p>Para resolver esto de forma elegante y segura, Java introdujo el mecanismo llamado <strong>try-with-resources</strong>, disponible desde Java 7. Este mecanismo permite <strong>abrir recursos dentro de un bloque try</strong> y garantiza que se cierren automáticamente al finalizar el bloque, incluso si ocurre una excepción durante la operación.</p>
+
+<p>La sintaxis de try-with-resources es muy sencilla. Supongamos que queremos leer un archivo con BufferedReader y Files:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedReader</span> <span class="n">reader</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedReader</span><span class="o">(</span><span class="n">ruta</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">linea</span><span class="o">;</span>
+    <span class="k">while</span> <span class="o">((</span><span class="n">linea</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">readLine</span><span class="o">())</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">linea</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error al leer el archivo: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En este ejemplo:</p>
+
+<ul>
+  <li>El recurso reader <strong>se abre dentro de los paréntesis del try</strong>.</li>
+  <li>Cuando el bloque try termina, el recurso <strong>se cierra automáticamente</strong>, incluso si ocurre una excepción dentro del bloque.</li>
+  <li><strong>¡No necesitamos llamar a reader.close() manualmente!</strong> Esto reduce errores y hace el código más limpio.</li>
+</ul>
+
+<p>Se pueden abrir varios recursos a la vez a la vez en un bloque try, separándolos con punto y coma. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">(</span><span class="nc">BufferedReader</span> <span class="n">reader</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedReader</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"clientes1.txt"</span><span class="o">));</span>
+     <span class="nc">BufferedWriter</span> <span class="n">writer</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedWriter</span><span class="o">(</span><span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"clientes2.txt"</span><span class="o">)))</span> <span class="o">{</span>
+   <span class="o">...</span><span class="na">etc</span><span class="o">...</span>
+</code></pre></div></div>
+
+<h3 id="962-manejo-de-excepciones-de-es">9.6.2. Manejo de excepciones de E/S</h3>
+
+<p><strong>Trabajar con archivos siempre implica incertidumbre</strong>. Los potenciales errores de ejecución son casi infinitos: el archivo puede no existir, estar bloqueado por otro proceso, el disco puede estar lleno o puede haber problemas de permisos.</p>
+
+<p>Por eso, en todas las operaciones de entrada/salida pueden lanzar excepciones. Aprender a manejarlas correctamente es clave para escribir programas robustos y evitar fallos inesperados.</p>
+
+<p>Las excepciones más comunes al trabajar con archivos (tanto en NIO2 como en java.io) son:</p>
+
+<ul>
+  <li><strong>IOException</strong>: la más general. Indica que ha ocurrido un problema de entrada/salida, como fallo al leer o escribir un archivo.</li>
+  <li><strong>FileNotFoundException</strong>: se lanza cuando intentamos acceder a un archivo que no existe (más común en java.io).</li>
+  <li><strong>AccessDeniedException</strong>: ocurre cuando el programa no tiene permisos para leer, escribir o borrar un archivo o directorio.</li>
+  <li><strong>NoSuchFileException</strong>: cuando el archivo o directorio que queremos manipular no existe (NIO2).</li>
+  <li><strong>FileAlreadyExistsException</strong>: cuando intentamos crear un archivo o directorio que ya existe y no hemos indicado que se sobrescriba.</li>
+</ul>
+
+<p>En cuanto a las mejores estrategias para manejar las excepciones de E/S, podemos mencionar las siguientes:</p>
+
+<p><strong>1. Capturar primero las excepciones específicas.</strong> Siempre es recomendable capturar primero las excepciones más específicas y luego las más generales:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+
+<span class="k">try</span> <span class="o">{</span>
+    <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">lineas</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">readAllLines</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+    <span class="n">lineas</span><span class="o">.</span><span class="na">forEach</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">::</span><span class="n">println</span><span class="o">);</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">NoSuchFileException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El archivo no existe: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getFile</span><span class="o">());</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">AccessDeniedException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"No se tiene permiso para acceder al archivo: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getFile</span><span class="o">());</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error de E/S: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Capturar excepciones específicas en primer lugar nos permite dar mensajes claros al usuario o tomar decisiones distintas según el error.</p>
+
+<p><strong>2. Usar try-with-resources</strong>. Ya hemos mencionado antes que el código queda más claro y se garantiza que los recursos se cierran. ¡Todo son ventajas!</p>
+
+<p><strong>3. Propagar excepciones.</strong> En algunos casos no es conveniente manejar la excepción en el mismo método; podemos propagarla al método que llama, usando throws. Esto es útil en <strong>aplicaciones grandes</strong>, donde el manejo de errores se centraliza en un nivel superior de la aplicación.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">leerArchivo</span><span class="o">(</span><span class="nc">Path</span> <span class="n">ruta</span><span class="o">)</span> <span class="kd">throws</span> <span class="nc">IOException</span> <span class="o">{</span>
+    <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">lineas</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">readAllLines</span><span class="o">(</span><span class="n">ruta</span><span class="o">);</span>
+    <span class="n">lineas</span><span class="o">.</span><span class="na">forEach</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">::</span><span class="n">println</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>4. Ofrecer mensajes claros y precisos al usuario</strong> cuando ocurre un error. El típico e.printStackTrace() está bien durante el desarrollo, pero no es útil para el usuario final. Y siempre hay que procurar que el programa se recupere del error y continúe ejecutándose.</p>
+
+<h3 id="963-codificación-de-caracteres-sin-problemas">9.6.3. Codificación de caracteres sin problemas</h3>
+
+<p>Cuando trabajamos con <strong>archivos de texto</strong>, uno de los <strong>problemas más frecuentes y difíciles de detectar</strong> proviene de la <strong>codificación de caracteres</strong>.</p>
+
+<p>Si el programa lee o escribe un archivo usando una codificación distinta a la que fue guardado, nos encontraremos con caracteres extraños, símbolos raros o errores de lectura. Por eso, la recomendación actual es <strong>usar UTF-8</strong> siempre que sea posible.</p>
+
+<p>Con NIO2 es fácil el trabajo con codificaciones. Al crear un BufferedReader o BufferedWriter a partir de un Path, podemos especificar explícitamente la codificación:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Path</span> <span class="n">ruta</span> <span class="o">=</span> <span class="nc">Paths</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">);</span>
+
+<span class="c1">// Lectura en UTF-8</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedReader</span> <span class="n">reader</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedReader</span><span class="o">(</span><span class="n">ruta</span><span class="o">,</span> <span class="nc">StandardCharsets</span><span class="o">.</span><span class="na">UTF_8</span><span class="o">))</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">linea</span><span class="o">;</span>
+    <span class="k">while</span> <span class="o">((</span><span class="n">linea</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">readLine</span><span class="o">())</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">linea</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error leyendo el archivo: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+
+
+<span class="c1">// Escritura en UTF-8</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedWriter</span> <span class="n">writer</span> <span class="o">=</span> <span class="nc">Files</span><span class="o">.</span><span class="na">newBufferedWriter</span><span class="o">(</span><span class="n">ruta</span><span class="o">,</span> <span class="nc">StandardCharsets</span><span class="o">.</span><span class="na">UTF_8</span><span class="o">))</span> <span class="o">{</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"José\n"</span><span class="o">);</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"Marta\n"</span><span class="o">);</span>
+<span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">err</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error escribiendo el archivo: "</span> <span class="o">+</span> <span class="n">e</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Con java.io, se puede hacer algo parecido si usamos la secuencia <strong>InputStreamReader</strong> → <strong>FileInputStream</strong> → <strong>BufferedReader</strong> para leer y la secuencia  <strong>OutputStreamReader</strong> → <strong>FileOutputStream</strong> → <strong>BufferedWriter</strong> para escribir, como en este ejemplo. Es un poco más engorroso que con NIO2, pero funciona:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Lectura en UTF-8</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedReader</span> <span class="n">reader</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">BufferedReader</span><span class="o">(</span>
+         <span class="k">new</span> <span class="nf">InputStreamReader</span><span class="o">(</span><span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">),</span>
+                                   <span class="nc">StandardCharsets</span><span class="o">.</span><span class="na">UTF_8</span><span class="o">)))</span> <span class="o">{</span>
+    <span class="nc">String</span> <span class="n">linea</span><span class="o">;</span>
+    <span class="k">while</span> <span class="o">((</span><span class="n">linea</span> <span class="o">=</span> <span class="n">reader</span><span class="o">.</span><span class="na">readLine</span><span class="o">())</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">linea</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="c1">// Escritura en UTF-8</span>
+<span class="k">try</span> <span class="o">(</span><span class="nc">BufferedWriter</span> <span class="n">writer</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">BufferedWriter</span><span class="o">(</span>
+         <span class="k">new</span> <span class="nf">OutputStreamWriter</span><span class="o">(</span><span class="k">new</span> <span class="nc">FileOutputStream</span><span class="o">(</span><span class="s">"datos/clientes.txt"</span><span class="o">),</span>
+                                    <span class="nc">StandardCharsets</span><span class="o">.</span><span class="na">UTF_8</span><span class="o">)))</span> <span class="o">{</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"José\n"</span><span class="o">);</span>
+    <span class="n">writer</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="s">"Marta\n"</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En cambio, estas clases de java.io no codifican bien los caracteres:</p>
+
+<ul>
+  <li><strong>FileReader y FileWriter</strong>: con ellas no tienes <strong>ningún control sobre la codificación</strong> de caracteres (usará la codificación establecida por el sistema operativo y la configuración de Java). Si el archivo contiene acentos o caracteres especiales, puedes encontrarte con sorpresas desagradables.</li>
+  <li><strong>RandomAccessFile</strong> es aún más rara, pues mezcla un montón de cosas en la misma clase: puede escribir UTF-8, pero es <strong>un UTF-8 peculiar</strong> que solo entiende RandomAccessFile (porque añade la longitud del texto antes de escribirlo). También puede leer/escribir Strings con readLine()/writeBytes(), pero en tal caso usa la codificación <strong>UTF-16 BE</strong>, que es una forma de Unicode extrañísima que casi nadie usa.</li>
+</ul>
+
+<p>En definitiva, si vas a usar NIO2, codifica tus archivos de texto siempre con UTF-8 usando Files.newBufferedReader y Files.newBufferedWriter. Y si vas a usar java.io, utiliza las combinaciones de clases que mencionamos antes para codificar correctamente tus caracteres con UTF-8 también.</p>
+
+<p><strong>Ejercicios propuestos del Tema 9</strong></p>
+
+<p>Índice:</p>
+
+<h3 id="bloque-i-archivos-de-texto----1">BLOQUE I: ARCHIVOS DE TEXTO    1</h3>
+
+<h3 id="bloque-ii-archivos-binarios-secuenciales----5">BLOQUE II: ARCHIVOS BINARIOS SECUENCIALES    5</h3>
+
+<h3 id="bloque-iii-archivos-binarios-de-acceso-directo----6">BLOQUE III: ARCHIVOS BINARIOS DE ACCESO DIRECTO    6</h3>
+:ET

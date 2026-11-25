@@ -143,15 +143,28 @@ Escribe además una clase de prueba con el método main() que instancie un objet
 
 #### Ejercicio 3.7: Clase NaveEspacial
 
-Crea una clase NaveEspacial que permita calcular distancias:
+Imagina que estamos programando un juego de tipo «shoot 'em up» en 2D en el que el jugador maneja una nave espacial que debe destruir todo lo que se mueve a su alrededor.
 
-   * `parsecsALightyears(double parsecs)`  
-   * `kilometrosAMillas(double km)`  
-   * `millasAMetros(double millas)`
+Como parte de ese juego, tenemos una **clase NaveEspacial** que contiene todas las propiedades de esa nave y los métodos para manipular esas propiedades de forma segura:
 
-*(1 parsec = 3.26156 años luz, 1 milla = 1.609 km, 1 milla = 1609 m)*
+**Propiedades**:
 
-Crea otra clase con el método main(), que pedirá al usuario una distancia y mostrará las conversiones usando para ello la clase NaveEspacial.
+   * `posicionX`: posición horizontal en la pantalla (entero entre 0 y 1920)
+   * `posicionY`: posición vertical en la pantalla (entero entre 0 y 1080)
+   * `velocidad`: velocidad de desplazamiento (entero entre 0 y 100) 
+   * `vidas`: número de vidas restantes (entero entre 0 y 5)
+   * `nombre`: nombre o identificador de la nave (String)
+
+**Métodos**:
+
+   * Constructor sin parámetros: crea una nave espacial de nombre "Unnamed" en la posición (0,0), con velocidad 0 y vidas 0.
+   * Constructor parametrizado que recibe los 5 datos de la nave y los asigna a sus propiedades. Hay que revisar que el valor de las propiedades esté dentro del rango permitido. Si no lo está, asignará un 0.
+   * Getters y setters para todas los propiedades. Los setters deben revisar que el valor de las propiedades esté dentro del rango permitido. Si no lo está, asignará un 0.
+   * `acelerar()` y `decelerar()`: aumenta o disminuye la velocidad en 1 (debe quedar dentro del rango entre 0 y 100)
+   * `mover(x, y)`: mueve la nave x píxeles en la posición horizontal e y píxeles en la posición vertical, siempre sin salirse de sus rangos.
+   * `restarVida()`: resta una vida (no puede ser menor que 0). ¡Ojo! Si vida llega a 0, la nave ya no podrá acelerar, decelerar ni moverse.
+
+Crea **otra clase** con el **método main()** que genere un objeto nave espacial y compruebe que todos los métodos de la clase NaveEspacial funcionan correctamente.
 
 #### Ejercicio 3.8: Clase Panadería
 

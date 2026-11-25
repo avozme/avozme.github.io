@@ -1,0 +1,601 @@
+I"�<h2 class="no_toc" id="92-la-api-clásica-de-java-javaio">9.2. La API clásica de Java: java.io</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#921-la-clase-file" id="markdown-toc-921-la-clase-file">9.2.1. La clase File</a></li>
+  <li><a href="#922-streams-de-bytes" id="markdown-toc-922-streams-de-bytes">9.2.2. Streams de bytes</a></li>
+  <li><a href="#923-streams-de-caracteres" id="markdown-toc-923-streams-de-caracteres">9.2.3. Streams de caracteres</a></li>
+  <li><a href="#924-lectura-y-escritura-de-tipos-primitivos" id="markdown-toc-924-lectura-y-escritura-de-tipos-primitivos">9.2.4. Lectura y escritura de tipos primitivos</a></li>
+  <li><a href="#925-serialización-de-objetos" id="markdown-toc-925-serialización-de-objetos">9.2.5. Serialización de objetos</a></li>
+</ul>
+
+<p>En este apartado y los siguientes vamos a estudiar cómo se pueden usar ficheros con Java usando la API clásica, llamada java.io.</p>
+
+<h3 id="921-la-clase-file">9.2.1. La clase File</h3>
+
+<p>Nuestra primera parada es la <strong>clase File</strong>, la manera más útil para trabajar con ficheros en su conjunto. No está diseñada para leer y escribir información en ello, sino para realizar <strong>operaciones con todo el fichero</strong>, como renombrarlo, borrarlo o comprobar si existe.</p>
+
+<p>File tiene un <strong>constructor</strong> sobrecargado. Aquí tienes los constructores más útiles:</p>
+
+<ul>
+  <li>File(String rutaAbsoluta): abre un flujo a un fichero. Hay que especificar la ruta completa, incluyendo el nombre del fichero.</li>
+  <li>File(String ruta, String nombreFichero): abre un flujo a un fichero. En el primer argumento se especifica la ruta de directorios y, en el segundo, el nombre del fichero.</li>
+</ul>
+
+<p>Estos son algunos de los <strong>métodos</strong> de la clase File para <strong>manejar ficheros</strong>:</p>
+
+<ul>
+  <li><strong>isDirectory</strong>(): devuelve true si el fichero es un directorio.</li>
+  <li><strong>isFile</strong>(): devuelve true si el fichero es un fichero de datos.</li>
+  <li><strong>exists</strong>(): devuelve true si el fichero existe.</li>
+  <li><strong>createNewFile()</strong>: si el fichero no existe, lo crea. Observa que es perfectamente posible abrir un flujo a un fichero inexistente para crearlo después.</li>
+  <li><strong>delete</strong>(): borra el fichero. Devuelve true si lo consigue y false si se produce un error al borrar.</li>
+  <li><strong>renameTo</strong>(): cambia el nombre del fichero. También devuelve true o false.</li>
+  <li><strong>canRead</strong>(): devuelve true si el fichero tiene permisos de lectura.</li>
+  <li><strong>canWrite</strong>(): devuelve true si el fichero tiene permisos de escritura.</li>
+  <li><strong>getPath</strong>(): devuelve la ruta al archivo en un String.</li>
+  <li><strong>getAbsolutePath</strong>(): devuelve la ruta completa al archivo, incluyendo el nombre del mismo.</li>
+  <li><strong>getName</strong>(): devuelve el nombre del archivo.</li>
+  <li><strong>getParent</strong>(): devuelve el nombre del directorio padre.</li>
+  <li><strong>length</strong>(): devuelve el tamaño del archivo en bytes.</li>
+</ul>
+
+<p>También hay algunos métodos para <strong>manejar directorios</strong>:</p>
+
+<ul>
+  <li><strong>mkdir</strong>(): crea un directorio. Devuelve true si lo consigue.</li>
+  <li><strong>list</strong>(): devuelve un array String[] con los nombres de los ficheros del directorio actual.</li>
+  <li><strong>list</strong>(String filtro): devuelve un array String[] con los ficheros que cumplen el filtro (por ejemplo, “*.txt”)</li>
+  <li><strong>listFiles</strong>(): devuelve un array File[] con los ficheros del directorio actual.</li>
+</ul>
+
+<p>Aquí tienes un ejemplo sencillo que ilustra el uso de algunos de estos métodos.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">FileDemo</span>
+<span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="nc">File</span> <span class="n">f</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+      <span class="nc">String</span><span class="o">[]</span> <span class="n">strs</span> <span class="o">=</span> <span class="o">{</span><span class="s">"test1.txt"</span><span class="o">,</span> <span class="s">"test2.txt"</span><span class="o">};</span>
+      <span class="k">try</span><span class="o">{</span>
+         <span class="c1">// Para cada String en el array strs...</span>
+         <span class="k">for</span><span class="o">(</span><span class="nc">String</span> <span class="nl">s:</span><span class="n">strs</span><span class="o">)</span>
+         <span class="o">{</span>
+            <span class="c1">// Crea el flujo</span>
+            <span class="n">f</span><span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="n">s</span><span class="o">);</span>
+
+            <span class="c1">// Si el fichero no existe, lo creamos</span>
+            <span class="k">if</span> <span class="o">(!</span><span class="n">f</span><span class="o">.</span><span class="na">exists</span><span class="o">())</span>
+               <span class="n">f</span><span class="o">.</span><span class="na">createNewFile</span><span class="o">();</span>
+
+            <span class="c1">// Comprueba si el fichero tiene permisos de escritura</span>
+            <span class="kt">boolean</span> <span class="n">w</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="na">canWrite</span><span class="o">();</span>
+
+            <span class="c1">// Recupera la ruta absoluta</span>
+            <span class="nc">String</span> <span class="n">p</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="na">getAbsolutePath</span><span class="o">();</span>
+
+            <span class="c1">// Muestra los datos recuperados</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Ruta: "</span> <span class="o">+</span> <span class="n">p</span> <span class="o">+</span> <span class="s">". Permiso escritura: "</span> <span class="o">+</span> <span class="n">w</span><span class="o">);</span>
+         <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span><span class="o">(</span><span class="nc">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="922-streams-de-bytes">9.2.2. Streams de bytes</h3>
+
+<p>Las clases más sencillas de Java para leer y escribir información en ficheros son los <strong>streams o flujos de bytes</strong>. Java los llama “streams” porque se parecen a flujos o “corrientes” de información, como la corriente de un río o la corriente eléctrica.</p>
+
+<p>Los flujos (cualquier flujo) pueden ser:</p>
+
+<ul>
+  <li>De <strong>salida u output</strong> (cuando el programa <em>escribe</em> datos en el fichero)</li>
+  <li>De <strong>entrada o intput</strong> (cuando el programa <em>recibe</em> datos del fichero)</li>
+</ul>
+
+<p><strong>Los streams siempre escriben y leen de forma secuencial</strong>, es decir:</p>
+
+<ul>
+  <li>Leen desde el principio del fichero y hacia el final</li>
+  <li>Escriben al final del fichero, añadiendo información.</li>
+</ul>
+
+<p>Las dos clases del API clásico de Java que leen y escriben flujos de bytes son <strong>FileOutputStream</strong> y <strong>FileInputStream</strong>. Las resumimos a continuación.</p>
+
+<h4 id="fileoutputstream">FileOutputStream</h4>
+
+<p>Esta clase permite <strong>escribir flujos de bytes en un fichero de forma secuencial</strong>.</p>
+
+<p>Los <strong>constructores</strong> de FileOutputStream son:</p>
+
+<ul>
+  <li>FileOutputStream(String nombreFichero): abre un flujo de salida hacia el fichero indicado. Si el fichero ya existe, lo borra. Si no existe, se produce una excepción.</li>
+  <li>FileOutputStream(File fichero): como el anterior, pero abriendo el flujo a partir de un objeto File.</li>
+  <li>FileOutputStream(String nombreFichero, boolean añadir): abre un flujo de salida hacia el fichero indicado. Si el fichero ya existe, añade información a continuación del último byte (es decir, no lo borra). Si no existe, se produce una excepción.</li>
+  <li>FileOutputStream(File fichero, boolean añadir): como el anterior, pero abriendo el flujo a partir de un objeto File.</li>
+</ul>
+
+<p>Se trata de una clase bastante simple. Sus <strong>métodos</strong> más usuales son:</p>
+
+<ul>
+  <li><strong>write</strong>(byte b): escribe el byte b en el flujo, a continuación del último byte escrito. Apto para el acceso secuencial.</li>
+  <li><strong>write</strong>(byte[] b, int offset, int cant): escribe cant bytes en el flujo, comenzando en la posición offset (desplazamiento calculado desde el principio). Apropiado para el acceso directo y aleatorio.</li>
+  <li><strong>close</strong>(): cierra el flujo.</li>
+</ul>
+
+<p>A continuación, ilustramos el uso de FileOutputStream con un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">EjemploFileOutputStream</span>
+<span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+  <span class="o">{</span>
+    <span class="nc">FileOutputStream</span> <span class="n">fop</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+    <span class="nc">File</span> <span class="n">file</span><span class="o">;</span>
+    <span class="nc">String</span> <span class="n">content</span> <span class="o">=</span> <span class="s">"Esto es lo que escribiremos en el fichero"</span><span class="o">;</span>
+    <span class="k">try</span>
+    <span class="o">{</span>
+      <span class="n">file</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"mi_fichero.txt"</span><span class="o">);</span>
+      <span class="n">fop</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileOutputStream</span><span class="o">(</span><span class="n">file</span><span class="o">);</span>
+
+      <span class="c1">// Si el fichero no existe, lo creamos</span>
+      <span class="k">if</span> <span class="o">(!</span><span class="n">file</span><span class="o">.</span><span class="na">exists</span><span class="o">())</span>
+      <span class="o">{</span>
+        <span class="n">file</span><span class="o">.</span><span class="na">createNewFile</span><span class="o">();</span>
+      <span class="o">}</span>
+
+      <span class="c1">// Convertirmos el string en bytes para poder escribirlo</span>
+      <span class="c1">// (FileOutputStream solo admite bytes)</span>
+      <span class="kt">byte</span><span class="o">[]</span> <span class="n">contentInBytes</span> <span class="o">=</span> <span class="n">content</span><span class="o">.</span><span class="na">getBytes</span><span class="o">();</span>
+
+      <span class="n">fop</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="n">contentInBytes</span><span class="o">);</span>
+      <span class="n">fop</span><span class="o">.</span><span class="na">flush</span><span class="o">();</span>
+      <span class="n">fop</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Escritura realizada con éxito"</span><span class="o">);</span>
+    <span class="o">}</span>
+    <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+    <span class="k">finally</span>
+    <span class="o">{</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">fop</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span> <span class="n">fop</span><span class="o">.</span><span class="na">close</span><span class="o">();</span> <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="fileinputstream">FileInputStream</h4>
+
+<p>FileInputStream permite <strong>leer flujos de bytes desde un fichero de forma secuencial</strong>.</p>
+
+<p>Para la clase FileInputStream tenemos estos <strong>constructores</strong>:</p>
+
+<ul>
+  <li>FileInputStream(String nombreFichero): abre un flujo de entrada desde el fichero indicado.</li>
+  <li>FileInputStream(File fichero): abre un flujo de entrada a partir de un objeto File, que se estudiará más adelante.</li>
+</ul>
+
+<p>Los <strong>métodos</strong> más usuales son:</p>
+
+<ul>
+  <li><strong>available</strong>(): devuelve el número de bytes que restan por leer en lectura secuencial.</li>
+  <li><strong>read</strong>(): lee un byte del flujo. Apropiado para el acceso secuencia. Devuelve -1 si no hay datos en el flujo.</li>
+  <li><strong>read</strong>(byte[] b, int offset, int cant): lee cant bytes del flujo, comenzando por la posición offset (desplazamiento contado desde el comienzo del flujo). Apropiado para el acceso directo y aleatorio.</li>
+  <li><strong>skip</strong>(int n): salta n bytes adelante en la lectura del flujo.</li>
+  <li><strong>close</strong>(): cierra el flujo.</li>
+</ul>
+
+<p>A continuación, ilustramos la lectura de un fichero mediate FileInputStream con un ejemplo sencillo. Observa como se recorre el flujo con un bucle while cuya condición es que el byte leído del flujo sea distinto de -1. Esto es porque, cuando en el flujo no quedan datos, el método read() devuelve -1. Así sabemos que hemos alcanzado el fin del fichero:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">ReadFileExample</span>
+<span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+  <span class="o">{</span>
+    <span class="nc">File</span> <span class="n">file</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"mi_fichero.txt"</span><span class="o">);</span>
+    <span class="nc">FileInputStream</span> <span class="n">fis</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+    <span class="k">try</span>
+    <span class="o">{</span>
+      <span class="n">fis</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">file</span><span class="o">);</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Tamaño del fichero: "</span> <span class="o">+</span> <span class="n">fis</span><span class="o">.</span><span class="na">available</span><span class="o">());</span>
+      <span class="kt">int</span> <span class="n">content</span><span class="o">;</span>
+      <span class="k">while</span> <span class="o">((</span><span class="n">content</span> <span class="o">=</span> <span class="n">fis</span><span class="o">.</span><span class="na">read</span><span class="o">())</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="o">)</span>
+      <span class="o">{</span>
+        <span class="c1">// Convierte el byte leído en un carácter para mostrarlo</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">((</span><span class="kt">char</span><span class="o">)</span> <span class="n">content</span><span class="o">);</span>
+      <span class="o">}</span>
+    <span class="o">}</span>
+    <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+    <span class="k">finally</span>
+    <span class="o">{</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">fis</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+          <span class="n">fis</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span> <span class="n">ex</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="923-streams-de-caracteres">9.2.3. Streams de caracteres</h3>
+
+<p>En realidad, si lo piensas bien, leer y escribir bytes en un fichero es todo lo que cualquier programador necesita para manipular la memoria secundaria, ya que cualquier información puede codificarse, en última instancia, como un flujo de bytes. Por lo tanto, con FileInputStream y FileOutputStream podríamos resolver <em>cualquier</em> problema relativo a ficheros.</p>
+
+<p>Pero existen otras clases diseñadas específicamente para leer y escribir información codificada de otro modo que nos facilitan la vida. Ahora nos vamos a detener en las que <strong>leen y escriben específicamente flujos caracteres</strong>. Esto te ahorrará mucho trabajo.</p>
+
+<p>Se trata de <strong>FileWriter</strong> y <strong>FileReader</strong>, que describimos brevemente a continuación.-</p>
+
+<h4 id="filewriter">FileWriter</h4>
+
+<p>La clase FileWriter se utiliza para establecer un flujo de salida o escritura hacia un fichero de texto. Algunos de sus <strong>constructores</strong> son:</p>
+
+<ul>
+  <li>FileWriter(File f): construye el objeto a partir de otro objeto File. Si el fichero ya existe, lo borra.</li>
+  <li>FileWriter(File f, boolean añadir): igual que el anterior, pero permite indicar si queremos añadir datos al final de un fichero ya existente o borrarlo.</li>
+  <li>FileWriter(String nombreFichero): construye el objeto a partir del nombre del fichero.</li>
+  <li>FileWriter(String nombreFichero, boolean añadir): como el anterior, pero permite indicar si queremos añadir datos al final de un fichero ya existente o borrarlo.</li>
+</ul>
+
+<p>En cuanto a los <strong>métodos</strong>, son similares a los de FileOutputStream, pero modificados para admitir caracteres en lugar de bytes:</p>
+
+<ul>
+  <li><strong>write</strong>(char c): escribe el carácter c en el flujo, a continuación del último carácter escrito. Apto para el acceso secuencial.</li>
+  <li><strong>write</strong>(char[] c): escribe una cadena de caracteres.</li>
+  <li><strong>write</strong>(String s): escribe el contenido de un String.</li>
+  <li><strong>write</strong>(char[] c, int offset, int cant): escribe cant caracteres en el flujo, comenzando en la posición offset (desplazamiento calculado desde el principio). Apropiado para el acceso directo y aleatorio.</li>
+  <li><strong>write</strong>(String s, int offset, int cant): como el anterior, pero usando un String en lugar de un char[].</li>
+  <li><strong>close</strong>(): cierra el flujo.</li>
+</ul>
+
+<p>Veremos un ejemplo de código que usa FileWriter conjuntamente con el ejemplo para FileReader, en el siguiente apartado.</p>
+
+<h4 id="filereader">FileReader</h4>
+
+<p>La clase FileReader sirve para manejar <strong>flujos de entrada procedentes de ficheros de caracteres</strong>.</p>
+
+<p>Sus <strong>constructores</strong> más habituales son:</p>
+
+<ul>
+  <li>FileReader(File f): construye el objeto a partir de otro objeto File. Si el fichero ya existe, lo borra.</li>
+  <li>FileReader(String nombreFichero): construye el objeto a partir del nombre del fichero.</li>
+</ul>
+
+<p>Y sus <strong>métodos</strong> no deberían causar ninguna sorpresa a estas alturas:</p>
+
+<ul>
+  <li><strong>read</strong>(): lee  un carácter del flujo, el siguiente del último carácter leído. Apto para el acceso secuencial.</li>
+  <li><strong>read</strong>(char[] c): lee todos los caracteres disponibles en el flujo de entrada y los coloca en el array c. Devuelve el número de caracteres leídos, o -1 si no pudo leer nada.</li>
+  <li><strong>read</strong>(char[] c, int offset, int cant): lee cant caracteres en el flujo, comenzando en la posición offset (desplazamiento calculado desde el principio), y los coloca en el array char[]. Devuelve el número de caracteres leídos, o -1 si no pudo leer nada. Apropiado para el acceso directo y aleatorio.</li>
+  <li><strong>close</strong>(): cierra el flujo.</li>
+</ul>
+
+<p>A continuación mostramos un ejemplo sencillo de uso de las clases FileWriter y FileReader para manejar ficheros de texto. Usaremos un objeto de FileReader para leer, carácter a carácter, un fichero de texto. Iremos almacenando esos caracteres en cadenas de hasta 100 caracteres, y escribiéndolas a través de un FileWriter en otro fichero. Al final, obtendremos una copia del primer fichero.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">EjemploESTexto</span>
+<span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">c</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+      <span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+      <span class="kt">char</span><span class="o">[]</span> <span class="n">cad</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">char</span><span class="o">[</span><span class="mi">100</span><span class="o">];</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+         <span class="nc">FileReader</span> <span class="n">finput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileReader</span><span class="o">(</span><span class="s">"fichero_origen.txt"</span><span class="o">);</span>
+         <span class="nc">FileWriter</span> <span class="n">foutput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileWriter</span><span class="o">(</span><span class="s">"fichero_destino.txt"</span><span class="o">);</span>
+
+         <span class="c1">// El valor c == -1 indicará fin del fichero de entrada</span>
+         <span class="k">while</span> <span class="o">(</span><span class="n">c</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="o">)</span>
+         <span class="o">{</span>
+            <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>  <span class="c1">// Contador para indexar el array de caracteres</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">finput</span><span class="o">.</span><span class="na">read</span><span class="o">();</span>
+            <span class="k">while</span> <span class="o">((</span><span class="n">c</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="o">)</span> <span class="o">&amp;&amp;</span> <span class="o">(</span><span class="n">i</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="o">))</span>
+            <span class="o">{</span>
+               <span class="n">cad</span><span class="o">[</span><span class="n">i</span><span class="o">]</span> <span class="o">=</span> <span class="o">(</span><span class="kt">char</span><span class="o">)</span><span class="n">c</span><span class="o">;</span>  <span class="c1">// Guardamos el carácter leído en el array</span>
+               <span class="n">i</span><span class="o">++;</span>
+               <span class="n">c</span> <span class="o">=</span> <span class="n">finput</span><span class="o">.</span><span class="na">read</span><span class="o">();</span>
+            <span class="o">}</span>
+            <span class="n">foutput</span><span class="o">.</span><span class="na">write</span><span class="o">(</span><span class="n">cad</span><span class="o">);</span>  <span class="c1">// Escribimos en el array</span>
+         <span class="o">}</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">finput</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="n">finput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">foutput</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="n">foutput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="streams-con-buffer-bufferedreader-y-bufferedwriter">Streams con buffer: BufferedReader y BufferedWriter</h4>
+
+<p>La clase FileReader se usa muy a menudo en combinación con <strong>BufferedReader</strong>, una clase que permite leer <strong>líneas completas hasta el salto de línea</strong>.</p>
+
+<p>BufferedReader usa un buffer o área de memoria intermedia para almacenar la información leída, minimizando el número de accesos reales a la memoria secundaria.</p>
+
+<p>Esto no solo facilita el procesamiento del archivo de texto, al poder leerlo línea a línea, sino que resulta mucho más rápido que la lectura carácter a carácter.</p>
+
+<p>Observa en este ejemplo como se crea un FileReader que conecta con el fichero de texto, y luego se monta un BufferedReader a partir del FileReader. Las líneas se leen cómodamente con el método readLine() de BufferedReader, hasta alcanzar el fin de fichero.</p>
+
+<p>Esta es la forma habitual de proceder para leer ficheros de texto completos.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Test</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span> <span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="c1">// El nombre del fichero que vamos a utilizar</span>
+        <span class="nc">String</span> <span class="n">fileName</span> <span class="o">=</span> <span class="s">"temp.txt"</span><span class="o">;</span>
+
+        <span class="c1">// Esta variable contendrá el texto de cada línea del fichero</span>
+        <span class="nc">String</span> <span class="n">line</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="nc">FileReader</span> <span class="n">fileReader</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileReader</span><span class="o">(</span><span class="n">fileName</span><span class="o">);</span>
+            <span class="nc">BufferedReader</span> <span class="n">bufferedReader</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">BufferedReader</span><span class="o">(</span><span class="n">fileReader</span><span class="o">);</span>
+
+            <span class="k">while</span><span class="o">((</span><span class="n">line</span> <span class="o">=</span> <span class="n">bufferedReader</span><span class="o">.</span><span class="na">readLine</span><span class="o">())</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+                <span class="c1">// Mostramos el contenido del fichero en pantalla</span>
+                <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">line</span><span class="o">);</span>
+            <span class="o">}</span>
+            <span class="n">bufferedReader</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="o">}</span>
+        <span class="k">catch</span><span class="o">(</span><span class="nc">FileNotFoundException</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"No se puede abrir el archivo"</span><span class="o">);</span>
+        <span class="o">}</span>
+        <span class="k">catch</span><span class="o">(</span><span class="nc">IOException</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Error en la lectura del archivo"</span><span class="o">);</span>
+            <span class="c1">// Y ya sabes que siempre puedes hacer esto:</span>
+            <span class="c1">// ex.printStackTrace();</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>También existe, por si te lo estabas preguntando, una clase <strong>BufferedWriter</strong>. Usada en combinación con FileWriter, tiene las mismas ventajas que la lectura con buffer: mejora mucho el rendimiento de las operaciones de escritura en memoria secundaria.</p>
+
+<h3 id="924-lectura-y-escritura-de-tipos-primitivos">9.2.4. Lectura y escritura de tipos primitivos</h3>
+
+<p>A veces necesitamos enviar a un fichero datos de diversa naturaleza: enteros, reales, caracteres… Siempre podemos convertirlos a un flujo de bytes y usar FileOutputStream, o crear un fichero de texto (por ejemplo, CSV) para almacenar la información usando FileWriter.</p>
+
+<p>Pero también podemos optar por enviarlos directamente a un fichero. La clase <strong>DataOutputStream</strong> se encargará de convertirlos por nosotros en una <strong>secuencia de bytes</strong> para que luego FileOutputStream los guarde en un fichero.</p>
+
+<p>Lógicamente, también existe la clase hermana, <strong>DataInputStream</strong>, para leer los datos escritos y recuperarlos.</p>
+
+<h4 id="dataoutputstream">DataOutputStream</h4>
+
+<p>La clase DataOutputStream crea un <strong>flujo de salida para escribir tipos primitivos</strong>. Los convierte automáticamente a bytes.</p>
+
+<p>El <strong>constructor</strong> más habitual es:</p>
+
+<ul>
+  <li>DataOutputStream(FileOutputStream f): construye el objeto a partir de otro objeto FileOutputStream.</li>
+</ul>
+
+<p>Sus <strong>métodos</strong> son:</p>
+
+<ul>
+  <li><strong>writeBoolean</strong>(boolean b): para escribir un dato booleano.</li>
+  <li><strong>writeByte</strong>(byte b): para escribir un dato de tipo byte.</li>
+  <li><strong>writeChar</strong>(char c), <strong>writeShort</strong>(shor s), <strong>writeInt</strong>(int i), <strong>writeLong</strong>(long l), <strong>writeFloat</strong>(float f), <strong>writeDouble</strong>(double d), para escribir datos de cada uno de estos tipos.</li>
+  <li><strong>writeBytes</strong>(byte[] b): para escribir un array de bytes.</li>
+  <li><strong>writeChars</strong>(char[] c): para escribir un array de caracteres.</li>
+  <li><strong>writeUTF8</strong>(chat[] c): para escribir un array de caracteres formateado en UTF8 (Unicode)</li>
+</ul>
+
+<p>Veremos un ejemplo conjunto de uso de DataOutputStream y DataInputStream un poco más abajo.</p>
+
+<h4 id="datainputstream">DataInputStream</h4>
+
+<p>La clase DataInputStream crea un flujo de entrada para leer tipos primitivos.</p>
+
+<p>El <strong>constructor</strong> más habitual es:</p>
+
+<ul>
+  <li>DataInputStream(FileInputStream f): construye el objeto a partir de otro objeto FileInputStream.</li>
+</ul>
+
+<p>Sus <strong>métodos</strong> son:</p>
+
+<ul>
+  <li><strong>readBoolean</strong>(): para leer un dato booleano.</li>
+  <li><strong>readByte</strong>(byte b): para leer un dato de tipo byte.</li>
+  <li><strong>readChar</strong>(), <strong>readShort</strong>(), <strong>readInt</strong>(), <strong>readLong</strong>(), <strong>readFloat</strong>(), <strong>readDouble</strong>(), para leer datos de cada uno de estos tipos.</li>
+  <li><strong>readUTF</strong>(): para leer un array de caracteres formateado en UTF8 (Unicode)</li>
+</ul>
+
+<p>A continuación puedes ver un ejemplo sencillo de uso de DataOutputStream y DataInputStream. Observa cómo estas clases se encargan de leer y escribir en un flujo, pero necesitan un FileOutputStream y un FileInputStream para que ese flujo comunique con un fichero.</p>
+
+<p>Se trata de un programa que pide los datos (nombre y edad) de un conjunto de alumnos de un instituto y los vuelca en un fichero llamado alumnado.txt. Posteriormente, lee el fichero y muestra la información por pantalla.</p>
+
+<p>Observa, en el último bloque try-catch, como se captura una excepción específica (FileNotFound) para dar un mensaje de error personalizado. Es decir, no todos los catch acaban haciendo aquello de e.printStacktTrace(). Del mismo modo podrías capturar otras excepciones para proporcionar otros mensajes de error, tales como EOFException (EOF = End Of File), CharConversionException, InterruptedByTimeoutException, etc. Como siempre, la lista completa la tienes disponible en docs.oracle.com.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">EjemploESTiposPrimitivos</span>
+<span class="o">{</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">FileOutputStream</span> <span class="n">fOutput</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">FileInputStream</span> <span class="n">fInput</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">DataOutputStream</span> <span class="n">datosOutput</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">DataInputStream</span> <span class="n">datosInput</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="kd">static</span> <span class="nc">File</span> <span class="n">f</span><span class="o">;</span>
+
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="c1">// Escritura del fichero</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+         <span class="n">fOutput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileOutputStream</span><span class="o">(</span><span class="s">"alumnado.txt"</span><span class="o">);</span>
+         <span class="n">datosOutput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DataOutputStream</span><span class="o">(</span><span class="n">fOutput</span><span class="o">);</span>
+         <span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="o">;</span> <span class="n">i</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">;</span> <span class="n">i</span><span class="o">++)</span>
+         <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Alumno/a núm. "</span> <span class="o">+</span> <span class="n">i</span><span class="o">);</span>
+            <span class="nc">String</span> <span class="n">nombre</span> <span class="o">=</span> <span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">(</span><span class="s">"Nombre? "</span><span class="o">);</span>
+            <span class="kt">int</span> <span class="n">edad</span> <span class="o">=</span> <span class="nc">Integer</span><span class="o">.</span><span class="na">parseInt</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">(</span><span class="s">"Edad? "</span><span class="o">));</span>
+            <span class="n">datosOutput</span><span class="o">.</span><span class="na">writeUTF</span><span class="o">(</span><span class="n">nombre</span><span class="o">);</span>
+            <span class="n">datosOutput</span><span class="o">.</span><span class="na">writeInt</span><span class="o">(</span><span class="n">edad</span><span class="o">);</span>
+         <span class="o">}</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">datosOutput</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+         <span class="o">{</span>
+            <span class="n">datosOutput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+            <span class="n">fOutput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+         <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+
+      <span class="c1">// Lectura del fichero</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+         <span class="n">f</span>  <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"alumnado.txt"</span><span class="o">);</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">f</span><span class="o">.</span><span class="na">exists</span><span class="o">())</span>
+         <span class="o">{</span>
+            <span class="n">fInput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">f</span><span class="o">);</span>
+            <span class="n">datosInput</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">DataInputStream</span><span class="o">(</span><span class="n">fInput</span><span class="o">);</span>
+            <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+            <span class="kt">int</span> <span class="n">edad</span><span class="o">;</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Contenido del fichero alumnado.txt:"</span><span class="o">);</span>
+            <span class="k">while</span> <span class="o">(</span><span class="n">fInput</span><span class="o">.</span><span class="na">available</span><span class="o">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="o">)</span>
+            <span class="o">{</span>
+               <span class="n">nombre</span> <span class="o">=</span> <span class="n">datosInput</span><span class="o">.</span><span class="na">readUTF</span><span class="o">();</span>
+               <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Nombre: "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">);</span>
+               <span class="n">edad</span> <span class="o">=</span> <span class="n">datosInput</span><span class="o">.</span><span class="na">readInt</span><span class="o">();</span>
+               <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Edad: "</span> <span class="o">+</span> <span class="n">edad</span><span class="o">);</span>
+            <span class="o">}</span>
+         <span class="o">}</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">datosInput</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+         <span class="o">{</span>
+            <span class="n">datosInput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+            <span class="n">fInput</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+         <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">FileNotFoundException</span> <span class="n">e</span><span class="o">)</span>
+      <span class="o">{</span>
+         <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Fichero alumnado.txt no encontrado"</span><span class="o">);</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="925-serialización-de-objetos">9.2.5. Serialización de objetos</h3>
+
+<p>La <strong>serialización</strong> (o seriación) de objetos consiste en <strong>transformar el estado de un objeto en una secuencia de bytes</strong> que puedan enviarse a un flujo (típicamente, a un fichero). Esto permite guardar el estado de un objeto, es decir, el valor de sus atributos, en un fichero de memoria secundaria, y reconstruir el objeto más tarde para dejarlo exactamente en el mismo estado en el que estaba<sup id="fnref:fn0"><a href="#fn:fn0" class="footnote" rel="footnote" role="doc-noteref">1</a></sup>.</p>
+
+<p>Para poder serializar un objeto, es necesario que <strong>la clase implemente el interfaz <em>java.io.Serializable</em></strong>, de este modo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Test</span> <span class="kd">implements</span> <span class="n">java</span><span class="o">.</span><span class="na">io</span><span class="o">.</span><span class="na">Serializable</span>
+</code></pre></div></div>
+
+<p>Para enviar el estado del objeto a un flujo y para recuperarlo se usan las clases ObjectOutputStream y ObjectInputStream, que describimos a continuación.</p>
+
+<h4 id="objectoutputstream">ObjectOutputStream</h4>
+
+<p>El objeto ObjectOutputStream se <strong>construye</strong> a partir de un FileOutputStream, ya que lo utiliza para conectar con un fichero:</p>
+
+<ul>
+  <li>ObjectOutputStream(FileOutputStream f): construye el objeto a partir de un FileOutputStream.</li>
+</ul>
+
+<p>Utilizaremos básicamente este <strong>método</strong>:</p>
+
+<ul>
+  <li><strong>writeObject</strong>(objeto): envía al flujo el objeto indicado, que debe implementar el interfaz java.io.Serializable.</li>
+</ul>
+
+<h4 id="objectinputstream">ObjectInputStream</h4>
+
+<p>El objeto ObjectInputStream se <strong>construye</strong> a partir de un FileInputStream preexistente, a semejanza del objeto de salida:</p>
+
+<ul>
+  <li>ObjectInputStream(FileInputStream f): construye el objeto a partir de un FileInputStream.</li>
+</ul>
+
+<p>Y el <strong>método</strong> que usaremos será éste:</p>
+
+<ul>
+  <li><strong>readObject</strong>(): devuelve un objeto leído del flujo. Es necesario usar casting para hacer la asignación (ver ejemplo)</li>
+</ul>
+
+<p>Veamos un sencillo ejemplo, en el que varios objetos de la clase Persona (que implementará el interfaz java.io.Serializable) se van a enviar a un fichero y luego a recuperar.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Persona</span> <span class="kd">implements</span> <span class="n">java</span><span class="o">.</span><span class="na">io</span><span class="o">.</span><span class="na">Serializable</span>
+<span class="o">{</span>
+   <span class="kd">protected</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+   <span class="kd">protected</span> <span class="kt">int</span> <span class="n">edad</span><span class="o">;</span>
+   <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">n</span><span class="o">,</span> <span class="kt">int</span> <span class="n">e</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="n">nombre</span> <span class="o">=</span> <span class="n">n</span><span class="o">;</span>
+      <span class="n">edad</span> <span class="o">=</span> <span class="n">e</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">public</span> <span class="nf">mostrar</span><span class="o">()</span>
+   <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Nombre "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">,</span> <span class="s">"edad "</span> <span class="o">+</span> <span class="n">edad</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+
+<span class="kn">import</span> <span class="nn">java.io.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">EjemploESObjetos</span>
+<span class="o">{</span>
+   <span class="kd">static</span> <span class="nc">File</span> <span class="n">f</span><span class="o">;</span>
+   <span class="kd">static</span> <span class="nc">FileOutputStream</span> <span class="n">fo</span><span class="o">;</span>
+   <span class="kd">static</span> <span class="nc">ObjectOutputStream</span> <span class="n">oos</span><span class="o">;</span>
+   <span class="kd">static</span> <span class="nc">FileInputStream</span> <span class="n">fi</span><span class="o">;</span>
+   <span class="kd">static</span> <span class="nc">ObjectInputStream</span> <span class="n">ois</span><span class="o">;</span>
+
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="nc">String</span><span class="o">[]</span> <span class="n">nombres</span> <span class="o">=</span> <span class="o">{</span><span class="s">"Pepe Tardo"</span><span class="o">,</span> <span class="s">"Ana Bolizante"</span><span class="o">,</span> <span class="s">"Jaime Tralleta"</span><span class="o">};</span>
+      <span class="kt">int</span><span class="o">[]</span> <span class="n">edades</span> <span class="o">=</span> <span class="o">{</span><span class="mi">15</span><span class="o">,</span> <span class="mi">29</span><span class="o">,</span> <span class="mi">47</span><span class="o">};</span>
+
+      <span class="c1">// Escritura del fichero</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+         <span class="n">fo</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileOutputStream</span><span class="o">(</span><span class="s">"personas.txt"</span><span class="o">);</span>
+         <span class="n">oos</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ObjectOutputStream</span><span class="o">(</span><span class="n">fo</span><span class="o">);</span>
+         <span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="o">;</span> <span class="n">i</span><span class="o">++)</span>
+         <span class="o">{</span>
+            <span class="n">persona</span> <span class="n">p</span> <span class="o">=</span> <span class="k">new</span> <span class="n">persona</span><span class="o">(</span><span class="n">nombres</span><span class="o">[</span><span class="n">i</span><span class="o">],</span> <span class="n">edades</span><span class="o">[</span><span class="n">i</span><span class="o">]);</span>
+            <span class="n">oos</span><span class="o">.</span><span class="na">writeObject</span><span class="o">(</span><span class="n">p</span><span class="o">);</span>
+         <span class="o">}</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">oos</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+         <span class="o">{</span>
+            <span class="n">oos</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+            <span class="n">fo</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+         <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+
+      <span class="c1">// Lectura del fichero</span>
+      <span class="k">try</span>
+      <span class="o">{</span>
+         <span class="n">f</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">File</span><span class="o">(</span><span class="s">"personas.txt"</span><span class="o">);</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">f</span><span class="o">.</span><span class="na">exists</span><span class="o">())</span>
+         <span class="o">{</span>
+            <span class="n">fi</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">FileInputStream</span><span class="o">(</span><span class="n">f</span><span class="o">);</span>
+            <span class="n">ois</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ObjectInputStream</span><span class="o">(</span><span class="n">fi</span><span class="o">);</span>
+            <span class="n">persona</span> <span class="n">p</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+            <span class="k">while</span> <span class="o">(</span><span class="n">fi</span><span class="o">.</span><span class="na">available</span><span class="o">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="o">)</span>
+            <span class="o">{</span>
+               <span class="n">p</span> <span class="o">=</span> <span class="o">(</span><span class="n">persona</span><span class="o">)</span><span class="n">ois</span><span class="o">.</span><span class="na">readObject</span><span class="o">();</span>
+               <span class="n">p</span><span class="o">.</span><span class="na">mostrar</span><span class="o">();</span>
+            <span class="o">}</span>
+         <span class="o">}</span>
+      <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">IOException</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+      <span class="k">catch</span> <span class="o">(</span><span class="nc">ClassNotFoundException</span> <span class="n">cnf</span><span class="o">)</span> <span class="o">{</span> <span class="n">cnf</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:fn0">
+      <p>Es posible impedir la serialización de ciertos atributos añadiendo el modificador <strong><em>trasient</em></strong> a la declaración. Esto se hace con aquellos atributos que no tienen importancia de cara al estado del objeto y que, por tanto, no es necesario que participen en la serialización. Por ejemplo: public trasient int dato; <a href="#fnref:fn0" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
+</div>
+:ET

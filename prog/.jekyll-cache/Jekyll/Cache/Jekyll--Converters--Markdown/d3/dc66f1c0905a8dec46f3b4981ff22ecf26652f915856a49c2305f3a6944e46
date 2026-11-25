@@ -1,0 +1,137 @@
+I"�+<h2 class="no_toc" id="114-componentes-principales-de-una-aplicación-spring">11.4. Componentes principales de una aplicación Spring</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1141-controller-el-punto-de-entrada-de-las-peticiones" id="markdown-toc-1141-controller-el-punto-de-entrada-de-las-peticiones">11.4.1. Controller: el punto de entrada de las peticiones</a></li>
+  <li><a href="#1142-service-la-lógica-de-negocio" id="markdown-toc-1142-service-la-lógica-de-negocio">11.4.2. Service: la lógica de negocio</a></li>
+  <li><a href="#1143-repository-acceso-a-los-datos" id="markdown-toc-1143-repository-acceso-a-los-datos">11.4.3. Repository: acceso a los datos</a></li>
+  <li><a href="#1144-entity-representación-de-los-datos" id="markdown-toc-1144-entity-representación-de-los-datos">11.4.4. Entity: representación de los datos</a></li>
+  <li><a href="#1145-vistas-cómo-se-muestra-todo-esto" id="markdown-toc-1145-vistas-cómo-se-muestra-todo-esto">11.4.5. Vistas: ¿cómo se muestra todo esto?</a></li>
+  <li><a href="#1146-cómo-trabajan-juntas-todas-las-capas" id="markdown-toc-1146-cómo-trabajan-juntas-todas-las-capas">11.4.6. Cómo trabajan juntas todas las capas</a></li>
+</ul>
+
+<p>Una vez creado el proyecto y entendido cómo se pone en marcha una aplicación Spring Boot, el siguiente paso es comprender <strong>cómo se organiza el código dentro de la aplicación</strong>.</p>
+
+<p>Aunque Spring permite muchas formas diferentes de estructurar un proyecto, la mayoría de aplicaciones web siguen una <strong>arquitectura bastante clara basada en capas</strong>. Esta organización ayuda a separar responsabilidades y hace que el código sea más fácil de mantener y entender.</p>
+
+<p>En el pequeño proyecto que construiremos más adelante (un CRUD sencillo) utilizaremos una estructura muy habitual en aplicaciones Spring tipo SSR, formada por estos componentes:</p>
+
+<ul>
+  <li>Modelos (Entity, Repository, Service)</li>
+  <li>Vistas</li>
+  <li>Controladores</li>
+</ul>
+
+<p>Cada uno de estos elementos cumple una función concreta dentro de la aplicación, dentro de lo que se conoce como patrón MVC (Modelo-Vista-Controlador), un patrón de arquitectura muy popular en aplicaciones web.</p>
+
+<h3 id="1141-controller-el-punto-de-entrada-de-las-peticiones">11.4.1. Controller: el punto de entrada de las peticiones</h3>
+
+<p>Los controllers son las clases que <strong>reciben las peticiones</strong> que llegan desde el exterior de la aplicación.</p>
+
+<p>Cuando un navegador, una aplicación móvil o cualquier otro programa envía una petición HTTP al servidor, Spring necesita saber qué parte del código debe ejecutarse para responder a esa petición. Esa tarea corresponde a los controllers.</p>
+
+<p>Por ejemplo, imaginemos una aplicación que gestiona usuarios. Podríamos tener rutas como:</p>
+
+<ul>
+  <li><strong>GET /usuarios</strong> (en el navegador veríamos algo como <strong>https://servidor.com/usuarios</strong>)</li>
+  <li><strong>GET /usuarios/3</strong> (en el navegador veríamos algo como <strong>https://servidor.com/usuarios/3</strong>)</li>
+  <li><strong>POST /usuarios</strong> (en el navegador se vería igual que GET /usuarios, pero internamente http diferenciará entre GET y POST)</li>
+</ul>
+
+<p>Cada una de estas peticiones sería gestionada por un método dentro de un controller, porque cada una espera una cosa distinta del servidor:</p>
+
+<ul>
+  <li><strong>GET /usuarios</strong> espera que el servidor responda con la lista de todos los usuarios</li>
+  <li><strong>GET /usuarios/3</strong> espera que el servidor responda con los datos detallados del usuario con id 3</li>
+  <li><strong>POST /usuarios</strong> espera que el servidor almacene un usuario nuevo (POST debe ir acompañado de los datos de ese usuario nuevo para que el servidor sepa qué tiene que guardar)</li>
+</ul>
+
+<p>Por tanto, el controller no actuará igual si le llega una petición que si le llega otra. Actúa como una especie de “puerta de entrada” al sistema: recibe la petición que sea, procesa los datos que llegan en ella y decide qué código ejecutar.</p>
+
+<p>Sin embargo, el controller no debería contener toda la lógica de la aplicación. Su función principal es coordinar la petición y delegar el trabajo en otras partes del sistema. Ahí entra el juego el siguiente componente.</p>
+
+<h3 id="1142-service-la-lógica-de-negocio">11.4.2. Service: la lógica de negocio</h3>
+
+<p>La lógica principal de la aplicación suele colocarse en las clases llamadas <strong>services</strong>.</p>
+
+<p>Un servicio contiene las reglas que determinan cómo funciona el sistema. Es lo que solemos llamar el <strong>modelo</strong> en una <strong>arquitectura MVC</strong> (modelo-vista-controlador).</p>
+
+<p>Por ejemplo, un modelo o service puede encargarse de:</p>
+
+<ul>
+  <li>crear un usuario nuevo</li>
+  <li>decidir qué datos deben validarse</li>
+  <li>decidir qué operaciones se realizan antes de guardar cierta información en la base de datos</li>
+  <li>decidir cómo se combinan distintas consultas</li>
+</ul>
+
+<p>El controller recibe la petición HTTP, pero normalmente delega el trabajo real en un servicio.</p>
+
+<p>Por ejemplo, un  flujo de ejecución típico podría ser:</p>
+
+<ul>
+  <li><strong>Vista</strong>: El usuario escribe los datos de un nuevo usuario en un formulario de “alta de usuarios” (vista) y pulsa el botón “Enviar”. Los datos del formulario se envían por POST al servidor.</li>
+  <li><strong>Controlador</strong>: El controller recibe la petición POST /usuario para crear un usuario nuevo (junto con los datos del usuario) y llama a un método del servicio (o modelo) que se encargará realmente de crear el usuario.</li>
+  <li><strong>Modelo</strong>: El servicio (modelo) ejecuta la lógica necesaria para crear el usuario, incluyendo el acceso a la base de datos para guardar los datos.</li>
+</ul>
+
+<p>Separar esta lógica en una capa de servicios ayuda a mantener el código organizado y permite reutilizar esa lógica desde distintos lugares si fuera necesario.</p>
+
+<h3 id="1143-repository-acceso-a-los-datos">11.4.3. Repository: acceso a los datos</h3>
+
+<p>El service no accede directamente a la base de datos, sino que existe otra capa encargada de ello: la capa <strong>repository</strong>.</p>
+
+<p>Su función es <strong>leer y escribir información en las tablas de la base de datos</strong>. En otras palabras, es la parte de la aplicación que se comunica directamente con el sistema de persistencia. Es muy similar al <strong>ORM</strong> que ya hemos utilizado en nuestras aplicaciones (Hibernate/JPA).</p>
+
+<p>Spring Boot generará automáticamente todas las operaciones necesarias para persistir y consultar nuestros datos, como <em>findAll(),</em> <em>findById(), save()</em> o <em>delete()</em>, lo que reduce considerablemente la cantidad de código que necesitamos escribir.</p>
+
+<h3 id="1144-entity-representación-de-los-datos">11.4.4. Entity: representación de los datos</h3>
+
+<p>El último componente del <strong>modelo</strong> es la entidad o <strong>Entity</strong>.</p>
+
+<p>Una entity es <strong>una clase que representa una tabla de la base de datos</strong>. Como hacíamos en nuestras aplicaciones Java con Hibernate/JPA, vamos.</p>
+
+<p>Por ejemplo, si tenemos una tabla llamada usuarios, solemos tener también una clase Java llamada Usuario. Los atributos de esa clase se corresponden con las columnas de la tabla.</p>
+
+<p>Estas clases permiten trabajar con los datos de la base de datos utilizando objetos Java en lugar de manipular directamente filas y columnas.</p>
+
+<p>En aplicaciones que utilizan JPA y frameworks como Hibernate, las entities suelen estar asociadas a tablas mediante anotaciones que indican cómo se relacionan los campos de la clase con las columnas de la base de datos.</p>
+
+<h3 id="1145-vistas-cómo-se-muestra-todo-esto">11.4.5. Vistas: ¿cómo se muestra todo esto?</h3>
+
+<p>Cuando el controlador recibe una petición (por ejemplo, GET /usuarios, es decir, “dame todos los usuarios”), lo normal es que le pida al modelo la lista de usuarios.</p>
+
+<p>Pero, una vez que obtiene un List&lt;Usuario&gt;, ¿qué hace con esos datos? El controlador tiene dos opciones:</p>
+
+<ul>
+  <li><strong>Enviárselos al cliente</strong> (navegador web) en forma de datos planos, normalmente formateados en JSON. Esto es lo que se hace en las aplicaciones SPA, donde correcta la visualización de los datos se delega al navegador web.</li>
+  <li><strong>Generar una vista HTML</strong> con esos datos y devolverla al navegador web lista para mostarla. Así, el navegador no tiene que hacer nada, salvo recibir un HTML ya construido y mostrárselo al usuario final.</li>
+</ul>
+
+<p>Nosotros, en este primer ejemplo, vamos a hacer esto último, es decir, <strong>generar un HTML con los datos</strong>. Y aquí es donde entran en juego las <strong>vistas</strong>, que son páginas web escritas con <strong>HTML entremezclado con Java</strong>, de manera que las variables Java pueden usarse para crear ese HTML.</p>
+
+<p>Para lograr este efecto, Spring Boot utiliza un <strong>motor de plantillas</strong> llamado <strong>Thymeleaf</strong> que veremos en funcionamiento un poco más adelante.</p>
+
+<h3 id="1146-cómo-trabajan-juntas-todas-las-capas">11.4.6. Cómo trabajan juntas todas las capas</h3>
+
+<p>Cuando una aplicación Spring Boot está en funcionamiento, las capas suelen colaborar siguiendo un flujo bastante claro.</p>
+
+<p>De forma simplificada, el proceso suele ser algo así:</p>
+
+<ol>
+  <li><strong>Vista</strong>: el usuario interactúa con la vista y lanza una petición al servidor.</li>
+  <li><strong>Controlador</strong>: El controller recibe una petición HTTP y decide a qué método del service hay que llamar.</li>
+  <li><strong>Modelo (I)</strong>: El service ejecuta la lógica necesaria.</li>
+  <li><strong>Modelo (II)</strong>: El service llama al repository para leer o escribir datos.</li>
+  <li><strong>Modelo (III)</strong>: El repository accede a la base de datos utilizando las entities.</li>
+  <li><strong>Controlador</strong>: El controller recibe los datos del Modelo y se los pasa a una vista</li>
+  <li><strong>Vista</strong>: La vista genera el código HTML con los datos solicitados y los envía al navegador web, de manera que el usuario final puede verlos.</li>
+</ol>
+
+<p>Esta separación en capas permite organizar el código de forma más clara, facilita las pruebas y hace que cada parte del sistema tenga una responsabilidad bien definida.</p>
+
+<p>En el ejemplo práctico que veremos más adelante utilizaremos exactamente esta estructura. A través de un pequeño CRUD podremos observar cómo cada uno de estos componentes participa en el funcionamiento de una aplicación Spring Boot sencilla.</p>
+
+<p>Una última aclaración: recuerda que <strong>la capa “vista” podría no existir</strong>. Depende de si estamos construyendo una aplicación web tipo SSR (server-side rendering) o tipo SPA (single page application), o incluso un API, que ni siquiera tiene interfaz de usuario y solo recibe y envía datos a otras aplicaciones.</p>
+
+<p>(Estas arquitecturas más complejas de aplicaciones las trabajarás el curso que viene).</p>
+:ET

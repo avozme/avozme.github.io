@@ -1,0 +1,161 @@
+I"�?<h2 class="no_toc" id="94-procesamiento-en-java-de-archivos-de-acceso-directo-o-aleatorio">9.4. Procesamiento en Java de archivos de acceso directo o aleatorio</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#941-ficheros-de-acceso-directo-o-aleatorio" id="markdown-toc-941-ficheros-de-acceso-directo-o-aleatorio">9.4.1. Ficheros de acceso directo o aleatorio</a></li>
+  <li><a href="#942-lectura-y-escritura" id="markdown-toc-942-lectura-y-escritura">9.4.2. Lectura y escritura</a></li>
+  <li><a href="#943-búsqueda" id="markdown-toc-943-búsqueda">9.4.3. Búsqueda</a></li>
+  <li><a href="#944-borrado" id="markdown-toc-944-borrado">9.4.4. Borrado</a></li>
+  <li><a href="#945-modificación" id="markdown-toc-945-modificación">9.4.5. Modificación</a></li>
+</ul>
+
+<h3 id="941-ficheros-de-acceso-directo-o-aleatorio">9.4.1. Ficheros de acceso directo o aleatorio</h3>
+
+<p>En los archivos secuenciales sólo puede escribirse al final del archivo. Por lo tanto, para modificar un registro hay que actuar de forma similar al primer método de borrado: <strong>creando un segundo archivo</strong> en el</p>
+
+<p>El acceso directo o aleatorio permite acceder a cualquier byte de fichero directamente, sin recorrer todos los bytes uno por uno.</p>
+
+<p>Para hacer <strong>acceso aleatorio</strong> a los ficheros en Java, el API clásico de java (java.io) contiene la clase <strong>RandomAccessFile.</strong> Los constructores de la clase son:</p>
+
+<ul>
+  <li><strong>RandomAccessFile</strong>(String path, String modo);</li>
+  <li><strong>RandomAccessFile</strong>(File objetoFile, String modo);</li>
+</ul>
+
+<p>El argumento <strong>modo</strong> indica el modo de acceso en el que se abre el fichero. Algunos de los valores permitidos para este parámetro son:</p>
+
+<ul>
+  <li><strong>“r”</strong>: Abre el fichero en modo solo lectura. El fichero debe existir.</li>
+  <li><strong>“rw”</strong>: Abre el fichero para lectura y escritura. Si el fichero no existe, lo crea.</li>
+</ul>
+
+<p>Para acceder de forma aleatoria a los datos contenidos en el fichero, la clase RandomAccessFile dispone de varios <strong>métodos</strong>, como, por ejemplo:</p>
+
+<ul>
+  <li><strong>long getFilePointer()</strong>: Devuelve la posición actual del puntero del fichero. Indica la posición (en bytes) donde se va a leer o escribir.</li>
+  <li><strong>long length()</strong>: Devuelve la longitud del fichero en bytes.</li>
+  <li><strong>void seek(long pos)</strong>: Coloca el puntero del fichero en la posición indicada, medida como desplazamiento en bytes desde el comienzo del fichero. La posición 0 es el principio del fichero, y la posición length() es el final.</li>
+  <li><strong>int read()</strong>: Devuelve el byte leído en la posición marcada por el cursor de lectura. Devuelve -1 si alcanza el final del fichero.</li>
+  <li><strong>String readLine()</strong>: Devuelve una cadena de caracteres leída desde la posición actual del cursor hasta el próximo salto de línea.</li>
+  <li><strong>xxx readXxx()</strong>: Exiten versiones del método read para cada tipo de dato primitivo: readChar, readInt, readDouble, readBoolean, etc.</li>
+  <li><strong>void write(int b)</strong>: Escribe en el fichero un byte.</li>
+  <li><strong>void writeBytes(String s)</strong>: Escribe en el fichero una cadena de caracteres.</li>
+  <li><strong>void writeXxx(argumento)</strong>: También existe un método write para cada tipo de dato primitivo: writeChar, writeInt, writeDouble, writeBoolean, etc.</li>
+</ul>
+
+<p>Por ejemplo, el siguiente programa pide un número entero por teclado y lo añade al final de un fichero binario que contiene números enteros. El programa utiliza un método mostrarFichero() que se llama dos veces. La primera muestra el contenido del fichero antes de añadir el nuevo número y la segunda llamada muestra el fichero después de añadirlo.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">FicheroDeEnteros</span> <span class="o">{</span>
+
+    <span class="kd">static</span> <span class="nc">RandomAccessFile</span> <span class="n">fichero</span> <span class="o">=</span> <span class="kc">null</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="kt">int</span> <span class="n">numero</span><span class="o">;</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="c1">// Abrimos el fichero para lectura y escritura</span>
+            <span class="n">fichero</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">RandomAccessFile</span><span class="o">(</span><span class="s">"numeros.dat"</span><span class="o">,</span> <span class="s">"rw"</span><span class="o">);</span>
+            <span class="n">mostrarFichero</span><span class="o">();</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Introduzca un número entero: "</span><span class="o">);</span>
+            <span class="n">numero</span> <span class="o">=</span> <span class="nc">Integer</span><span class="o">.</span><span class="na">parseInt</span><span class="o">(</span><span class="nc">System</span><span class="o">.</span><span class="na">console</span><span class="o">().</span><span class="na">readLine</span><span class="o">());</span>
+            <span class="c1">// Nos situamos al final del fichero</span>
+            <span class="n">fichero</span><span class="o">.</span><span class="na">seek</span><span class="o">(</span><span class="n">fichero</span><span class="o">.</span><span class="na">length</span><span class="o">());</span>
+            <span class="n">fichero</span><span class="o">.</span><span class="na">writeInt</span><span class="o">(</span><span class="n">numero</span><span class="o">);</span>       <span class="c1">// Escribimos el entero</span>
+            <span class="n">mostrarFichero</span><span class="o">();</span>
+            <span class="n">fichero</span><span class="o">.</span><span class="na">close</span><span class="o">();</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">ex</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">mostrarFichero</span><span class="o">()</span> <span class="o">{</span>
+        <span class="kt">int</span> <span class="n">n</span><span class="o">;</span>
+        <span class="k">try</span> <span class="o">{</span>
+            <span class="n">fichero</span><span class="o">.</span><span class="na">seek</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span> <span class="c1">// Nos situamos al principio del fichero</span>
+            <span class="k">while</span> <span class="o">(</span><span class="kc">true</span><span class="o">)</span> <span class="o">{</span>
+                <span class="n">n</span> <span class="o">=</span> <span class="n">fichero</span><span class="o">.</span><span class="na">readInt</span><span class="o">();</span>  <span class="c1">// Leemos un entero del fichero</span>
+                <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">n</span><span class="o">);</span>
+            <span class="o">}</span>
+        <span class="o">}</span> <span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">ex</span><span class="o">)</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">ex</span><span class="o">.</span><span class="na">getMessage</span><span class="o">());</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="942-lectura-y-escritura">9.4.2. Lectura y escritura</h3>
+
+<p>El método write() tiene versiones que permiten indicar un desplazamiento sobre la posición actual de escritura:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">write</span><span class="o">(</span><span class="kt">char</span><span class="o">[]</span> <span class="n">c</span><span class="o">,</span> <span class="kt">int</span> <span class="n">offset</span><span class="o">,</span> <span class="kt">int</span> <span class="n">cant</span><span class="o">)</span>
+</code></pre></div></div>
+
+<p>El offset (desplazamiento) indica cuántos bytes hay que adelantar la posición de escritura antes de realizarla efectivamente, contando desde el principio del archivo (posición 0).</p>
+
+<p>De forma análoga, el método read() tiene versiones de este tipo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">read</span><span class="o">(</span><span class="kt">byte</span><span class="o">[]</span> <span class="n">b</span><span class="o">,</span> <span class="kt">int</span> <span class="n">offset</span><span class="o">,</span> <span class="kt">int</span> <span class="n">cant</span><span class="o">)</span>
+</code></pre></div></div>
+
+<p>Por lo tanto, conocida la posición actual en el archivo, es posible leer o escribir en cualquier otra posición del mismo.</p>
+
+<p>Todo esto es válido tanto para los objetos de las clases FileOutputStream / FileInputStream (archivos binarios) como los FileWriter / FileReader (archivos de texto).</p>
+
+<p>Por ejemplo, si tenemos abierto un fichero de texto para lectura con FileReader y queremos acceder al carácter situado en la posición 100 del mismo, bastará con hacer esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">char</span> <span class="n">c</span><span class="o">[]</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">char</span><span class="o">[</span><span class="mi">20</span><span class="o">];</span>  <span class="c1">// La longitud del array tiene que ser mayor que 1</span>
+<span class="n">f</span><span class="o">.</span><span class="na">read</span><span class="o">(</span><span class="n">c</span><span class="o">,</span> <span class="mi">100</span><span class="o">,</span> <span class="mi">1</span><span class="o">);</span>        <span class="c1">// f es el FileReader</span>
+</code></pre></div></div>
+
+<h3 id="943-búsqueda">9.4.3. Búsqueda</h3>
+
+<p>En los archivos secuenciales sólo puede escribirse al final del archivo. Por lo tanto, para modificar un registro hay que actuar de forma similar al primer método de borrado: <strong>creando un segundo archivo</strong> en el</p>
+
+<p>Si los registros <strong>no están ordenados</strong> hay que hacer una <strong>búsqueda secuencial</strong>.</p>
+
+<p>Si el archivo tiene los <strong>registros ordenados</strong> por algún campo tenemos dos opciones:</p>
+
+<ul>
+  <li>Realizar una <strong>búsqueda secuencial mejorada</strong>, de las que se detienen en cuanto encuentran un elemento mayor que el que estábamos buscando</li>
+  <li>Realizar una <strong>búsqueda binaria</strong> como la que estudiamos en el tema anterior (en los ejercicios sobre vectores). Se puede aplicar fácilmente a los archivos directos si identificamos cada registro del archivo con una posición del vector. Es un ejercicio muy interesante que plantearemos entre las actividades del tema.</li>
+</ul>
+
+<h3 id="944-borrado">9.4.4. Borrado</h3>
+
+<p>En los archivos secuenciales sólo puede escribirse al final del archivo. Por lo tanto, para modificar un registro hay que actuar de forma similar al primer método de borrado: <strong>creando un segundo archivo</strong> en el</p>
+
+<p>Borrar registros puede ser complicado, ya que habría que desplazar el resto del archivo hacia atrás para sobreescribir la posición del registro desaparecido.</p>
+
+<p>Como en el caso de los archivos secuenciales, disponemos de dos métodos para hacerlo:</p>
+
+<ul>
+  <li><strong>Copiar</strong> todos los registros en otro <strong>archivo auxiliar</strong>, excepto el que se desea borrar.</li>
+  <li><strong>Marcar el registro</strong> que se va a borrar como “no válido”.</li>
+</ul>
+
+<p>Como al estudiar los archivos secuenciales nos centramos en el primer método, ahora vamos a referirnos al segundo. Consiste en <strong>marcar los registros</strong> como borrados o no válidos. Para ello, todos los registros deben contar con un campo extra de tipo booleano. Por ejemplo, si hemos optado por manejar los registros con un ObjectStreamOutput, podríamos hacer esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Alumno</span> <span class="kd">implements</span> <span class="n">java</span><span class="o">.</span><span class="na">io</span><span class="o">.</span><span class="na">Serializable</span> <span class="o">{</span>
+   <span class="kt">char</span><span class="o">[]</span> <span class="n">nombre</span><span class="o">;</span>
+   <span class="kt">short</span> <span class="n">edad</span><span class="o">;</span>
+   <span class="kt">int</span> <span class="n">expediente</span><span class="o">;</span>
+   <span class="kt">boolean</span> <span class="n">borrado</span><span class="o">;</span>   <span class="c1">// Este es el campo que hemos añadido</span>
+   <span class="c1">// A continuación, irían los getters y setters para estos atributos</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si el campo borrado vale “false”, podemos considerar que el registro es válido. Si vale “true”, <strong>el registro se considerará borrado, aunque realmente seguirá existiendo</strong> en el archivo. De este modo, para borrar un registro sólo hay que cambiar el valor de ese campo. <strong>Hemos convertido el borrado en una modificación.</strong></p>
+
+<p>Si se quiere elaborar más este método, se puede <strong>mantener un fichero auxiliar</strong> con la <strong>lista de los registros borrados</strong>. Esto tiene un doble propósito:</p>
+
+<ul>
+  <li>Que se pueda diseñar un método write() o read() más eficiente de modo que se tengan en cuenta los registros marcados.</li>
+  <li>Que al insertar nuevos registros, se puedan sobreescribir los anteriormente marcados como borrados, si existe alguno, y así aprovechar el espacio.</li>
+</ul>
+
+<p><strong>Lo normal es implementar una combinación de los dos métodos de borrado</strong>: durante la ejecución normal del programa se borran registros con el método de marcarlos, y cuando se cierra la aplicación, o se detecta que el porcentaje de registros borrados es alto, se <strong>compacta el fichero</strong> usando el segundo método.</p>
+
+<h3 id="945-modificación">9.4.5. Modificación</h3>
+
+<p>En los archivos secuenciales sólo puede escribirse al final del archivo. Por lo tanto, para modificar un registro hay que actuar de forma similar al primer método de borrado: <strong>creando un segundo archivo</strong> en el</p>
+
+<p>La modificación consiste en una <strong>sobreescritura de un registro que ya existe</strong>. Al principio de este apartado dedicado a los archivos directos explicábamos como se hacía, al hablar de la lectura y la escritura.</p>
+:ET

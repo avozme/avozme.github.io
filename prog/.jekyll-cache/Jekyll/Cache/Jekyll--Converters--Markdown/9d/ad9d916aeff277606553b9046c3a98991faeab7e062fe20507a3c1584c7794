@@ -1,0 +1,100 @@
+I"�&<h2 class="no_toc" id="73-enumeraciones-enum">7.3. Enumeraciones (enum)</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#731-qué-es-un-enum" id="markdown-toc-731-qué-es-un-enum">7.3.1. Qué es un enum</a></li>
+  <li><a href="#732-asociar-datos-de-otro-tipo-al-enum" id="markdown-toc-732-asociar-datos-de-otro-tipo-al-enum">7.3.2. Asociar datos de otro tipo al enum</a></li>
+  <li><a href="#733-métodos-estáticos-predefinidos" id="markdown-toc-733-métodos-estáticos-predefinidos">7.3.3. Métodos estáticos predefinidos</a></li>
+  <li><a href="#734-ventajas-de-los-enum" id="markdown-toc-734-ventajas-de-los-enum">7.3.4. Ventajas de los enum</a></li>
+</ul>
+
+<h3 id="731-qué-es-un-enum">7.3.1. Qué es un enum</h3>
+
+<p>Un enum es un tipo especial de clase de Java que permite definir una serie de valores predeterminados. Esos serán los únicos valores que podrá tomar un objeto declarado como de tipo enum.</p>
+
+<p>Veámoslo con un ejemplo, que siempre se entiende mejor:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">enum</span> <span class="nc">Dia</span> <span class="o">{</span>
+   <span class="no">LUNES</span><span class="o">,</span> <span class="no">MARTES</span><span class="o">,</span> <span class="no">MIERCOLES</span><span class="o">,</span> <span class="no">JUEVES</span><span class="o">,</span> <span class="no">VIERNES</span><span class="o">,</span> <span class="no">SABADO</span><span class="o">,</span> <span class="no">DOMINGO</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Si declaramos una variable de tipo Dia, esta solo podrá tomar uno de los siete valores definidos en el enum Dia:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Dia</span> <span class="n">hoy</span> <span class="o">=</span> <span class="nc">Dia</span><span class="o">.</span><span class="na">LUNES</span><span class="o">;</span>   <span class="c1">// O cualquier otro valor</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">hoy</span><span class="o">);</span> <span class="c1">// Imprime LUNES</span>
+<span class="k">switch</span> <span class="o">(</span><span class="n">hoy</span><span class="o">)</span> <span class="o">{</span>    <span class="c1">// Se puede usar en condicionales</span>
+   <span class="k">case</span> <span class="nl">LUNES:</span>  <span class="o">...;</span>
+   <span class="k">case</span> <span class="nl">MARTES:</span> <span class="o">...;</span>
+   <span class="n">etc</span><span class="o">.</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="732-asociar-datos-de-otro-tipo-al-enum">7.3.2. Asociar datos de otro tipo al enum</h3>
+
+<p>Los valores de enum pueden asociarse a un o varios datos de otro tipo. Por ejemplo, aquí vamos a asociar a cada día de la semana un número entero. En este caso, es obligatorio crear un atributo de tipo int y proporcionar un constructor al enum para asignar ese valor entero:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">enum</span> <span class="nc">Dia</span> <span class="o">{</span>
+    <span class="no">LUNES</span><span class="o">(</span><span class="mi">1</span><span class="o">),</span> <span class="no">MARTES</span><span class="o">(</span><span class="mi">2</span><span class="o">),</span> <span class="no">MIERCOLES</span><span class="o">(</span><span class="mi">3</span><span class="o">),</span> <span class="no">JUEVES</span><span class="o">(</span><span class="mi">4</span><span class="o">),</span>
+    <span class="no">VIERNES</span><span class="o">(</span><span class="mi">5</span><span class="o">),</span> <span class="no">SABADO</span><span class="o">(</span><span class="mi">6</span><span class="o">),</span> <span class="no">DOMINGO</span><span class="o">(</span><span class="mi">7</span><span class="o">);</span>
+
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">numero</span><span class="o">;</span>
+
+    <span class="nc">Dia</span><span class="o">(</span><span class="kt">int</span> <span class="n">numero</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">numero</span> <span class="o">=</span> <span class="n">numero</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getNumero</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">numero</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>De este modo, si asignamos a una variable Dia hoy = Dia.LUNES, en realidad estaremos llamando al constructor del enum con el valor 1, que es el que se ha asociado a LUNES.</p>
+
+<h3 id="733-métodos-estáticos-predefinidos">7.3.3. Métodos estáticos predefinidos</h3>
+
+<p>Los enum tienen varios métodos estáticos predefinidos que pueden resultar muy útiles. Estos son algunos de ellos:</p>
+
+<ul>
+  <li>values(): devuelve un array con todos los valores del enum. Este array puede recorrerse con un foreach.</li>
+  <li>ordinal(): devuelve la posición de un valor del enum (la primera posición es 0).</li>
+  <li>toString(): devuelve el valor de un enum convertido en un String de caracteres.</li>
+  <li>valueOf(): devuelve el valor asociado a un elemento cuyo nombre se facilita como un String.</li>
+</ul>
+
+<p>En el siguiente código puedes ver un ejemplo de uso de cada uno de estos métodos a partir del enum Dia del ejemplo anterior:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="c1">// Usaremos values() para recorrer todos los valores del enum</span>
+        <span class="k">for</span> <span class="o">(</span><span class="nc">Dia</span> <span class="n">d</span> <span class="o">:</span> <span class="nc">Dia</span><span class="o">.</span><span class="na">values</span><span class="o">())</span> <span class="o">{</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">d</span> <span class="o">+</span> <span class="s">" -&gt; número: "</span> <span class="o">+</span> <span class="n">d</span><span class="o">.</span><span class="na">getNumero</span><span class="o">());</span>
+        <span class="o">}</span>
+
+        <span class="c1">// Usaremos ordinal() para obtener una posición del enum</span>
+        <span class="nc">Dia</span> <span class="n">hoy</span> <span class="o">=</span> <span class="nc">Dia</span><span class="o">.</span><span class="na">MIERCOLES</span><span class="o">;</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">hoy</span> <span class="o">+</span> <span class="s">" está en la posición: "</span> <span class="o">+</span> <span class="n">hoy</span><span class="o">.</span><span class="na">ordinal</span><span class="o">());</span>
+
+        <span class="c1">// Usaremos toString() para obtener la representación en String</span>
+        <span class="c1">// de uno de los días</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El día como String: "</span> <span class="o">+</span> <span class="n">hoy</span><span class="o">.</span><span class="na">toString</span><span class="o">());</span>
+
+        <span class="c1">// Usaremos valueOf() para obtener el valor de uno de los días</span>
+        <span class="c1">// pasado como un String</span>
+        <span class="nc">Dia</span> <span class="n">diaConvertido</span> <span class="o">=</span> <span class="nc">Dia</span><span class="o">.</span><span class="na">valueOf</span><span class="o">(</span><span class="s">"VIERNES"</span><span class="o">);</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"String 'VIERNES' convertido a enum: "</span> <span class="o">+</span> <span class="n">diaConvertido</span><span class="o">);</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="734-ventajas-de-los-enum">7.3.4. Ventajas de los enum</h3>
+
+<p>Definir un enum en lugar de usar un tipo de datos más genérico en situaciones donde una variable solo puede tomar un conjunto limitado de valores nunca es obligatorio, pero sí que tiene ciertas ventajas:</p>
+
+<ul>
+  <li>Es más seguro que usar valores abiertos. La posibilidad de un error del programador se reduce, y los errores se detectan en tiempo de compilación, que siempre es menos costoso de resolver que en tiempo de ejecución.</li>
+  <li>El código resultante suele ser más limpio y fácil de leer, sobre todo en condicionales de tipo if o switch</li>
+</ul>
+:ET

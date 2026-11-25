@@ -1,0 +1,15 @@
+I"<h1 class="no_toc" id="11-introducción-a-spring-boot">11. Introducción a Spring Boot</h1>
+
+<p><img src="../assets/images/11_intro.jpg" alt="Imagen de introducción al tema 11" /></p>
+
+
+<p>En este capítulo daremos el salto desde el desarrollo en Java “tradicional” hacia el <strong>ecosistema de Spring Boot</strong>, una de las herramientas más utilizadas actualmente para <strong>crear aplicaciones modernas de forma rápida y estructurada</strong>.</p>
+
+<p>Hasta ahora, hemos construido programas gestionando manualmente muchos aspectos: configuración, dependencias, acceso a datos o creación de interfaces. Con Spring Boot, gran parte de esa complejidad se simplifica gracias a la <strong>configuración automática</strong> y a un enfoque basado en <strong>convenciones</strong>.</p>
+
+<p>Aprenderemos cómo arrancar una aplicación Spring Boot, organizar el código en capas y crear servicios y controladores de forma sencilla. También veremos cómo se gestionan las dependencias, cómo se integran bases de datos y cómo exponer funcionalidades a través de aplicaciones web de tipo SSR (server-side rendering) completamente funcionales.</p>
+
+<p>Más allá de las herramientas concretas, este capítulo nos introduce en <strong>una nueva forma de pensar el desarrollo</strong>: modular, desacoplado y orientado a componentes. El objetivo no es solo que tus aplicaciones funcionen, sino que sean fáciles de mantener, escalar y evolucionar.</p>
+
+<p>Aquí comienza el camino hacia el <strong>desarrollo verdaderamente profesional</strong> con Java.</p>
+:ET

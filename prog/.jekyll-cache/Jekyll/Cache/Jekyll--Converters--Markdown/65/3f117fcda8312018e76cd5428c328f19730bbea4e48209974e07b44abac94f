@@ -1,0 +1,310 @@
+I"By<h2 class="no_toc" id="103-introducción-a-nosql-con-mongodb">10.3. Introducción a NoSQL con MongoDB</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1031-del-resultset-al-documento-bson" id="markdown-toc-1031-del-resultset-al-documento-bson">10.3.1. Del ResultSet al documento BSON</a></li>
+  <li><a href="#1032-instalación-y-entorno-de-trabajo-de-mongodb" id="markdown-toc-1032-instalación-y-entorno-de-trabajo-de-mongodb">10.3.2. Instalación y entorno de trabajo de MongoDB</a></li>
+  <li><a href="#1033-operaciones-crud-con-mongodb" id="markdown-toc-1033-operaciones-crud-con-mongodb">10.3.3. Operaciones CRUD con MongoDB</a></li>
+  <li><a href="#1034-el-esquema-flexible-schemaless-de-mongodb" id="markdown-toc-1034-el-esquema-flexible-schemaless-de-mongodb">10.3.4. El esquema flexible (Schemaless) de MongoDB</a></li>
+  <li><a href="#1035-un-ejemplo-completo-sistema-de-gestión-de-tickets-de-soporte" id="markdown-toc-1035-un-ejemplo-completo-sistema-de-gestión-de-tickets-de-soporte">10.3.5. Un ejemplo completo: sistema de gestión de tickets de soporte</a></li>
+  <li><a href="#1036-ventajas-y-desventajas-de-mongodb" id="markdown-toc-1036-ventajas-y-desventajas-de-mongodb">10.3.6. Ventajas y desventajas de MongoDB</a></li>
+</ul>
+
+<p>¿Te imaginas poder hacer lo mismo que acabamos de hacer con Hibernate pero sin tener que definir tablas ni IDs siquiera? Justo eso hace MongoDB.</p>
+
+<p>En esta sección vamos a entender por qué el mundo del desarrollo de software se ha rendido ante las <strong>bases de datos documentales</strong> como MongoDB y cómo podemos integrarlas en nuestras aplicaciones Java de forma profesional.</p>
+
+<h3 id="1031-del-resultset-al-documento-bson">10.3.1. Del ResultSet al documento BSON</h3>
+
+<p>Para entender MongoDB, primero debemos <em>desaprender</em> parte de lo que sabemos de SQL.</p>
+
+<p>En SQL, la estructura es la ley. Si una tabla tiene 5 columnas, cada fila debe tener 5 valores (aunque sean NULL). Esto se conoce como <strong>esquema rígido</strong>.</p>
+
+<p>En MongoDB, la unidad mínima de información no es la fila o registro, sino el <strong>DOCUMENTO</strong>. Un documento es una estructura de datos compuesta por <strong>pares clave-valor</strong>, como un HashMap&lt;String, Object&gt; de Java, pero con esteroides.</p>
+
+<p>Cuando hacíamos una consulta en JDBC, el servidor nos devolvía un <strong>ResultSet</strong>. Teníamos que iterar por él (while rs.next()) y extraer los datos columna por columna: rs.getString(“nombre”), rs.getInt(“edad”). Era un proceso puramente tabular.</p>
+
+<p>MongoDB utiliza un formato llamado BSON (Binary JSON). A efectos prácticos, es exactamente igual a un objeto JSON de JavaScript, pero con algunas cosas adicionales, porque no solo contiene un JSON visible en modo texto (como cualquier JSON), sino también una representación binaria de ese JSON.</p>
+
+<p>Esto permite manejar los datos del JSON de manera más eficiente que si solo fuera texto y, además, soporta tipos de datos que JSON no tiene, como fechas, números decimales de alta precisión o datos binarios (como una foto de perfil).</p>
+
+<p>Para que no te pierdas con la terminología de MongoDB, aquí tienes la equivalencia con los conceptos tradicionales de las bases de datos relacionales (SQL):</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><strong>Concepto SQL</strong></th>
+      <th><strong>Concepto MongoDB</strong></th>
+      <th><strong>Descripción</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Base de Datos</td>
+      <td>Base de Datos</td>
+      <td>El contenedor principal del proyecto.</td>
+    </tr>
+    <tr>
+      <td>Tabla</td>
+      <td>Colección</td>
+      <td>Un grupo de documentos.<br />A diferencia de las tablas, no tienen columnas fijas.</td>
+    </tr>
+    <tr>
+      <td>Fila o Registro<br />(Row o Record)</td>
+      <td>Documento</td>
+      <td>El registro individual con los datos.</td>
+    </tr>
+    <tr>
+      <td>Columna o campo</td>
+      <td>Campo (Field)</td>
+      <td>La clave dentro del par clave-valor.</td>
+    </tr>
+    <tr>
+      <td>Join</td>
+      <td>Embedding / Reference</td>
+      <td>Cómo conectamos datos (lo veremos más adelante).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="1032-instalación-y-entorno-de-trabajo-de-mongodb">10.3.2. Instalación y entorno de trabajo de MongoDB</h3>
+
+<p>Como futuros desarrolladores, debes evitar instalar programas que ensucien el sistema operativo con servicios en segundo plano que ralentizan el equipo innecesariamente.</p>
+
+<p>Para instalar MongoDB sin ensuciar, tenemos dos caminos. Ambos se usan en entornos profesionales.</p>
+
+<p><strong>A. MongoDB Atlas</strong></p>
+
+<p><strong>MongoDB Atlas</strong> es una base de datos en la nube gestionada por los creadores de MongoDB. Es decir, es un <strong>: DBaaS</strong> (Database as a Service).</p>
+
+<p>Al estar en la nube, no consume recursos de nuestro ordenador y podemos acceder a ella desde cualquier equipo conectado a internet.</p>
+
+<p>Solo hay que registrarse en <a href="https://www.mongodb.com/cloud/atlas/register">https://www.mongodb.com/cloud/atlas/register</a> y crear un <strong>cluster gratuito</strong> (nivel M0), suficiente para nuestros propósitos. Configuras una IP de acceso y obtienes una <em>Connection String</em> (algo como: mongodb+srv: //usuario:password@cluster0.mongodb.net/…)</p>
+
+<p><strong>B. Docker</strong></p>
+
+<p>Si prefieres trabajar en local sin depender de internet ni de abrirte cuentas en servicios de terceros, lo mejor es usar <strong>contenedores Docker</strong>. Con una sola línea en la terminal, tienes un servidor de MongoDB aislado.</p>
+
+<p>Obviamente, necesitas tener instalado <strong>Docker</strong> en tu equipo, pero, si no lo tienes, ya estás tardando. Si trabajas con Windows, también necesitarás <strong>Docker Desktop</strong> (para usuarios Linux o Mac, Docker Desktop es optativo).</p>
+
+<p>Teclea entonces este comando:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>docker run <span class="nt">-d</span> <span class="nt">--name</span> mongo-local
+             <span class="nt">-v</span> mongo-data:/data/db
+             <span class="nt">-p</span> 27017:27017 mongo
+</code></pre></div></div>
+
+<p>Lo que estás ordenándole a tu sistema es esto:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">docker run</code>: inicia el contenedor</li>
+  <li><code class="language-plaintext highlighter-rouge">-d</code>: fuerza la ejecución en segundo plano (no bloquea el terminal)</li>
+  <li><code class="language-plaintext highlighter-rouge">--name mongo-local</code>: le da el nombre <em>mongo-local</em> al contenedor para poder referenciarlo fácilmente.</li>
+  <li><code class="language-plaintext highlighter-rouge">-v mongo-data:/data/db</code>: permite que las bases de datos y datos persistan dentro del contenedor, para no perder el trabajo cada vez que lo detengamos.</li>
+  <li><code class="language-plaintext highlighter-rouge">-p 27017:27017</code>: mapea el puerto de la base de datos a tu ordenador. Esto permite que puedas conectarte a MongoDB desde tu ordenador en localhost:27017</li>
+  <li><code class="language-plaintext highlighter-rouge">mongo</code>: es el nombre de la imagen oficial de MongoDB que Docker descargará (si no la tienes) y ejecutará.</li>
+</ul>
+
+<p>Después de esta primera ejecución, cuando necesites arrancar o parar el contenedor, simplemente teclea:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>docker start|stop mongo-local
+</code></pre></div></div>
+
+<p>Y si tienes que eliminar el contenedor completamente, ejecuta <code class="language-plaintext highlighter-rouge">docker rm mongo-local</code> y luego vuelve a recrearlo con <code class="language-plaintext highlighter-rouge">docker run</code> (no perderás datos porque hemos creado un volumen de persistencia)</p>
+
+<p>Para visualizar los datos puedes usar el cliente <strong>MongoDB Compass</strong>, una herramienta gráfica gratuita y oficial que te permite ver los documentos Mongo como si fueran objetos JSON. Es el equivalente en el “universo Mongo” a MySQL Workbench o DBeaver en el “universo SQL”. Por cierto, que DBeaver puede manejar bases de datos MongoDB, pero solo en su versión de pago (DBeaver Enterprise).</p>
+
+<p>Este es el aspecto de MongoDB Compass:</p>
+
+<p><img src="../../assets/images/10_mongodb_compass.png" alt="B. Docker" /></p>
+
+<h3 id="1033-operaciones-crud-con-mongodb">10.3.3. Operaciones CRUD con MongoDB</h3>
+
+<p>Ya tenemos MongoDB instalado y funcionando. ¿Cómo “hablamos” con MongoDB desde nuestro código Java para hacer consultas, inserciones, modificaciones y borrados?</p>
+
+<p><strong>1. Configuración del proyecto Maven</strong></p>
+
+<p>Lo primero es añadir el driver para MongoDB a nuestro archivo pom.xml, igual que hacíamos con el driver JDBC para MySQL.</p>
+
+<p>Simplemente, edita tu pom.xml y agrega esta dependencia:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;dependency&gt;</span>
+    <span class="nt">&lt;groupId&gt;</span>org.mongodb<span class="nt">&lt;/groupId&gt;</span>
+    <span class="nt">&lt;artifactId&gt;</span>mongodb-driver-sync<span class="nt">&lt;/artifactId&gt;</span>
+    <span class="nt">&lt;version&gt;</span>5.0.0<span class="nt">&lt;/version&gt;</span>
+<span class="nt">&lt;/dependency&gt;</span>
+</code></pre></div></div>
+
+<p><strong>2. Establecer la conexión</strong></p>
+
+<p>La conexión con MongoDB se gestiona a través de un objeto llamado <strong>MongoClient</strong>.</p>
+
+<p>Es una conexión pesada, por lo que lo deseable es crear solo una para toda la aplicación.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Definimos la URI de conexión (Local o Atlas)</span>
+<span class="nc">String</span> <span class="n">connectionString</span> <span class="o">=</span> <span class="s">"mongodb://localhost:27017"</span><span class="o">;</span>
+
+<span class="k">try</span> <span class="o">(</span><span class="nc">MongoClient</span> <span class="n">mongoClient</span> <span class="o">=</span> <span class="nc">MongoClients</span><span class="o">.</span><span class="na">create</span><span class="o">(</span><span class="n">connectionString</span><span class="o">))</span> <span class="o">{</span>
+    <span class="c1">// Accedemos a la base de datos (si no existe, se crea sola al insertar)</span>
+    <span class="nc">MongoDatabase</span> <span class="n">database</span> <span class="o">=</span> <span class="n">mongoClient</span><span class="o">.</span><span class="na">getDatabase</span><span class="o">(</span><span class="s">"gestion_academica"</span><span class="o">);</span>
+
+    <span class="c1">// Accedemos a la colección</span>
+    <span class="nc">MongoCollection</span><span class="o">&lt;</span><span class="nc">Document</span><span class="o">&gt;</span> <span class="n">coleccionAlumnos</span> <span class="o">=</span> <span class="n">database</span><span class="o">.</span><span class="na">getCollection</span><span class="o">(</span><span class="s">"alumnos"</span><span class="o">);</span>
+
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Me he conectado con éxito a "</span> <span class="o">+</span> <span class="n">database</span><span class="o">.</span><span class="na">getName</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>3. Inserción</strong></p>
+
+<p>Insertar un documento en la base de datos Mongo es el equivalente a hacer un INSERT INTO en SQL.</p>
+
+<p>Con Mongo, usaremos la clase Document y nos olvidaremos del orden de los interrogantes de un PreparedStatement.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Creamos un documento para un alumno</span>
+<span class="nc">Document</span> <span class="n">alumno</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Document</span><span class="o">(</span><span class="s">"expediente"</span><span class="o">,</span> <span class="s">"2026-001"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">,</span> <span class="s">"Ana García"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"edad"</span><span class="o">,</span> <span class="mi">19</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"becado"</span><span class="o">,</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"contacto"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Document</span><span class="o">(</span><span class="s">"email"</span><span class="o">,</span> <span class="s">"ana@daw.es"</span><span class="o">)</span>
+    <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"tlf"</span><span class="o">,</span> <span class="s">"600000000"</span><span class="o">));</span>
+
+<span class="c1">// Insertamos un solo documento</span>
+<span class="n">coleccionAlumnos</span><span class="o">.</span><span class="na">insertOne</span><span class="o">(</span><span class="n">alumno</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Observa algo fascinante: el campo <em>contacto</em> es, a su vez, otro documento. En SQL habríamos necesitado una tabla “Contactos” y una clave ajena. Aquí lo guardamos todo junto, embebido en el mismo documento.</p>
+
+<p><strong>4. Consultas</strong></p>
+
+<p>Para buscar datos con Mongo se usa la clase <strong>Filters</strong>. Es una forma elegante y programática de escribir el WHERE. Obsérvalo en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Buscamos un alumno por su expediente</span>
+<span class="nc">Document</span> <span class="n">resultado</span> <span class="o">=</span> <span class="n">coleccionAlumnos</span>
+                     <span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Filters</span><span class="o">.</span><span class="na">eq</span><span class="o">(</span><span class="s">"expediente"</span><span class="o">,</span> <span class="s">"2026-001"</span><span class="o">))</span>
+                     <span class="o">.</span><span class="na">first</span><span class="o">();</span>
+
+<span class="k">if</span> <span class="o">(</span><span class="n">resultado</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Nombre: "</span> <span class="o">+</span> <span class="n">resultado</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"nombre"</span><span class="o">));</span>
+    <span class="c1">// Accedemos a los datos anidados</span>
+    <span class="nc">Document</span> <span class="n">contacto</span> <span class="o">=</span> <span class="o">(</span><span class="nc">Document</span><span class="o">)</span> <span class="n">resultado</span><span class="o">.</span><span class="na">get</span><span class="o">(</span><span class="s">"contacto"</span><span class="o">);</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Email: "</span> <span class="o">+</span> <span class="n">contacto</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"email"</span><span class="o">));</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>5. Actualización y borrado</strong></p>
+
+<p>MongoDB permite actualizar campos específicos sin tener que sobreescribir todo el documento. Mira como hacemos el UPDATE en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Cambiamos la edad de Ana</span>
+<span class="n">coleccionAlumnos</span><span class="o">.</span><span class="na">updateOne</span><span class="o">(</span>
+    <span class="nc">Filters</span><span class="o">.</span><span class="na">eq</span><span class="o">(</span><span class="s">"expediente"</span><span class="o">,</span> <span class="s">"2026-001"</span><span class="o">),</span>
+    <span class="nc">Updates</span><span class="o">.</span><span class="na">set</span><span class="o">(</span><span class="s">"edad"</span><span class="o">,</span> <span class="mi">20</span><span class="o">)</span>
+<span class="o">);</span>
+</code></pre></div></div>
+
+<p>Hacer un DELETE es igual de sencillo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Borramos un alumno</span>
+<span class="n">coleccionAlumnos</span><span class="o">.</span><span class="na">deleteOne</span><span class="o">(</span><span class="nc">Filters</span><span class="o">.</span><span class="na">eq</span><span class="o">(</span><span class="s">"expediente"</span><span class="o">,</span> <span class="s">"2026-001"</span><span class="o">));</span>
+</code></pre></div></div>
+
+<h3 id="1034-el-esquema-flexible-schemaless-de-mongodb">10.3.4. El esquema flexible (Schemaless) de MongoDB</h3>
+
+<p>El éxito de MongoDB sobre MySQL se debe a un factor clave: la <strong>agilidad</strong>.</p>
+
+<p>Imagina que estás desarrollando una aplicación para, digamos, una clínica veterinaria. Al principio, solo guardas nombre y especie del animal.</p>
+
+<p>Si trabajas con un base de datos relacional y, a mitad del proyecto, necesitas añadir el historial de vacunas de cada mascota (el historial es una lista), tienes que crear una tabla nueva, definir claves ajenas y migrar los datos a la nueva estructura.</p>
+
+<p>En MongoDB, simplemente, tus nuevos documentos Animal incluirán a partir de hoy un campo vacunas: […]. Los documentos antiguos seguirán funcionando sin ese campo y los nuevos lo tendrán. Puedes ir añadiéndolo poco a poco a tus documentos antiguos, si fuera necesario. La base de datos no te obliga a que todos sean iguales.</p>
+
+<p>MongoDB, por lo tanto, nos proporciona un <strong>polimorfismo de datos</strong> sumamente flexible a nivel de la base de datos, que puede corresponderse de manera natural con el polimorfismo de clases en Java (o en cualquier otro lenguaje orientado a objetos). Por ejemplo, en una misma colección de Productos puedes tener:</p>
+
+<ul>
+  <li>Un Ratón con el campo dpi = 16000.</li>
+  <li>Un Monitor con el campo resolucion = “4K” y pulgadas = 27.</li>
+  <li>Un Teclado con el campo mecanico = true.</li>
+</ul>
+
+<p>Esto permite hacer crecer tus proyectos de forma mucho más flexible. Si, además, usas herencia en Java (Ratón, Monitor y Teclado heredan de Producto), mapear eso a MongoDB es inmediato, mientras que en SQL es un dolor de cabeza de diseño.</p>
+
+<h3 id="1035-un-ejemplo-completo-sistema-de-gestión-de-tickets-de-soporte">10.3.5. Un ejemplo completo: sistema de gestión de tickets de soporte</h3>
+
+<p>Para terminar, vamos a ver un ejemplo completo.</p>
+
+<p>Imagina un sistema para la gestión del soporte técnico de una tienda de informática. Cuando los clientes llaman con una avería o abren una incidencia en la web, se crea un “ticket”. Cada ticket puede tener un número variable de comentarios. En SQL, eso necesitaría dos tablas: los tickets por un lado y los comentarios por otro, con una relación 1:N. En MongoDB, en cambio, es un solo documento que crece.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">com.mongodb.client.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">com.mongodb.client.model.Filters</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">com.mongodb.client.model.Updates</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.bson.Document</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.Arrays</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.Date</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">SoporteIT</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">try</span> <span class="o">(</span><span class="nc">MongoClient</span> <span class="n">client</span> <span class="o">=</span> <span class="nc">MongoClients</span><span class="o">.</span><span class="na">create</span><span class="o">(</span><span class="s">"mongodb://localhost:27017"</span><span class="o">))</span> <span class="o">{</span>
+            <span class="nc">MongoDatabase</span> <span class="n">db</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="na">getDatabase</span><span class="o">(</span><span class="s">"sistema_tickets"</span><span class="o">);</span>
+            <span class="nc">MongoCollection</span><span class="o">&lt;</span><span class="nc">Document</span><span class="o">&gt;</span> <span class="n">tickets</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="na">getCollection</span><span class="o">(</span><span class="s">"tickets"</span><span class="o">);</span>
+
+            <span class="c1">// 1. CREAR UN TICKET CON COMENTARIOS INICIALES</span>
+            <span class="nc">Document</span> <span class="n">ticket</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Document</span><span class="o">(</span><span class="s">"referencia"</span><span class="o">,</span> <span class="s">"TK-421"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"fecha"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Date</span><span class="o">())</span>
+                <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"usuario"</span><span class="o">,</span> <span class="s">"Profe_Dante"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"asunto"</span><span class="o">,</span> <span class="s">"El servidor de Java no arranca"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"estado"</span><span class="o">,</span> <span class="s">"ABIERTO"</span><span class="o">)</span>
+                <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"comentarios"</span><span class="o">,</span> <span class="nc">Arrays</span><span class="o">.</span><span class="na">asList</span><span class="o">(</span>
+                    <span class="k">new</span> <span class="nf">Document</span><span class="o">(</span><span class="s">"autor"</span><span class="o">,</span> <span class="s">"Admin"</span><span class="o">)</span>
+                        <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"texto"</span><span class="o">,</span> <span class="s">"Revisa el puerto 8080"</span><span class="o">).</span><span class="na">append</span><span class="o">(</span><span class="s">"fecha"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Date</span><span class="o">())</span>
+                <span class="o">));</span>
+
+            <span class="n">tickets</span><span class="o">.</span><span class="na">insertOne</span><span class="o">(</span><span class="n">ticket</span><span class="o">);</span>
+
+            <span class="c1">// 2. AÑADIR UN NUEVO COMENTARIO (Update dinámico)</span>
+            <span class="c1">// Usamos $push para añadir un elemento a la lista de comentarios</span>
+            <span class="c1">// sin tocar el resto</span>
+            <span class="n">tickets</span><span class="o">.</span><span class="na">updateOne</span><span class="o">(</span>
+                <span class="nc">Filters</span><span class="o">.</span><span class="na">eq</span><span class="o">(</span><span class="s">"referencia"</span><span class="o">,</span> <span class="s">"TK-421"</span><span class="o">),</span>
+                <span class="nc">Updates</span><span class="o">.</span><span class="na">push</span><span class="o">(</span><span class="s">"comentarios"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Document</span><span class="o">(</span><span class="s">"autor"</span><span class="o">,</span> <span class="s">"Alumno"</span><span class="o">)</span>
+                       <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"texto"</span><span class="o">,</span> <span class="s">"Ya funciona, era el firewall"</span><span class="o">)</span>
+                       <span class="o">.</span><span class="na">append</span><span class="o">(</span><span class="s">"fecha"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Date</span><span class="o">()))</span>
+            <span class="o">);</span>
+
+            <span class="c1">// 3. MOSTRAR EL HISTORIAL DEL TICKET</span>
+            <span class="nc">Document</span> <span class="n">t</span> <span class="o">=</span> <span class="n">tickets</span><span class="o">.</span><span class="na">find</span><span class="o">(</span><span class="nc">Filters</span><span class="o">.</span><span class="na">eq</span><span class="o">(</span><span class="s">"referencia"</span><span class="o">,</span> <span class="s">"TK-421"</span><span class="o">)).</span><span class="na">first</span><span class="o">();</span>
+            <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"TICKET: "</span> <span class="o">+</span> <span class="n">t</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"asunto"</span><span class="o">)</span> <span class="o">+</span>
+                               <span class="s">"["</span> <span class="o">+</span> <span class="n">t</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"estado"</span><span class="o">)</span> <span class="o">+</span> <span class="s">"]"</span><span class="o">);</span>
+
+            <span class="c1">// Recorrer los comentarios embebidos</span>
+            <span class="k">for</span> <span class="o">(</span><span class="nc">Document</span> <span class="n">comp</span> <span class="o">:</span> <span class="n">t</span><span class="o">.</span><span class="na">getList</span><span class="o">(</span><span class="s">"comentarios"</span><span class="o">,</span> <span class="nc">Document</span><span class="o">.</span><span class="na">class</span><span class="o">))</span> <span class="o">{</span>
+                <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"- "</span> <span class="o">+</span> <span class="n">comp</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"autor"</span><span class="o">)</span> <span class="o">+</span>
+                                   <span class="s">": "</span> <span class="o">+</span> <span class="n">comp</span><span class="o">.</span><span class="na">getString</span><span class="o">(</span><span class="s">"texto"</span><span class="o">));</span>
+            <span class="o">}</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1036-ventajas-y-desventajas-de-mongodb">10.3.6. Ventajas y desventajas de MongoDB</h3>
+
+<p>Hemos visto que trabajar con MongoDB en Java nos da una libertad que no existe con SQL. <strong>Esa flexibilidad es su gran ventaja</strong>.</p>
+
+<p>No obstante, también conlleva una responsabilidad: como no hay tablas que nos obliguen a ser ordenados, debemos serlo nosotros en nuestro código Java y en el diseño de nuestro documento. Si no, la base de datos puede convertirse en un auténtico caos y, con ella, nuestro programa en Java también.</p>
+
+<p>Por lo tanto, podemos señalar varios <strong>inconvenientes</strong> serios de MongoDB y, en general, de todas las bases de datos noSQL:</p>
+
+<ul>
+  <li>Falta de joins (o menos eficientes). Relacionar muchas tablas entre sí es fácil y eficiente con SQL. Con Mongo, relacionar varias colecciones es difícil de mantener y puede provocar duplicado de datos.</li>
+  <li>Menor integridad. El concepto de integridad referencial no existe: no hay foreign keys ni tipos estrictos. Es fácil acabar con datos inconsistentes si no validas bien desde tu aplicación.</li>
+  <li>Mayor complejidad de diseño. Aunque al principio parece más fácil, diseñar bien en MongoDB es más difícil. Para empezar, tienes que decidir cuándo embebes datos dentro de datos y cuándo los separas.</li>
+  <li>Transacciones más limitadas y más pesadas (menos eficientes)</li>
+  <li>Consultas complejas más difíciles de escribir y mantener.</li>
+  <li>Mayor consumo de consulta y almacenamiento.</li>
+</ul>
+
+<p>Por eso, si la estructura de los datos está bien establecida y no va a cambiar con frecuencia, o si tu base de datos tiene mucha relaciones complejas o haces muchas consultas pesadas, se considera mejor usar bases de datos SQL (como MySQL) con DAO o con Hibernate.</p>
+
+<p>En cambio, si necesitas velocidad y flexibilidad en el desarrollo, manejar datos con estructura variable o si el formato de los datos puede cambiar con cierta frecuencia, es mejor usar una base de datos NoSQL como MongoDB.</p>
+
+<p><strong>Ejercicios propuestos del Tema 10</strong></p>
+:ET

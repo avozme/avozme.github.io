@@ -9,7 +9,7 @@ parent: Programación
 # UD 2. Programación estructurada
 {: .no_toc }
 
-![Engranajes](../assets/images/image_1_1.png)
+![Engranajes](../assets/images/02_intro.png)
 
 {: .no_toc }
 - TOC

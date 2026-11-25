@@ -42,7 +42,7 @@ while (condicion) {
 
 Su representación gráfica es esta:
 
-![Diagrama de flujo - Bucle Mientras](../../assets/images/image_8_1.jpg)
+![Diagrama de flujo - Bucle Mientras](../../assets/images/02_bucle_mientras.jpg)
 
 Cuando se llega a una instrucción `while`, se evalúa la condición. Si es verdadera, se realizan las acciones y se regresa al principio de la instrucción `while`. Y así hasta que la condición se haga falsa.
 
@@ -67,7 +67,7 @@ do {
 } while (condicion);
 ```
 
-![Diagrama de flujo - Bucle Hacer Mientras](../../assets/images/image_9_1.png)
+![Diagrama de flujo - Bucle Hacer Mientras](../../assets/images/02_bucle_hacer_mientras.png)
 
 Las acciones del cuerpo de un bucle `do...while` se ejecutan **al menos una vez**, a diferencia del bucle `while`, que podría no llegar a ejecutarse ninguna vez.
 
@@ -99,7 +99,7 @@ La inicialización consiste en la asignación del valor inicial a una variable c
 
 El bucle `for` se representa de deferentes formas según el tipo de diagrama de flujo. Una representación habitual es la que lo muestra como un bucle `while`, pues en el fondo es lo mismo que un `while` controlado por contador:
 
-![Diagrama de flujo - Bucle Para](../../assets/images/image_10_1.jpg)
+![Diagrama de flujo - Bucle Para](../../assets/images/02_bucle_para.jpg)
 
 
 **Ejemplo 1:** Diseñar un algoritmo que escriba todos los números enteros entre 1 y 100 utilizando un bucle `for`:

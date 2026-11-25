@@ -1,0 +1,87 @@
+I"}<h2 class="no_toc" id="81-jdbc">8.1. JDBC</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#811-qué-es-jdbc" id="markdown-toc-811-qué-es-jdbc">8.1.1. ¿Qué es JDBC?</a></li>
+  <li><a href="#812-qué-es-odbc" id="markdown-toc-812-qué-es-odbc">8.1.2. ¿Qué es ODBC?</a></li>
+  <li><a href="#813-estructura-de-jdbc" id="markdown-toc-813-estructura-de-jdbc">8.1.3. Estructura de JDBC</a></li>
+  <li><a href="#814-controladores-jdbc" id="markdown-toc-814-controladores-jdbc">8.1.4. Controladores JDBC</a></li>
+</ul>
+
+<h3 id="811-qué-es-jdbc">8.1.1. ¿Qué es JDBC?</h3>
+
+<p>Una de las principales aplicaciones de cualquier lenguaje moderno es la posibilidad de utilizar datos pertenecientes a un sistema de base de datos. La dificultad del manejo de archivos y las facilidades de manejo de datos que ofrecen los sistemas gestores de base de datos (SGBDs, o DBMS en inglés) son los causantes de esta necesidad.</p>
+
+<p>En el mercado hay gran cantidad de bases de datos y cada una de ellas se maneja de un modo diferente. Esto está en contra del planteamiento fundamental de Java que intenta que la programación sea independiente de la plataforma.</p>
+
+<p>Hoy en día hay que tener en cuenta que la inmensa mayoría de los SGBD administran bases de datos relacionales. Éstas son bases de datos que permiten organizar los datos en tablas (relaciones) que después se interconectan mediante claves primarias y ajenas y que trabajan con el lenguaje estándar SQL.</p>
+
+<p>La idea de Java es desarrollar una sola API para el acceso unificado a bases de datos, fuera cual fuera el SGBD que las maneje. Esta interfaz se conoce como <strong>JDBC</strong> (java data base connect).</p>
+
+<p>Las características de esta API son:</p>
+
+<ul>
+  <li>JDBC es una API a nivel SQL (el lenguaje SQL sería el que realizaría la conexión con las bases de datos), independiente de la plataforma</li>
+  <li>JDBC es similar al funcionamiento de otras APIs para acceso a bases de datos existentes (en especial a la ODBC de Microsoft, que durante muchos años fue un estándar para acceso a BDs aunque ahora se considera obsoleta)</li>
+  <li>JDBC es sencilla de manejar</li>
+</ul>
+
+<h3 id="812-qué-es-odbc">8.1.2. ¿Qué es ODBC?</h3>
+
+<p>ODBC (open data base connectivity) es un interfaz para el manejo de datos de diversas bases de datos. Esta API de bases de datos fue muy popular hace algunos años, pero su importancia en la actualidad es cada vez más reducida.</p>
+
+<p>Su éxito se basó en la facilidad de instalación y configuración bajo sistemas Windows y en el amplio soporte para casi cualquier tipo conocido de base de datos. Pero tenía varios inconvenientes muy serios:</p>
+
+<ul>
+  <li>No es portable a otros los sistemas.</li>
+  <li>Está creada en C, con los problemas que supone eso para la programación en otros lenguajes (punteros void por ejemplo). Esto, en definitiva, supone que si no se utiliza C para conectar con ODBC, se han de diseñar librerías intermedias de acceso a ODBC; con lo que se multiplican las capas, disminuye el rendimiento y se dificulta el desarrollo.</li>
+  <li>Es compleja de usar.</li>
+</ul>
+
+<p>Debido a su importancia decreciente en el desarrollo de software, solo la mencionamos aquí como curiosidad histórica.</p>
+
+<h3 id="813-estructura-de-jdbc">8.1.3. Estructura de JDBC</h3>
+
+<p>En el diagrama siguiente se puede apreciar como la idea es que <strong>las aplicaciones sólo se tengan que comunicar con el interfaz JDBC</strong>, y en ningún caso directamente con el SGBD. Es JDBC quien se encarga de eso:</p>
+
+<p><img src="../../assets/images/08_estructura_jdbc.png" alt="Estructura de JDBC" /></p>
+
+<p>Esto hace que la programación de aplicaciones de acceso a bases de datos no necesite  conocer el funcionamiento del SGBD en particular; lo que hay que conocer es el funcionamiento de JDBC. Por supuesto, es necesario adquirir un controlador JDBC para el sistema gestor de base de datos que utilicemos.</p>
+
+<p>La comunicación fundamental entre las aplicaciones y JDBC se realiza a través de instrucciones SQL.</p>
+
+<h3 id="814-controladores-jdbc">8.1.4. Controladores JDBC</h3>
+
+<p>Una vez instalado, configurado y puesto en funcionamiento nuestro sistema gestor de base de datos favorito, si queremos que las bases de datos creadas por él sean accesibles desde los programas Java, <strong>necesitamos el controlador JDBC de ese sistema</strong>.</p>
+
+<p>Hay cuatro tipos de controladores:</p>
+
+<ul>
+  <li><strong>Tipo 1. Controlador que traduce de JDBC a ODBC</strong>. Un controlador de este tipo es la pasarela JDBC-ODBC. No es muy productiva ya que necesita ser configurada para un controlador ODBC concreto. Aunque actualmente existen mejores soluciones de este tipo, sigue requiriendo tener dos controladores en el cliente.</li>
+  <li><strong>Tipo 2. Controladores parcialmente escritos en Java y parcialmente escritos en el código nativo que comunica con el API de la base de datos</strong>. En estos controladores hay que instalar tanto paquetes Java como paquetes de código nativo, lo que los invalida en su uso para aplicaciones web.</li>
+  <li><strong>Tipo 3. Paquetes puros de Java que usan protocolos independientes de la base de datos</strong>. Es decir, las instrucciones JDBC son pasadas a un servidor genérico de base de datos que utiliza un protocolo determinado. No requiere tener instalado ningún software de librería de la base de datos. Lo malo es que el servidor intermedio (middleware) suele requerir instrucciones específicas de la base de datos.</li>
+  <li><strong>Tipo 4. Paquetes de Java puro que traducen peticiones JDBC a protocolo de base de datos específico</strong>. No requieren intermediarios entre el software JDBC y la base de datos.</li>
+</ul>
+
+<p><strong>El 99% de los controladores que se utilizan en la actualidad son de tipo 4.</strong></p>
+
+<p>Para adquirir estos controladores es necesario ponerse en contacto con el fabricante o dirigirse a su página web y después descargarlo. Las instrucciones de instalación las dará el fabricante, pues pueden ser un poco diferentes según el controlador.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><img src="../../assets/images/08_jdbc_controlador_tipo1_puente_odbc.png" alt="El 99% de los controladores que se utilizan en la actualidad son de tipo 4." /></th>
+      <th><img src="../../assets/images/08_jdbc_controlador_tipo2_parte_nativa.png" alt="El 99% de los controladores que se utilizan en la actualidad son de tipo 4." /></th>
+      <th><img src="../../assets/images/08_jdbc_controlador_tipo3_middleware.png" alt="El 99% de los controladores que se utilizan en la actualidad son de tipo 4." /></th>
+      <th><img src="../../assets/images/08_jdbc_controlador_tipo4_puro_java.png" alt="El 99% de los controladores que se utilizan en la actualidad son de tipo 4." /></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><em>De izquierda a derecha, esquemas de los controladores JDBC tipo 1, 2, 3 y 4</em></td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+:ET

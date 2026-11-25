@@ -1,0 +1,76 @@
+I"Q<h2 class="no_toc" id="112-qué-es-spring-boot">11.2. ¿Qué es Spring Boot?</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1121-autoconfiguración" id="markdown-toc-1121-autoconfiguración">11.2.1. Autoconfiguración</a></li>
+  <li><a href="#1122-starter-dependencies" id="markdown-toc-1122-starter-dependencies">11.2.2. Starter dependencies</a></li>
+  <li><a href="#1123-servidor-web-embebido" id="markdown-toc-1123-servidor-web-embebido">11.2.3. Servidor web embebido</a></li>
+  <li><a href="#1124-estructura-mínima-de-un-proyecto-con-spring-boot" id="markdown-toc-1124-estructura-mínima-de-un-proyecto-con-spring-boot">11.2.4. Estructura mínima de un proyecto con Spring Boot</a></li>
+</ul>
+
+<p><strong>Spring Boot</strong> como una forma simplificada y moderna de utilizar <strong>Spring Framework</strong>. Su objetivo principal es eliminar gran parte de la configuración inicial de Spring y permitirnos disponer de un proyecto funcional en muy poco tiempo.</p>
+
+<p>En lugar de pasar horas preparando el entorno antes de escribir código, con Spring Boot es posible empezar casi inmediatamente a trabajar en la aplicación.</p>
+
+<p>Spring Boot facilita el desarrollo principalmente de tres maneras:</p>
+
+<ol>
+  <li><strong>Configura automáticamente muchas cosas</strong>. El framework analiza el proyecto y, a partir de las dependencias que utilizamos, intenta deducir qué configuración es necesaria.</li>
+  <li><strong>Incluye un servidor web embebido</strong>. Esto significa que no necesitamos instalar ni configurar un servidor externo para ejecutar nuestra aplicación.</li>
+  <li><strong>Simplifica la gestión de dependencias</strong>, algo que en proyectos Java grandes puede llegar a ser bastante tedioso.</li>
+</ol>
+
+<p>Gracias a estas características, Spring Boot permite crear aplicaciones web y APIs REST de forma muy rápida, con menos código y configuración que en generaciones anteriores de frameworks Java.</p>
+
+<p>Para entender mejor cómo funciona, conviene fijarse en tres ideas fundamentales sobre las que se basa Spring Boot: autoconfiguración, starter dependencies y servidor web embebido.</p>
+
+<h3 id="1121-autoconfiguración">11.2.1. Autoconfiguración</h3>
+
+<p>Una de las características más importantes de Spring Boot es la <strong>autoconfiguración</strong>.</p>
+
+<p>La idea es sencilla: el framework <strong>intenta detectar automáticamente qué necesita la aplicación</strong> y configura esos componentes por nosotros.</p>
+
+<p>Por ejemplo, si en el proyecto añadimos una dependencia para trabajar con aplicaciones web, Spring Boot asume que necesitaremos un servidor HTTP y configura automáticamente todo lo necesario para que la aplicación pueda recibir peticiones web.</p>
+
+<p>Del mismo modo, si añadimos dependencias para trabajar con bases de datos, Spring Boot prepara la infraestructura necesaria para gestionar conexiones, transacciones y otras tareas relacionadas.</p>
+
+<p>Esto no significa que no se pueda personalizar la configuración, ni que la autoconfiguración siempre funcione a la perfección. En proyectos reales es bastante habitual que algo falle y haya que configurarlo a mano. Pero lo importante es que no es necesario configurar todo desde cero para empezar a trabajar.</p>
+
+<h3 id="1122-starter-dependencies">11.2.2. Starter dependencies</h3>
+
+<p>Otro concepto muy importante en Spring Boot es el de <strong>starter dependencies</strong>.</p>
+
+<p>En proyectos Java tradicionales, cuando queremos añadir una nueva funcionalidad solemos tener que incluir varias librerías distintas. A veces estas librerías dependen a su vez de otras, lo que puede generar configuraciones bastante complejas que se intentan gestionar con gestores de proyectos como Maven.</p>
+
+<p>Spring Boot simplifica este proceso agrupando <strong>conjuntos de dependencias que suelen utilizarse juntas</strong>. Estos conjuntos se llaman <strong>starters</strong>.</p>
+
+<p>Por ejemplo, existe un starter específico para desarrollar aplicaciones web. Al incluir ese starter en el proyecto, automáticamente se añaden todas las librerías necesarias para construir un backend HTTP utilizando Spring.</p>
+
+<p>En lugar de tener que investigar qué dependencias necesitamos una por una, basta con incluir el starter adecuado y Spring Boot se encarga del resto.</p>
+
+<h3 id="1123-servidor-web-embebido">11.2.3. Servidor web embebido</h3>
+
+<p>En las aplicaciones web Java tradicionales era necesario instalar y configurar un servidor de aplicaciones por separado. Uno de los más conocidos es <strong>Tomcat</strong>.</p>
+
+<p>Después de compilar nuestra aplicación, normalmente se generaba un archivo especial (un archivo WAR) que debía desplegarse dentro de ese servidor para poder ejecutarse.</p>
+
+<p>Spring Boot cambia completamente esta forma de trabajar. Las aplicaciones creadas con Spring Boot <strong>incluyen un servidor web embebido dentro del propio programa</strong>. Esto significa que no necesitamos instalar nada adicional.</p>
+
+<p>Cuando ejecutamos la aplicación, el propio programa arranca su servidor web interno y empieza a aceptar peticiones HTTP. Desde el punto de vista del desarrollador, esto hace que trabajar con aplicaciones web sea mucho más sencillo: basta con ejecutar el proyecto como cualquier otra aplicación Java.</p>
+
+<p>Este servidor embebido, que suele ser Tomcat (aunque hay otros), no solo se usa en desarrollo, sino que también, cada vez más, se usa en producción.</p>
+
+<h3 id="1124-estructura-mínima-de-un-proyecto-con-spring-boot">11.2.4. Estructura mínima de un proyecto con Spring Boot</h3>
+
+<p>Un proyecto básico de Spring Boot tiene una estructura bastante sencilla.</p>
+
+<p>Dentro del proyecto encontramos dos directorios principales:</p>
+
+<ul>
+  <li><strong>src/main/java</strong>, que contiene el código Java de la aplicación. Aquí suele existir una <strong>clase principal</strong> que sirve como punto de entrada de la aplicación, de forma similar al main() que hemos utilizado hasta ahora. La diferencia es que, en este caso, esa clase no solo inicia nuestro código, sino que también pone en marcha todo el entorno de Spring Boot, incluido el servidor web y los componentes necesarios para la aplicación.</li>
+  <li><strong>src/main/resources</strong>, donde se colocan archivos con las vistas HTML, archivos de configuración y otros recursos, como imágenes o archivos js o css.</li>
+</ul>
+
+<p>A partir de esa estructura básica iremos añadiendo nuestras clases, controladores, servicios y repositorios, que son los elementos que realmente implementarán la lógica del sistema.</p>
+
+<p>En las siguientes secciones veremos cómo se organiza una aplicación Spring Boot y qué papel cumple cada una de estas piezas.</p>
+:ET

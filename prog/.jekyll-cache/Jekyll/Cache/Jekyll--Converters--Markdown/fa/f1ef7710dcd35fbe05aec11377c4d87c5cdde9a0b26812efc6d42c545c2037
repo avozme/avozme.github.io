@@ -1,0 +1,48 @@
+I"�<h2 class="no_toc" id="84-metadatos">8.4. Metadatos</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#841-metaqué" id="markdown-toc-841-metaqué">8.4.1. ¿Metaqué?</a></li>
+  <li><a href="#842-metadatos-de-una-consulta" id="markdown-toc-842-metadatos-de-una-consulta">8.4.2. Metadatos de una consulta</a></li>
+</ul>
+
+<h3 id="841-metaqué">8.4.1. ¿Metaqué?</h3>
+
+<p>Hay casos en los que se requiere conocer la estructura de una base de datos (nombre y diseño de las tablas, tipos de los campos, etc.). Los datos que describen la estructura de las bases de datos es lo que se conoce como <strong>metadatos</strong>.</p>
+
+<p>Los metadatos se obtienen utilizando el método getMetaData() de la clase Connection, por lo que es el objeto de la conexión el que permite obtener estos metadatos. El resultado de este método es un objeto de clase <strong>DatabaseMetaData</strong>.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// con es un objeto Connection</span>
+<span class="nc">DatabaseMetaData</span> <span class="n">metadatos</span><span class="o">=</span><span class="n">con</span><span class="o">.</span><span class="na">getMetaData</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>La clase DatabaseMetaData contiene multitud de métodos para acceder a los metadatos de nuestra BD. Aquí vemos solo algunos de ellos:</p>
+
+<ul>
+  <li><strong>String getDatabaseProductName()</strong>: Devuelve el nombre comercial del SGBD utilizado.</li>
+  <li><strong>String getDatabaseProductVersion()</strong>: Devuelve el número de versión del SGBD actual.</li>
+  <li><strong>String getDriverName()</strong>: Devuelve el nombre del driver JDBC.</li>
+  <li><strong>int getMaxColumnNameLength()</strong>: Devuelve el máximo número de caracteres que puede poseer un campo en esta base de datos.</li>
+  <li><strong>int getMaxColumnsInIndex():</strong> Devuelve el número máximo de campos que pueden colocarse en un índice en este SGBD.</li>
+  <li><strong>String getSQLKeywords()</strong>: Devuelve una cadena con la lista de todos los comandos SQL, separados por comas, reconocidos por este SGBD.</li>
+  <li><strong>String getURL()</strong>: devuelve la URL del SGBD.</li>
+  <li><strong>boolean isReadOnly()</strong>: indica si la BD seleccionada es de solo lectura.</li>
+  <li><strong>boolean supportsANSI92FullSQL()</strong>: indica si el SGBD soporta completamente el estándar SQL 92.</li>
+  <li><strong>ResultSet getTables():</strong> obtiene un ResultSet en el que cada tupla es una tabla del SGBD. Otros métodos como getColumns() o getPrimaryKeys() nos permiten conocer los campos de esas tablas y las claves primarias.</li>
+</ul>
+
+<h3 id="842-metadatos-de-una-consulta">8.4.2. Metadatos de una consulta</h3>
+
+<p>Si aplicamos el método getMetaData() a la clase ResultSet, obtendremos como resultado un objeto de tipo</p>
+
+<p>ResultSetMetaData, que nos proporcionará información sobre el conjunto de resultados obtenido. Información tan útil como esta:</p>
+
+<ul>
+  <li><strong>int getColumnCount()</strong>: el número de columnas de la consulta.</li>
+  <li><strong>String getColumnName(int n)</strong>: el nombre (en la BD) de la columna número n</li>
+  <li><strong>int getColumnType(int n)</strong>: el tipo de datos SQL de la columna n.</li>
+  <li><strong>int getColumnTypeName(int nColumna)</strong>: el tipo de datos compatible con Java de la columna n.</li>
+  <li><strong>boolean isAutoincrement(int n)</strong>: devuelve true si la columna n es autoincrementable.</li>
+  <li><strong>boolean isCaseSensitive(int n)</strong>: devuelve true si la columna n es sensitiva a las mayúsculas.</li>
+  <li><strong>boolean isReadOnly(int n)</strong>: devuelve true si la columna n es de solo lectura.</li>
+</ul>
+:ET

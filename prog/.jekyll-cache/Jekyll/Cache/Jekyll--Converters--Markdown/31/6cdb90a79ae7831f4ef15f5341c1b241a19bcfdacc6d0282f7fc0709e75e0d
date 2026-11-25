@@ -1,0 +1,254 @@
+I"�R<h2 class="no_toc" id="115-anotaciones-fundamentales">11.5. Anotaciones fundamentales</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1151-springbootapplication" id="markdown-toc-1151-springbootapplication">11.5.1. @SpringBootApplication</a></li>
+  <li><a href="#1152-controller-y-restcontroller" id="markdown-toc-1152-controller-y-restcontroller">11.5.2. @Controller y @RestController</a></li>
+  <li><a href="#1153-requestmapping" id="markdown-toc-1153-requestmapping">11.5.3. @RequestMapping</a></li>
+  <li><a href="#1154-getmapping-postmapping-putmapping-y-deletemapping" id="markdown-toc-1154-getmapping-postmapping-putmapping-y-deletemapping">11.5.4. @GetMapping, @PostMapping, @PutMapping y @DeleteMapping</a></li>
+  <li><a href="#1155-autowired" id="markdown-toc-1155-autowired">11.5.5. @Autowired</a></li>
+  <li><a href="#1156-entity-table-column" id="markdown-toc-1156-entity-table-column">11.5.6. @Entity, @Table, @Column</a></li>
+  <li><a href="#1157-repository" id="markdown-toc-1157-repository">11.5.7. @Repository</a></li>
+  <li><a href="#1158-service" id="markdown-toc-1158-service">11.5.8. @Service</a></li>
+</ul>
+
+<p>Una de las características más llamativas de Spring Boot es que gran parte de su funcionamiento se basa en <strong>anotaciones</strong>.</p>
+
+<p>Las anotaciones son elementos del lenguaje Java que permiten <strong>añadir información adicional a clases, métodos o atributos</strong>. En el caso de Spring, estas anotaciones indican al framework <strong>qué papel cumple cada componente</strong> dentro de la aplicación.</p>
+
+<p>Cuando Spring Boot arranca, <strong>analiza el código del proyecto y busca estas anotaciones</strong>. A partir de ellas decide qué clases debe crear, cómo deben conectarse entre sí y cómo deben responder a las peticiones que recibe la aplicación.</p>
+
+<p>Existen muchas anotaciones dentro del ecosistema Spring, pero para entender cómo funciona una aplicación básica solo necesitamos conocer unas pocas. A continuación veremos las más importantes.</p>
+
+<h3 id="1151-springbootapplication">11.5.1. @SpringBootApplication</h3>
+
+<p>Esta anotación aparece en la <strong>clase principal del proyecto</strong>, la que contiene el método <strong>main()</strong> que inicia la aplicación.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@SpringBootApplication</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">MiAplicacion</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">SpringApplication</span><span class="o">.</span><span class="na">run</span><span class="o">(</span><span class="nc">AplicacionApplication</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">args</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Es decir, la anotación <strong>@SpringBootApplication</strong> indica a Spring Boot que esta clase es el <strong>punto de inicio</strong> del sistema.</p>
+
+<p>Cuando ejecutamos la aplicación, Spring Boot utiliza esta anotación para comenzar a analizar el proyecto, buscar componentes y preparar todo el entorno necesario para que la aplicación funcione. Esto incluye, entre otras cosas:</p>
+
+<ul>
+  <li>iniciar el servidor web embebido</li>
+  <li>localizar los controllers utilizados</li>
+  <li>crear los servicios y repositorios</li>
+  <li>configurar la aplicación</li>
+</ul>
+
+<h3 id="1152-controller-y-restcontroller">11.5.2. @Controller y @RestController</h3>
+
+<p>Un <strong>controller</strong>, como ya hemos explicado, es una clase que se encarga de <strong>recibir peticiones HTTP.</strong> En Spring Boot, este tipo de clases pueden marcarse con la anotación <strong>@Controller</strong> o con <strong>@RestController</strong>.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Controller</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioController</span> <span class="o">{</span>
+
+<span class="o">}</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Si usas <strong>@Controller</strong>, estás informando a Spring de que ese es un controlador genérico que responde a cualquier endpoint y que devuelve páginas web completas, renderizadas como HTML válido.</li>
+  <li>Si usas <strong>@RestController</strong>, estás informando a Spring de que ese controlador implementa un API REST y, por tanto, solo responde a algunos endpoints y devuelve datos crudos en JSON o XML.</li>
+</ul>
+
+<h3 id="1153-requestmapping">11.5.3. @RequestMapping</h3>
+
+<p>La anotación <strong>@RequestMapping</strong> se utiliza para definir la ruta o URL asociada a un controller o a uno de sus métodos.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@RequestMapping("/usuarios")
+</code></pre></div></div>
+
+<p>Esto indica que el controller o método asociado responderá a peticiones que empiecen por la URL <strong>/usuarios</strong>.</p>
+
+<p>De esta forma podemos organizar nuestra API en diferentes rutas que representen los recursos de la aplicación.</p>
+
+<p>Aunque @RequestMapping es bastante flexible, en la práctica suele combinarse con anotaciones más específicas que indican el tipo de operación HTTP que se está realizando (GET, POST, etc).</p>
+
+<h3 id="1154-getmapping-postmapping-putmapping-y-deletemapping">11.5.4. @GetMapping, @PostMapping, @PutMapping y @DeleteMapping</h3>
+
+<p>Estas anotaciones se utilizan para asociar métodos de una clase controller con operaciones HTTP concretas.</p>
+
+<p>Cada una corresponde a uno de los verbos HTTP más habituales:</p>
+
+<p><strong>@GetMapping</strong> se utiliza para obtener información (petición HTTP tipo GET)</p>
+
+<p><strong>@PostMapping</strong> se utiliza para crear nuevos recursos  (petición HTTP tipo POST)</p>
+
+<p><strong>@PutMapping</strong> se utiliza para actualizar información existente (petición HTTP tipo PUT)</p>
+
+<p><strong>@DeleteMapping</strong> se utiliza para eliminar recursos (petición HTTP tipo DELETE)</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kt">void</span> <span class="nf">miMetodo</span><span class="o">()</span> <span class="o">{</span> <span class="o">...</span> <span class="o">}</span>
+</code></pre></div></div>
+
+<p>Esto significa que el método miMetodo() se ejecutará cuando el servidor reciba una petición de tipo HTTP GET en la ruta o URL <strong>/usuarios</strong>.</p>
+
+<h3 id="1155-autowired">11.5.5. @Autowired</h3>
+
+<p>Otra anotación muy importante es <strong>@Autowired</strong>. Se utiliza para indicar que <strong>una clase necesita utilizar otro componente del sistema</strong>. En lugar de crear ese objeto manualmente, dejamos que Spring se encargue de proporcionarlo.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Autowired</span>
+<span class="nc">UsuarioService</span> <span class="n">usrService</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Aquí estamos indicando que esta clase necesita un objeto de tipo UsuarioService. No necesitamos hacer usrService = new UsuarioService() ni nada parecido, como en Java tradicional, sino que @Autowired se encarga de hacerlo por nosotros y de inyectar ese objeto en la clase que lo necesita.</p>
+
+<p>Este proceso se conoce como <strong>inyección de dependencias</strong> y es una consecuencia directa del principio de <strong>Inversión de Control (IoC)</strong> que vimos anteriormente.</p>
+
+<h3 id="1156-entity-table-column">11.5.6. @Entity, @Table, @Column</h3>
+
+<p>La anotación <strong>@Entity</strong> se utiliza, como ya vimos, en las clases que representan <strong>tablas de la base de datos</strong>. A veces va acompañada de la anotación <strong>@Table</strong>, para indicar a Spring el nombre exacto de la tabla (si no, String tratará de inferir ese nombre a partir del nombre de la clase)</p>
+
+<p>Por ejemplo, para una tabla de usuarios:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Usuario</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="n">apellido1</span><span class="o">,</span> <span class="n">apellido2</span><span class="o">,</span> <span class="n">apellido3</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">email</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+
+    <span class="c1">// Constructor por defecto (requerido por JPA)</span>
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="c1">// Luego irían getters, setters y cualquier otro método necesario</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Los atributos de la clase suelen corresponder con las <strong>columnas de la tabla.</strong> Esto permite trabajar con los datos de la base de datos utilizando objetos Java, lo que simplifica bastante el código.</p>
+
+<p>Dentro de la clase marcada como @Entity pueden aparecer muchas otras anotaciones para especificar propiedades de las columnas. Por ejemplo:</p>
+
+<p><strong>@Id</strong> marca qué campo ejerce de clave primaria de la tabla</p>
+
+<p><strong>@GeneratedValue</strong> indica que ese campo se genera automáticamente. Suele usarse con las claves primarias (el típico AUTOINCREMENT de MySQL)</p>
+
+<p><strong>@Column</strong> se utiliza para mapear ese campo con una columna de la tabla e indicar si esta admite nulos, si es o no UNIQUE, etc.</p>
+
+<p>Teniendo esto presente, podemos mostrar un ejemplo completo de la <strong>@Entity usuario</strong>:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.time.LocalDate</span><span class="o">;</span>
+
+<span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Usuario</span> <span class="o">{</span>
+
+    <span class="nd">@Id</span>
+    <span class="nd">@GeneratedValue</span><span class="o">(</span><span class="n">strategy</span> <span class="o">=</span> <span class="nc">GenerationType</span><span class="o">.</span><span class="na">IDENTITY</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">;</span>  <span class="c1">// autoincrementable</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">apellido1</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">apellido2</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">nullable</span> <span class="o">=</span> <span class="kc">false</span><span class="o">,</span> <span class="n">unique</span> <span class="o">=</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">email</span><span class="o">;</span>
+
+    <span class="nd">@Column</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"fecha_nacimiento"</span><span class="o">,</span> <span class="n">nullable</span> <span class="o">=</span> <span class="kc">true</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">;</span>  <span class="c1">// Puede ser null</span>
+
+    <span class="c1">// Constructor por defecto (obligatorio para JPA)</span>
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="c1">// Constructor conveniente para crear objetos</span>
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="nc">String</span> <span class="n">apellido1</span><span class="o">,</span> <span class="nc">String</span> <span class="n">apellido2</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">email</span><span class="o">,</span> <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">apellido1</span> <span class="o">=</span> <span class="n">apellido1</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">apellido2</span> <span class="o">=</span> <span class="n">apellido2</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="n">email</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">fechaNacimiento</span> <span class="o">=</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// Getters y setters</span>
+    <span class="kd">public</span> <span class="nc">Long</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">id</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setNombre</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getApellido1</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">apellido1</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setApellido1</span><span class="o">(</span><span class="nc">String</span> <span class="n">apellido1</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">apellido1</span> <span class="o">=</span> <span class="n">apellido1</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getApellido2</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">apellido2</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setApellido2</span><span class="o">(</span><span class="nc">String</span> <span class="n">apellido2</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">apellido2</span> <span class="o">=</span> <span class="n">apellido2</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getEmail</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setEmail</span><span class="o">(</span><span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">LocalDate</span> <span class="nf">getFechaNacimiento</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setFechaNacimiento</span><span class="o">(</span><span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">fechaNacimiento</span> <span class="o">=</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1157-repository">11.5.7. @Repository</h3>
+
+<p>Las clases o interfaces que se encargan del <strong>acceso a datos</strong> suelen marcarse con la anotación <strong>@Repository</strong>.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Repository</span>
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UsuarioRepository</span> <span class="o">{</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Un repository, como ya dijimos, es <strong>la capa que se comunica directamente con la base de datos</strong>. Su función es realizar operaciones como buscar registros, guardar datos, actualizar información o eliminar registros.</p>
+
+<p>Es decir, como vimos anteriormente, el papel del repository es muy parecido al de las <strong>clases DAO</strong> que ya hemos utilizado en otros proyectos con bases de datos.</p>
+
+<h3 id="1158-service">11.5.8. @Service</h3>
+
+<p>Por último, tenemos la anotación <strong>@Service</strong>, que se utiliza para marcar las clases que contienen la <strong>lógica de negocio</strong> de la aplicación (modelos).</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@Service</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioService</span> <span class="o">{</span>
+
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Los servicios actúan como <strong>intermediarios entre los controllers y los repositorios</strong>. Reciben las solicitudes del controller, aplican la lógica necesaria y utilizan los repositorios para acceder a la base de datos si la operación lo requiere.</p>
+:ET

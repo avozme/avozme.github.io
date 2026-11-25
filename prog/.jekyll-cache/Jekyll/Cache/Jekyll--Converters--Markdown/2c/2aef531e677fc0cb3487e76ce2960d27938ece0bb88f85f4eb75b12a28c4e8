@@ -1,0 +1,950 @@
+I"ɽ<h2 class="no_toc" id="15-tipos-de-datos-simples">1.5. Tipos de datos simples</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#151-tipos-de-tipos" id="markdown-toc-151-tipos-de-tipos">1.5.1. ¡Tipos de tipos!</a></li>
+  <li><a href="#152-tipos-de-datos-primitivos-en-java" id="markdown-toc-152-tipos-de-datos-primitivos-en-java">1.5.2. Tipos de datos primitivos en Java</a></li>
+  <li><a href="#153-operaciones-con-datos" id="markdown-toc-153-operaciones-con-datos">1.5.3. Operaciones con datos</a></li>
+  <li><a href="#154-constantes-y-variables" id="markdown-toc-154-constantes-y-variables">1.5.4. Constantes y variables</a></li>
+  <li><a href="#155-expresiones" id="markdown-toc-155-expresiones">1.5.5. Expresiones</a></li>
+</ul>
+
+<p>Como vimos al definir qué es un programa de ordenador, tan importantes son las instrucciones de que consta un programa como los datos que maneja.</p>
+
+<p>Los datos, como definimos al principio del tema, son representaciones de los objetos del mundo real. Esos objetos pueden ser <em>simples</em> (por ejemplo, la edad de una persona, o el número de trabajadores de una empresa) o <em>complejos</em> (por ejemplo, la flota de camiones de una empresa de transportes).</p>
+
+<p>Nosotros nos referiremos ahora a los tipos de datos simples. Son importantes porque los datos más complejos se fundamentan en ellos, y es necesario informar a Java de cuáles son los tipos que vamos a usar porque necesita saberlo para reservar los recursos necesarios para almacenarlos (principalmente, memoria RAM)</p>
+
+<p>Un último concepto antes de continuar: se entiende por <em>tipo de datos</em> el dominio en el que un determinado dato puede tomar un valor. Así, determinada variable puede ser de tipo “número entero”, lo que significa que sólo puede contener números sin decimales, o puede ser de tipo “cadena alfanumérica”, que significa que puede contener un número indefinido de caracteres alfanuméricos.</p>
+
+<h3 id="151-tipos-de-tipos">1.5.1. ¡Tipos de tipos!</h3>
+
+<p>Distinguir el tipo de dato de cada variable es engorroso para el programador principiante, pero es necesario para indicar al compilador o al intérprete cuánta memoria tiene que reservar para almacenar los datos del programa que se pretende ejecutar.</p>
+
+<p>Pues bien, atendiendo a cómo el lenguaje maneja los tipos de datos, podemos distinguir:</p>
+
+<ul>
+  <li><strong>Lenguajes con tipado dinámico</strong>: una misma variable puede cambiar de tipo a lo largo de la ejecución del programa. Ejemplos: Perl, Python, Lisp, JavaScript, PHP.</li>
+  <li><strong>Lenguajes con tipado estático</strong>: una variable, una vez que es asignada a un tipo de datos, no puede cambiar de tipo. Es menos flexible que el tipado dinámico, pero también más eficiente. Ejemplos: C, C++, Java, Basic, Pascal.</li>
+  <li><strong>Lenguajes débilmente tipados</strong>: no hacen comprobaciones exhaustivas de tipos de datos. Así, permiten manipular los datos de determinado tipo como si fueran de otro tipo. Por ejemplo, un dato de tipo carácter puede manipularse, si al programador le conviene, como un dato numérico (ya que en el fondo los caracteres son números). Esto puede provocar resultados extraños si el programador comete un error, pero proporciona mucha flexibilidad si se usa correctamente.</li>
+  <li><strong>Lenguajes fuertemente tipados</strong>: comprueban exhaustivamente que las variables de cada tipo sólo se usan conforme a lo que ese tipo permite. Por ejemplo, no se permitirá realizar una operación de suma con caracteres. Son menos flexibles y, además, más ineficientes, puesto que deben realizar comprobaciones de tipo en tiempo de ejecución, es decir, deben introducir código máquina adicional para hacer las comprobaciones de tipo. A cambio, suelen generar programas mucho más robustos y tolerantes a fallos.</li>
+</ul>
+
+<p>Es habitual confundir el tipado estático con el tipado fuerte, y el dinámico con el débil. En realidad, son categorías complementarias que se pueden mezclar: existen lenguajes con tipado estático y débil (como C) y otros con tipado dinámico y fuerte (como Visual Basic).</p>
+
+<p>Por su parte, <strong>Java es un lenguaje con tipado estático y fuerte</strong>. Esto significa que las variables no pueden cambiar de tipo una vez asignado, y que se hacen comprobaciones estrictas sobre los tipos en tiempo de ejecución.</p>
+
+<h3 id="152-tipos-de-datos-primitivos-en-java">1.5.2. Tipos de datos primitivos en Java</h3>
+
+<p>En Java, se llama “tipo de datos primitivo” a lo que en otros lenguajes se llama “tipo de datos simple” (en realidad, estos tipos primitivos son clases, pero como aún no hemos visto las clases, no te preocupes de ello por el momento). Cada tipo de datos, además, tiene asociado un conjunto de operaciones para manipularlos.</p>
+
+<p>Cada tipo de datos, insistimos, dispone de una representación interna diferente en el ordenador; por eso es importante distinguir entre tipos de datos a la hora de programar.</p>
+
+<p>Los tipos primitivos de Java son:</p>
+
+<ul>
+  <li>Números enteros</li>
+  <li>Números reales</li>
+  <li>Caracteres</li>
+  <li>Lógicos</li>
+</ul>
+
+<p>Así, por ejemplo, en el caso de un programa de gestión de nóminas, la edad de los empleados será un dato de tipo número entero, mientras que el dinero que ganan al mes será un dato de tipo número real.</p>
+
+<h4 id="números-enteros">Números enteros</h4>
+
+<p>Es probablemente el tipo más sencillo de entender. Los datos de tipo entero sólo pueden tomar como valores:</p>
+
+<p>…, -4, -3, -2, -1, 0, 1, 2, 3, 4, …</p>
+
+<p>Como el ordenador tiene una memoria finita, la cantidad de valores enteros que puede manejar también es finita y depende del número de bits que emplee para ello (recuerda que el ordenador, internamente, representa todos los datos en binario).</p>
+
+<p>Además, los enteros pueden ser con signo y sin signo. Si tienen signo, se admiten los números negativos; si no lo tienen, los números sólo pueden ser positivos (sería más correcto llamarlos números naturales).</p>
+
+<p>(Los enteros con signo se almacenan en binario en complemento a uno o en complemento a dos. No nos detendremos en este curso a detallar en qué consisten esas representaciones).</p>
+
+<p>Por lo tanto:</p>
+
+<ul>
+  <li>Si se utilizan 8 bits para codificar los números enteros, el rango de valores permitido irá de 0 a 255 (sin signo) o de -128 a +127 (con signo).</li>
+  <li>Si se utilizan 16 bits para codificar los números enteros, el rango será de 0 a 65535 (sin signo) o de -32768 a 32767 (sin signo).</li>
+  <li>Si se utilizan 32 bits, el rango será de 0 a más de 4 mil millones (sin signo), o de menos dos mil millones a más dos mil millones (aproximadamente) con signo.</li>
+  <li>Si se utilizan 64, 128 bits o más, se pueden manejar números enteros mayores. Puedes calcular los rangos de números resultantes y sentir escalofríos.</li>
+</ul>
+
+<p>Los tipos enteros primitivos en Java son:</p>
+
+<ul>
+  <li><strong>byte</strong>: entero de 8 bits con signo.</li>
+  <li><strong>short</strong>: entero de 16 bits con signo.</li>
+  <li><strong>int</strong>: entero de 32 bits con signo.</li>
+  <li><strong>long</strong>: entero de 64 bits con signo.</li>
+</ul>
+
+<p>Estas representaciones son independientes de la plataforma, a diferencia de lo que ocurre con otros lenguajes, en los que un tipo de datos puede tener una longitud distinta en cada sistema.</p>
+
+<h4 id="números-reales">Números reales</h4>
+
+<p>El tipo de dato primitivo llamado <em>número real</em> permite representar números con decimales. La cantidad de decimales de un número real puede ser infinita, pero al ser el ordenador una máquina finita es necesario establecer un número máximo de dígitos decimales significativos.</p>
+
+<p>La representación interna de los números reales se denomina coma flotante (también existe la representación en coma fija, pero no es habitual). La coma flotante es una generalización de la notación científica convencional, consistente en definir cada número con una mantisa y un exponente.</p>
+
+<p>La notación científica es muy útil para representar números muy grandes economizando esfuerzos. Por ejemplo, el número 129439000000000000000 tiene la siguiente representación científica: 1,29439 x 10<sup>20</sup></p>
+
+<p>Pero el ordenador representaría este número siempre con un 0 a la izquierda de la coma, así: 0,129439 x 10<sup>21</sup></p>
+
+<p>Pues bien: la <em>mantisa</em> es el número situado en la posición decimal (129439) y el <em>exponente</em> es 21.</p>
+
+<p>La notación científica es igualmente útil para números decimales muy pequeños. Por ejemplo, el número 0,0000000000000000000259 tiene esta notación científica: 2,59 x 10<sup>-23</sup></p>
+
+<p>Y el ordenador lo representará así: 0,259 x 10<sup>-22</sup>. En este caso, 259 es la mantisa y -22 el exponente.</p>
+
+<p>Internamente, el ordenador reserva varios bits para la mantisa y otros más para el exponente. Como en el caso de los números reales, la magnitud de los números que el ordenador pueda manejar estará directamente relacionada con el número de bits reservados para su almacenamiento.</p>
+
+<p>Java dispone de dos tipos primitivos para manejar números reales:</p>
+
+<ul>
+  <li><strong>float</strong>: coma flotante de 32 bits (1 bit de signo, 8 de exponente y 24 de mantisa)</li>
+  <li><strong>double</strong>: coma flotante de 64 bits (1 bit de signo, 11 de exponente y 52 de mantisa)</li>
+</ul>
+
+<h4 id="overflow">Overflow</h4>
+
+<p>Cuando se realizan operaciones con números (tanto enteros como reales), es posible que el resultado de una de ellas dé lugar a un número fuera del rango máximo permitido. Por ejemplo, si tenemos un dato de tipo entero sin signo de 8 bits cuyo valor sea 250 y le sumamos 10, el resultado es 260, que sobrepasa el valor máximo (255).</p>
+
+<p>En estos casos, estamos ante un caso extremo denominado overflow o desbordamiento. Los ordenadores pueden reaccionar de forma diferente ante este problema, dependiendo del sistema operativo y del lenguaje utilizado. Algunos lo detectan como un error de ejecución del programa, mientras que otros lo ignoran, convirtiendo el número desbordado a un número dentro del rango permitido pero que, obviamente, no será el resultado correcto de la operación, por lo que el programa probablemente fallará.</p>
+
+<p>En el caso de Java, la JVM proporcionará un error en tiempo de ejecución si se produce un desbordamiento. Ese error puede capturarse mediante una excepción para tratarlo adecuadamente. Veremos más adelante como hacer todo esto.</p>
+
+<h4 id="caracteres-y-cadenas">Caracteres y cadenas</h4>
+
+<p>El tipo de dato <em>carácter</em> sirve para representar datos alfanuméricos. El conjunto de elementos que puede representar está estandarizado según diferentes tablas de código (ASCII o Unicode). El estándar más antiguo es ASCII, que consiste en una combinación de 7 u 8 bits asociada a un carácter alfanumérico concreto, pero que está siendo sustituido por sus limitaciones en la representación de caracteres no occidentales.</p>
+
+<p>Java proporciona el tipo <strong>char</strong>, de 16 bits, para manejar caracteres.</p>
+
+<p>Las combinaciones de 7 bits del ASCII clásico dan lugar a un total de 127 valores distintos (desde 0000000 hasta 1111111). En Java, se siguen reservando esos 127 valores para la codificación ASCII. El resto, sirve para almacenar los caracteres en formato Unicode. Los caracteres válidos que pueden almacenarse en una variable tipo char son:</p>
+
+<ul>
+  <li>Las letras minúsculas: ‘a’, ‘b’, ‘c’ … ‘z’</li>
+  <li>Las letras mayúsculas: ‘A’, ‘B’, ‘C’ … ‘Z’</li>
+  <li>Los dígitos: ‘1’, ‘2’, ‘3’ …</li>
+  <li>Caracteres especiales o de otros idiomas: ‘$’, ‘%’, ‘¿’, ‘!’ , ‘ç’…</li>
+</ul>
+
+<p>Nótese que no es lo mismo el valor entero 3 que el carácter ‘3’. Para distinguirlos, usaremos siempre comillas para escribir los caracteres.</p>
+
+<p>Los datos tipo carácter sólo pueden contener UN carácter. Una generalización del tipo carácter es el tipo cadena de caracteres, utilizado para representar series de varios caracteres. Éste, sin embargo, es un objeto complejo y será estudiado más adelante. Sin embargo, las cadenas se utilizan tan a menudo que no podremos evitar usarlas en algunos ejercicios antes de estudiarlas a fondo.</p>
+
+<h4 id="datos-lógicos">Datos lógicos</h4>
+
+<p>El tipo dato <em>lógico</em>, también llamado booleano en honor a George Boole (un matemático británico que desarrolló en el siglo XIX una rama del álgebra llamada lógica o de Boole) es un dato que sólo puede tomar un valor entre dos posibles.</p>
+
+<p>Esos dos valores son:</p>
+
+<ul>
+  <li>Verdadero (en inglés, <em>true</em>)</li>
+  <li>Falso (en inglés, <em>false</em>)</li>
+</ul>
+
+<p>Este tipo de datos se utiliza para representar alternativas del tipo sí/no. En algunos lenguajes, el valor false se representa con el número 0 y el valor true con el número 1 (o con cualquier número distinto de 0).</p>
+
+<p>Lo que ahora es importante comprender es que los datos lógicos contienen información binaria. Esto ya los hace bastante notables, pero la mayor utilidad de los datos lógicos viene por otro lado: son el resultado de todas las operaciones lógicas y relacionales, como veremos en el siguiente epígrafe.</p>
+
+<p>En Java, los datos booleanos se manejan mediante el tipo <strong>boolean</strong>.</p>
+
+<h4 id="conversiones-de-tipo-casting">Conversiones de tipo (casting)</h4>
+
+<p>Java es un lenguaje fuertemente tipado, por lo que suele reaccionar mal ante el intento de mezclar tipos de datos distintos en la misma expresión.</p>
+
+<p>En general, en estos casos se puede hablar de dos tipos de conversión de datos:</p>
+
+<p><em>A) Conversiones implícitas</em>: se realizan de forma automática al mezclar tipos de datos. En Java solo puede hacerse si la variable receptora del resultado tiene más precisión que las variables situadas en la expresión. Por ejemplo, puede asignarse un int a un long, pero no al revés:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">long</span> <span class="n">a</span> <span class="o">=</span> <span class="mi">1</span><span class="o">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">7</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">3</span><span class="o">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">6</span><span class="o">;</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">x</span><span class="o">;</span>   <span class="c1">// Esta asignación funcionará</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">b</span><span class="o">;</span>   <span class="c1">// Esta asignación fallará</span>
+</code></pre></div></div>
+
+<p><em>B) Conversiones explícitas</em>: el programador especifica mediante el código la conversión de un tipo en otro, indicando el nuevo tipo entre paréntesis durante a asignación. Este proceso se denomina <em>casting</em> y se muestra en el siguiente ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="kt">byte</span> <span class="n">y</span><span class="o">;</span>
+<span class="n">y</span> <span class="o">=</span> <span class="o">(</span><span class="kt">byte</span><span class="o">)</span><span class="n">x</span><span class="o">;</span> <span class="c1">// La variable entera x se convertirá a byte</span>
+</code></pre></div></div>
+
+<p>Como un int puede contener números más grandes que un byte, esta última conversión puede suponer la pérdida de parte de la información y debe ser, en general, evitada.</p>
+
+<p>Nuevamente, si no comprendes todo lo que se hace en los códigos de ejemplo que acabamos de mostrar, no te agobies. Puedes echar un vistazo al apartado 5.4.2 ahora y luego regresar aquí. Es habitual tener que saltar adelante y atrás en los libros de aprendizaje de la programación. No se pueden leer del tirón como si fueran novelas, qué le vamos a hacer: así es la dura vida del programador principiante.</p>
+
+<h3 id="153-operaciones-con-datos">1.5.3. Operaciones con datos</h3>
+
+<p>Como dijimos más atrás, los tipos de datos se caracterizan por la clase de objeto que representan y por las operaciones que se pueden hacer con ellos. Los datos que participan en una operación se llaman operandos, y el símbolo de la operación se denomina operador. Por ejemplo, en la operación entera 5 + 3, los datos 5 y 3 son los operandos y “+” es el operador.</p>
+
+<p>Podemos clasificar las operaciones básicas con datos en dos grandes grupos: las operaciones aritméticas y las operaciones lógicas.</p>
+
+<h4 id="operaciones-aritméticas">Operaciones aritméticas</h4>
+
+<p>Son análogas a las operaciones matemáticas convencionales, aunque cambian los símbolos. Se emplean, en general, con datos de tipo entero o real:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Operador</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>suma</td>
+      <td>+</td>
+    </tr>
+    <tr>
+      <td>resta</td>
+      <td>-</td>
+    </tr>
+    <tr>
+      <td>multiplicación</td>
+      <td>*</td>
+    </tr>
+    <tr>
+      <td>división</td>
+      <td>/</td>
+    </tr>
+    <tr>
+      <td>módulo (resto)</td>
+      <td>%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Seguramente la operación módulo (%) es la única que no te suena de nada. Sirve para calcular el resto de la división entera. Es decir, si divides un número entero entre otro (por ejemplo, 5 entre 2), el cociente será otro número entero (2), y el resto será 1. Pues bien, el operador / te proporciona el cociente, y el operador % te proporciona el resto. Es un operador muy útil en una gran diversidad de circunstancias, como verás pronto.</p>
+
+<p>El tipo del resultado de cada operación dependerá del tipo de los operandos. Por ejemplo, si sumamos dos números enteros, el resultado será otro número entero. En cambio, si sumamos dos números reales, el resultado será un número real. La suma de un número entero con otro real no está permitida en muchos lenguajes, entre ellos Java, así que intentaremos evitarla.</p>
+
+<p>Aquí tenemos algunos ejemplos de operaciones aritméticas con números enteros y reales:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operandos</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>35 y 9 (enteros)</td>
+      <td>+</td>
+      <td>35 + 9</td>
+      <td>44 (entero)</td>
+    </tr>
+    <tr>
+      <td>35 y 9 (enteros)</td>
+      <td>–</td>
+      <td>35 – 9</td>
+      <td>26 (entero)</td>
+    </tr>
+    <tr>
+      <td>35 y 9 (enteros)</td>
+      <td>*</td>
+      <td>35 * 9</td>
+      <td>315 (entero)</td>
+    </tr>
+    <tr>
+      <td>35 y 9 (enteros)</td>
+      <td>/</td>
+      <td>35 / 9</td>
+      <td>3 (entero)</td>
+    </tr>
+    <tr>
+      <td>35 y 9 (enteros)</td>
+      <td>%</td>
+      <td>35 % 9</td>
+      <td>8 (entero)</td>
+    </tr>
+    <tr>
+      <td>8,5 y 6,75 (reales)</td>
+      <td>+</td>
+      <td>8,5 + 6,75</td>
+      <td>15,25 (real)</td>
+    </tr>
+    <tr>
+      <td>8,5 y 6,75 (reales)</td>
+      <td>-</td>
+      <td>8,5 - 6,75</td>
+      <td>1,75 (real)</td>
+    </tr>
+    <tr>
+      <td>8,5 y 6,75 (reales)</td>
+      <td>*</td>
+      <td>8,5 * 6,75</td>
+      <td>57,375 (real)</td>
+    </tr>
+    <tr>
+      <td>8,5 y 6,75 (reales)</td>
+      <td>/</td>
+      <td>8,5 / 6,75</td>
+      <td>1,259 (real)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Nótese que el operador “–” también se usa para preceder a los números negativos, como en el álgebra convencional.</p>
+
+<p>Hay, además, otros dos operadores aritméticos muy utilizados:</p>
+
+<ul>
+  <li>Operador incremento (++): Se utiliza para aumentar en una unidad el valor de una variable numérica entera. Por ejemplo, x++ es equivamente a x = x + 1.</li>
+  <li>Operador decremento: (–). Se utiliza para disminuir en una unidad el valor de una variable numérica entera. La expresión x– es equivamente a x = x – 1.</li>
+</ul>
+
+<h4 id="operaciones-lógicas-o-booleanas">Operaciones lógicas (o booleanas)</h4>
+
+<p>Estas operaciones sólo pueden dar como resultado verdadero o falso, es decir, su resultado debe ser un valor lógico.</p>
+
+<p>Hay dos tipos de operadores que se utilizan en estas operaciones: los operadores de relación y los operadores lógicos.</p>
+
+<p><strong>1) Operadores de relación</strong>. Son los siguientes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Operador</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>menor que</td>
+      <td>&lt;</td>
+    </tr>
+    <tr>
+      <td>mayor que</td>
+      <td>&gt;</td>
+    </tr>
+    <tr>
+      <td>igual que</td>
+      <td>==</td>
+    </tr>
+    <tr>
+      <td>menor o igual que</td>
+      <td>&lt;=</td>
+    </tr>
+    <tr>
+      <td>mayor o igual que</td>
+      <td>&gt;=</td>
+    </tr>
+    <tr>
+      <td>distinto de</td>
+      <td>!=</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Los operadores de relación se pueden usar con todos los tipos de datos simples: entero, real, carácter o lógico. El resultado será verdadero si la relación es cierta, o falso en caso contrario.</p>
+
+<p>Aquí tienes algunos ejemplos:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operandos</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>35, 9 (enteros)</td>
+      <td>&gt;</td>
+      <td>35 &gt; 9</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>35, 9 (enteros)</td>
+      <td>&lt;</td>
+      <td>35 &lt; 9</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>35, 9 (enteros)</td>
+      <td>==</td>
+      <td>35 == 9</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>35, 9 (enteros)</td>
+      <td>!=</td>
+      <td>35 != 9</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>5, 5 (enteros)</td>
+      <td>&lt;</td>
+      <td>5 &lt; 5</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>5, 5 (enteros)</td>
+      <td>&lt;=</td>
+      <td>5 &lt;= 5</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>5, 5 (enteros)</td>
+      <td>!=</td>
+      <td>5 != 5</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>“a”, “c” (caracteres)</td>
+      <td>==</td>
+      <td>‘a’ == ‘c’</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>“a”, “c” (caracteres)</td>
+      <td>&gt;=</td>
+      <td>‘a’ &gt; ‘c’</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>“a”, “c” (caracteres)</td>
+      <td>&lt;=</td>
+      <td>‘a’ &lt;= ‘c’</td>
+      <td>verdadero</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>En cuanto a los datos lógicos, se considera, por convenio, que “falso” es menor que “verdadero”. Por lo tanto:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operandos</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>verdadero, falso</td>
+      <td>&gt;</td>
+      <td>verdadero &gt; falso</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>verdadero, falso</td>
+      <td>&lt;</td>
+      <td>verdadero &lt; falso</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>verdadero, falso</td>
+      <td>==</td>
+      <td>verdadero == falso</td>
+      <td>falso</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>2) Operadores lógicos</strong>. Los operadores lógicos son and (y), or (o) y not (no). Sólo se pueden emplear con tipos de datos lógicos.</p>
+
+<p>El operador and, que también podemos llamar y, se escribe en Java como &amp;&amp;, y da como resultado verdadero sólo si los dos operandos son verdaderos:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operandos</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>verdadero, falso</td>
+      <td>&amp;&amp;</td>
+      <td>verdadero &amp;&amp; falso</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>falso, verdadero</td>
+      <td>&amp;&amp;</td>
+      <td>falso &amp;&amp; verdadero</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>verdadero, verdadero</td>
+      <td>&amp;&amp;</td>
+      <td>verdadero &amp;&amp; verdadero</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>falso, falso</td>
+      <td>&amp;&amp;</td>
+      <td>falso &amp;&amp; falso</td>
+      <td>falso</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>El operador or (también nos vale o) da como resultado verdadero cuando al menos uno de los dos operandos es verdadero. En Java se escribe | |</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operandos</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>verdadero, falso</td>
+      <td>||</td>
+      <td>verdadero || falso</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>falso, verdadero</td>
+      <td>||</td>
+      <td>falso || verdadero</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>verdadero, verdadero</td>
+      <td>||</td>
+      <td>verdadero || verdadero</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>falso, falso</td>
+      <td>||</td>
+      <td>falso || falso</td>
+      <td>falso</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>El operador not (o no), que se escribe !, es uno de los escasos operadores que sólo afectan a un operando (operador monario), no a dos (operador binario). El resultado es la negación del valor del operando, es decir, que le cambia el valor de verdadero a falso y viceversa:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operando</th>
+      <th>Operador</th>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>verdadero</td>
+      <td>!</td>
+      <td>! verdadero</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>falso</td>
+      <td>!</td>
+      <td>! falso</td>
+      <td>verdadero</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="otros-operadores">Otros operadores</h4>
+
+<p>Existen otros operadores que se usan en circunstancias más minoritarias, tales como el operador lógico XOR (^), el operador complemento a 1 (~) o los operadores de desplazamiento de bits (&lt;&lt;, », »&gt;, etc). Aunque tienen su indudable utilidad, no son imprescindibles en un libro de introducción a la programación y solo se verán en los casos en los que sean necesarios. Puedes encontrar abundantes referencias en internet sobre este asunto pero, sinceramente, con los tipos que hemos visto tienes más que de sobra por ahora.</p>
+
+<p>Ya te has machacado bastante con los tipos de datos, pero aún nos quedan un par de cosas que aclarar antes de pasar al tema 2 y empezar a construir nuestras primeras clases en Java.</p>
+
+<h4 id="prioridad-de-los-operadores">Prioridad de los operadores</h4>
+
+<p>Es habitual encontrar varias operaciones juntas en una misma línea. En estos casos es imprescindible conocer la prioridad de los operadores, porque las operaciones se calcularán en el orden de prioridad y el resultado puede ser muy distinto del esperado. Por ejemplo, en la operación 6 + 4 / 2, no es lo mismo calcular primero la operación 6 + 4 que calcular primero la operación 4 / 2.</p>
+
+<p>La prioridad de cálculo respeta las reglas generales del álgebra. Así, por ejemplo, la división y la multiplicación tienen más prioridad que la suma o la resta. Pero el resto de prioridades pueden diferir de manera imporante de un lenguaje de programación a otro. Como nosotros vamos a usar C, emplearemos las prioridades de C, que son las siguientes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operador</th>
+      <th>Prioridad</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>! –  ++</td>
+      <td>máxima</td>
+    </tr>
+    <tr>
+      <td>*  /  %</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>+ -</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>&lt; &lt;= &gt; &gt;=</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>!=  ==</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>&amp;&amp;</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>||</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>=</td>
+      <td>mínima</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>La prioridad del cálculo se puede alterar usando paréntesis, como en el álgebra convencional. Los paréntesis se pueden anidar tantos niveles como sean necesarios. Por supuesto, a igualdad de prioridad entre dos operadores, la operación se calcula de izquierda a derecha, en el sentido de la lectura de los operandos.</p>
+
+<p>En general, es una excelente idea hacer explícita la prioridad mediante paréntesis y no dejarla a merced de los deseos del lenguaje.</p>
+
+<p>Aquí tenemos algunos ejemplos de operaciones conjuntas y su resultado según el orden de prioridad que hemos visto:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6 + 4 / 2</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>(6 + 4) / 2</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>(33 + 3 * 4) / 5</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>2 ^ 2 * 3</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>3 + 2 * (18 – 4 ^ 2)</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>5 + 3 &lt; 2 + 9</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>2 + 3 &lt; 2 + 4 y 7 &gt; 5</td>
+      <td>verdadero</td>
+    </tr>
+    <tr>
+      <td>“A” &gt; “Z” o 4 / 2 + 4 &gt; 6</td>
+      <td>falso</td>
+    </tr>
+    <tr>
+      <td>“A” &gt; “Z” o 4 / (2 + 2) &lt;= 6</td>
+      <td>verdadero</td>
+    </tr>
+  </tbody>
+</table>
+
+<h4 id="y-las-operaciones-más-complejas">¿Y las operaciones más complejas?</h4>
+
+<p>Además de todas estas operaciones artiméticas, lógicas y relacionales, los lenguajes de programación disponen de mecanismos para realizar operaciones más complejas con los datos, como, por ejemplo, calcular raices cuadradas, logaritmos, senos, cosenos, redondeo de números reales, etc.</p>
+
+<p>Todas estas operaciones (y muchas más) se realizan a través de objetos predefinidos de la biblioteca de clases de Java. Cuando llegue el momento, ya veremos en detalle muchas clases de esa biblioteca y cómo se usan, y aprenderemos a hacer las nuestras. Por ahora nos basta saber que algunas de ellas sirven para hacer cálculos más complejos que una simple suma o una división.</p>
+
+<p>La ejecución de estos métodos predefinidos requiere el uso de una clase de la biblioteca estándar llamada Math, porque en ella se agrupan todos los métodos de índole matemática. Al método se le pasarán los parámetros necesarios para que haga sus cálculos, y nos devolverá el resultado.</p>
+
+<p>Estas son algunos de los métodos que nos pueden resultar muy útiles hasta que veamos en profundidad la biblioteca de clases:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Método</th>
+      <th>Descripción</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Math.abs(x)</td>
+      <td>valor absoluto de x</td>
+    </tr>
+    <tr>
+      <td>Math.sin(x)</td>
+      <td>seno de x (en radianes)</td>
+    </tr>
+    <tr>
+      <td>Math.cos(x)</td>
+      <td>coseno de x (en radianes)</td>
+    </tr>
+    <tr>
+      <td>Math.exp(x)</td>
+      <td>e<sup>x</sup></td>
+    </tr>
+    <tr>
+      <td>Math.log(x)</td>
+      <td>logaritmo neperiano de x</td>
+    </tr>
+    <tr>
+      <td>Math.log10(x)</td>
+      <td>logaritmo decimal de x</td>
+    </tr>
+    <tr>
+      <td>Math.round(x)</td>
+      <td>redondea el número x al valor entero más próximo</td>
+    </tr>
+    <tr>
+      <td>Math.sqrt(x)</td>
+      <td>raíz cuadrada de x</td>
+    </tr>
+    <tr>
+      <td>Math.pow(b,e)</td>
+      <td>b<sup>e</sup></td>
+    </tr>
+    <tr>
+      <td>Math.random()</td>
+      <td>genera un número al azar entre 0 y 1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Aquí tienes algunos ejemplos de aplicación de estas funciones sobre datos reales:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Resultado</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Math.abs(-5)</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Math.abs(6)</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Math.round(5.7)</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Math.round(5.2)</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>Math.pow(2,8)</td>
+      <td>64</td>
+    </tr>
+    <tr>
+      <td>Math.sqrt(64)</td>
+      <td>8</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="154-constantes-y-variables">1.5.4. Constantes y variables</h3>
+
+<p>Un dato constante (o, simplemente, “una constante”) es un dato de un programa cuyo valor no cambia durante la ejecución. Por el contrario, un dato variable (o, simplemente, “una variable”) es un dato cuyo valor sí cambia en el transcurso del programa.</p>
+
+<h4 id="identificadores">Identificadores</h4>
+
+<p>A las constantes y variables se les asigna un identificador alfanumérico, es decir, un nombre. Por lo tanto, es necesario disinguir entre el identificador de una variable y su valor. Por ejemplo, una variable llamada x puede contener el valor 5. En este caso, x es el identificador y 5 el valor de la variable.</p>
+
+<p>Los identificadores o nombres de variable deben cumplir ciertas reglas que, aunque varían de un lenguaje a otro, podemos resumir en que:</p>
+
+<ul>
+  <li>Deben empezar por una letra y, en general, no contener símbolos especiales excepto el subrayado (“_”)</li>
+  <li>No deben coincidir con alguna palabra reservada del lenguaje, tales como class o function.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Identificador</th>
+      <th>¿Es válido?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>x</td>
+      <td>Sí</td>
+    </tr>
+    <tr>
+      <td>5x</td>
+      <td>No, porque no empieza por una letra</td>
+    </tr>
+    <tr>
+      <td>x5</td>
+      <td>Sí</td>
+    </tr>
+    <tr>
+      <td>pepe</td>
+      <td>sí</td>
+    </tr>
+    <tr>
+      <td>_pepe</td>
+      <td>No, porque no empieza por una letra</td>
+    </tr>
+    <tr>
+      <td>pepe_luis</td>
+      <td>Sí</td>
+    </tr>
+    <tr>
+      <td>pepe!luis</td>
+      <td>No, porque contiene caracteres especiales (!)</td>
+    </tr>
+    <tr>
+      <td>raiz</td>
+      <td>No, porque coincide con la función raiz(x)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Las constantes también deben tener un identificador. Por cuestión de estilo, en Java los identificadores de las constanes se escriben en MAYÚSCULA, y, los de las variables, en minúscula. Pero solo es una regla de estilo: conveniente, pero no imprescindible. En cada organización pueden tener sus propias reglas.</p>
+
+<h4 id="declaración-y-asignación">Declaración y asignación</h4>
+
+<p>Las variables, si son simples, tienen que ser de un tipo de datos determinado, es decir, debemos indicar explícitamente qué tipo de datos va a almacenar a lo largo del programa. Y, si son complejas, deben ser instancias de una clase concreta, aunque esto ya lo explicaremos más adelante.</p>
+
+<p>Por ahora, recuerda esto: es imprescindible indicar cuál va a ser el identificador de la variable, y qué tipo de datos va a almacenar. A esto se le llama declarar la variable.</p>
+
+<p>Una declaración de variables en Java será algo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span><span class="o">;</span>
+<span class="kt">double</span> <span class="n">y</span><span class="o">;</span>
+<span class="kt">char</span> <span class="n">z</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>x, y, z son los identificadores de variable. Es necesario declararlas porque, como vimos, el ordenador maneja internamente cada variable de una forma diferente: en efecto, no es lo mismo una variable entera de 8 bits con signo que otra real en coma flotante de 64 bits. El compilador debe saber de antemano qué variables va a usar el programa y de qué tipo son para poder asignarles la memoria necesaria cuando comience la ejecución y para saber qué operaciones nos permitirá hacer con esa variable.</p>
+
+<p>Para adjudicar un valor a una variable, se emplean las sentencias de asignación, que tienen esta forma:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mf">7.445</span><span class="o">;</span>
+<span class="n">z</span> <span class="o">=</span> <span class="sc">'J'</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>A partir de la asignación, pueden hacerse operaciones con las variables exactamente igual que se harían con datos. Por ejemplo, la operación x + x daría como resultado 10. A lo largo del programa, la misma variable x puede contener otros valores (siempre de tipo entero) y utilizarse para otras operaciones. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">x</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">y</span><span class="o">;</span>
+<span class="kt">int</span> <span class="n">z</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mi">8</span><span class="o">;</span>
+<span class="n">y</span> <span class="o">=</span> <span class="mi">2</span><span class="o">;</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">x</span> <span class="o">/</span> <span class="n">y</span><span class="o">;</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mi">5</span><span class="o">;</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="n">z</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Después de esta serie de operaciones, realizadas de arriba a abajo, la variable x contendrá el valor 5, la variable y contendrá el valor 9 y, la variable z, el valor 4.</p>
+
+<p>En cambio, las constantes son valores que nunca cambian. Sólo se les puede asignar valor una vez, ya que, por su propia naturaleza, son invariables a lo largo del programa.</p>
+
+<p>En Java, una constante se distingue con el modificador <strong>final</strong> colocado antes de la declaración, y la asignación debe hacerse en ese mismo momento. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">final</span> <span class="no">PI</span> <span class="o">=</span> <span class="mf">3.141592</span><span class="o">;</span>
+</code></pre></div></div>
+
+<h4 id="el-modificador-static">El modificador static</h4>
+
+<p>En la declaración de una variable o una constante aparece a menudo la palabra static. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">static</span> <span class="kt">int</span> <span class="n">x</span><span class="o">;</span>
+<span class="kd">final</span> <span class="kd">static</span> <span class="no">PI</span> <span class="o">=</span> <span class="mf">3.141592</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>El modificador <em>static</em> significa que esa variable o constante solo se crearán una vez en toda la ejecución del programa, aunque aparezcan declaradas varias veces. También es aplicable, como veremos, a métodos, y resulta muy conveniente en una enorme diversidad de situaciones.</p>
+
+<p>No te preocupes demasiado por ello. Cuando estemos preparados, explicaremos ese modificador con detalle. Por ahora, solo será un molesto compañero de viaje que aparecerá aquí y allá en nuestros programas sin saber muy bien por qué.</p>
+
+<h4 id="vida-y-ámbito-de-las-variables">Vida y ámbito de las variables</h4>
+
+<p>Las variables en Java son, por definición, todas <em>locales</em> al bloque en el que se han declarado, entendiendo por bloque a cualquier conjunto de instrucciones enmarcado entre una llave { y otra llave }</p>
+
+<p>Esto quiere decir que la variable sólo existirá dentro del bloque y se destruirá cuando el bloque finalice, resultando inaccesible al resto del código. Estas variables no pueden ser declaradas como static.</p>
+
+<p>En cambio, las variables miembros de una clase son accesibles en todo el código de la clase, y sí pueden ser declaradas como static.</p>
+
+<p>Veámoslo con un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">Prueba</span> <span class="o">{</span>
+   <span class="kd">static</span> <span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="mi">50</span><span class="o">;</span>   <span class="c1">// Variable miembro de la clase.</span>
+                        <span class="c1">// Puede ser static (de hecho, lo es)</span>
+
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">m</span> <span class="o">=</span> <span class="mi">5</span><span class="o">,</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>   <span class="c1">// Variables locales.</span>
+                          <span class="c1">// No pueden ser static.</span>
+      <span class="n">r</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">m</span><span class="o">;</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El resultado es: "</span> <span class="o">+</span> <span class="n">r</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">otro_metodo</span><span class="o">()</span> <span class="o">{</span>
+      <span class="kt">int</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">2</span><span class="o">,</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>   <span class="c1">// Más variables locales</span>
+      <span class="n">r</span> <span class="o">=</span> <span class="n">n</span> <span class="o">+</span> <span class="n">x</span> <span class="o">+</span> <span class="n">m</span><span class="o">;</span>      <span class="c1">// ¡Esta asignación fallará!</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"El resultado es: "</span> <span class="o">+</span> <span class="n">r</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>¡Alto! ¡No desesperes! ¿Que no entiendes lo que pone ahí arriba? Ni falta que hace. Aún no sabes programar, ¿qué esperabas? ¿Que después de leer un puñado de páginas sobre gramática inglesa podrías ver la saga completa de Star Wars en versión original y apreciar los sutiles matices de la voz de James Earl Jones?</p>
+
+<p>No, esto no funciona así. Déjame que te lo recuerde: aprender a programar es difícil, y no lo entenderás todo a la primera. Solo hay una regla que funciona: perseverancia. Solo haz esta prueba: continúa leyendo, haz los ejercicios propuestos (al menos, unos cuantos), y termina el tema 2. Después regresa a este código que ahora puede parecerte ininteligible, y verás cómo lo entiendes mucho mejor que ahora. Conclusión: ¡estás aprendiendo! Pero no de forma milagrosa, sino como se aprende en la vida real: poco a poco, con tiempo y dedicación.</p>
+
+<p>Volvamos al código fuente que aparece ahí arriba. Es una clase de ejemplo. ¿No sabes lo que es una clase? De momento no pasa nada. Dentro de la clase hay un par de bloques de código llamados métodos. Los métodos tienen nombre: uno se llama main() y, el otro, otro_metodo() (ya sé, ya sé, no es muy original; iba a ponerle de nombre Rumpelstikin, pero pensé que iba a despistar más todavía). Y los métodos tienen dentro código fuente, encerrado entre llaves ({ y }), y, como parte del código fuente, tienen variables.</p>
+
+<p>Ahora mira de nuevo el código. Encuentra las variables. Hay comentarios que las acompañan para ayudar en la lectura. ¿Lo ves? No es tan difícil.</p>
+
+<p>La variable n es una variable de la clase, por lo que puede ser usada dentro del bloque del método main() o en el de otro_metodo() sin problema. Está disponible en todos los métodos que pertenezcan a esta clase.</p>
+
+<p>Sin embargo, las variables locales m o r no pueden ser usadas fuera de su ámbito. Por eso fallará la asignación r = n + x + m de otro_metodo(): la variable m es local al método main(), y no puede ser accedida desde otro_metodo()</p>
+
+<p>En cambio, sí puede usarse la variable r en otro_metodo(), pero no es la misma variable que en main(), sino otra diferente: observa que se declara r como variable local en otro_metodo(). El hecho de que tenga el mismo nombre que la variable r de main() no significa que sean la misma variable, sino que hemos reutilizado el nombre del identificador.</p>
+
+<h3 id="155-expresiones">1.5.5. Expresiones</h3>
+
+<p>Una expresión es una combinación de constantes, variables, operadores, métodos y expresiones literales, tales como 5 o 28.33. Es decir, se trata de operaciones aritméticas o lógicas en las que se pueden combinar todos los elementos vistos hasta ahora, y que resultan evaluables por la máquina para proporcionar un resultado único.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>(5 + x) / 2
+</code></pre></div></div>
+
+<p>En esta expresión, aparecen dos constantes literales (5 y 2), una variable (x) y dos operadores (+ y /), además de los paréntesis, que sirven para alterar la prioridad de las operaciones. Lógicamente, para resolver la expresión, es decir, para averiguar su resultado, debemos conocer cuál es el valor de la variable x. Supongamos que la variable x tiene el valor 7. Entonces, el resultado de la expresión es 6. El cálculo del resultado de una expresión se suele denominar <em>evaluación de la expresión</em>.</p>
+
+<p>Otro ejemplo más complejo:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>( - b  + Math.sqrt(Math.pow(b,2) – 4 * a * c)) / (2 * a)
+</code></pre></div></div>
+
+<p>Esta expresión tiene tres variables (a, b y c), 3 operadores (–, + y *, aunque algunos aparecen varias veces), 2 constantes literales (2 y 4, apareciendo el 2 dos veces) y dos métodos (sqrt y pow, que calculan la raíz cuadrada y la potencia respectivamente). Si el valor de las variables fuera a = 2, c = 3 y b = 4, al evaluar la expresión el resultado sería –0.5</p>
+
+<p>La forma más habitual de encontrar una expresión es combinada con una sentencia de asignación a una variable. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">y</span> <span class="o">=</span> <span class="o">(</span><span class="mi">5</span> <span class="o">+</span> <span class="n">x</span><span class="o">)</span> <span class="o">/</span> <span class="mi">2</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>En estos casos, la expresión (lo que hay a la derecha del signo “=”) se evalúa y su resultado es asignado a la variable situada a la izquierda del “=”. En el ejemplo anterior, asumiendo que la variable x vale 7, la expresión (5 + x) / 2 tendría el valor 6, y, por lo tanto, ese es el valor que se asignará a la variable y.</p>
+:ET

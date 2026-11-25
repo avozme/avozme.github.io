@@ -1,0 +1,57 @@
+I"�<h2 class="no_toc" id="116-configuración-básica-de-spring-boot">11.6. Configuración básica de Spring Boot</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1161-el-archivo-applicationproperties" id="markdown-toc-1161-el-archivo-applicationproperties">11.6.1. El archivo application.properties</a></li>
+</ul>
+
+<p>Una de sus características más apreciadas de Spring Boot es la enorme cantidad de <strong>configuración automática</strong> que realiza. De hecho, ese es uno de los objetivos de los framework.</p>
+
+<p>Aun así, hay ciertos parámetros básicos que tienes que definir explícitamente. Muchos de ellos se almacenan juntos, en un archivo de configuración llamado <strong><em>application.properties</em></strong>.</p>
+
+<p>En este archivo se definen cosas como qué base de datos debe conectarse la aplicación, qué puerto usar, cómo gestionar las tablas, etc.</p>
+
+<p>Vamos a ver los parámetros imprescindibles que tenemos que configurar en <em>application.properties</em> para que una aplicación Spring Boot, como el API REST que acabamos de crear, pueda conectarse a una base de datos y trabajar con ella.</p>
+
+<h3 id="1161-el-archivo-applicationproperties">11.6.1. El archivo application.properties</h3>
+
+<p>El archivo <em>application.properties</em> se guarda en <strong>src/main/resources</strong>. Si lo abres, te encontrarás con un montón de parámetros definidos como <strong>parejas clave = valor</strong>. Algo así:</p>
+
+<div class="language-properties highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">spring.datasource.url</span><span class="p">=</span><span class="s">jdbc:mysql://localhost/test</span>
+<span class="py">spring.datasource.username</span><span class="p">=</span><span class="s">root</span>
+<span class="py">spring.datasource.password</span><span class="p">=</span><span class="s">1234</span>
+<span class="py">spring.jpa.hibernate.ddl-auto</span><span class="p">=</span><span class="s">update</span>
+</code></pre></div></div>
+
+<ul>
+  <li><strong>spring.datasource</strong> indica a Spring Boot cómo conectarse a la base de datos
+    <ul>
+      <li><strong>spring.datasource.url=jdbc:mysql://localhost/test</strong> → define la dirección de la base de datos (tipo de base de datos, servidor y nombre de la base de datos)</li>
+      <li><strong>spring.datasource.username=root</strong> → define el nombre del usuario de la base de datos</li>
+      <li><strong>spring.datasource.password=1234</strong> → define… bueno, ya te lo imaginas, ¿no?</li>
+    </ul>
+  </li>
+  <li><strong>spring.jpa.hibernate.ddl-auto=update</strong> permite que Spring, con Hibernate, genere automáticamente las tablas de la base de datos, si no existen.</li>
+</ul>
+
+<p>Hibernate tomará como referencia las Entities que hayamos definido y creará las tablas a partir de ahí. El valor “update” implica que, si hacemos un cambio en una Entity, Hibernate modificará también la estructura de la tabla. Por lo tanto:</p>
+
+<ul>
+  <li>si la tabla no existe → Hibernate la crea</li>
+  <li>si añadimos un campo nuevo → Hibernate añade la columna</li>
+  <li>si modificamos la entidad → Hibernate intenta adaptar la tabla</li>
+</ul>
+
+<p>Esto resulta extremadamente útil durante el desarrollo, ya que evita tener que crear manualmente las tablas cada vez que cambiamos el modelo de datos.</p>
+
+<p>ddl-auto admite otros valores distintos de “update”, como:</p>
+
+<ul>
+  <li><strong>none</strong> → No realiza cambios en la base de datos</li>
+  <li><strong>validate</strong> → Comprueba que la estructura coincide</li>
+  <li><strong>update</strong> → Actualiza la estructura si es necesario</li>
+  <li><strong>create</strong> → Elimina y vuelve a crear las tablas</li>
+  <li><strong>create-drop</strong> → Crea las tablas al iniciar y las borra al cerrar</li>
+</ul>
+
+<p>Durante el desarrollo suele utilizarse update o create. En entornos de producción (cuando una aplicación ya está online y funcionando), normalmente se emplea none o validate.</p>
+:ET

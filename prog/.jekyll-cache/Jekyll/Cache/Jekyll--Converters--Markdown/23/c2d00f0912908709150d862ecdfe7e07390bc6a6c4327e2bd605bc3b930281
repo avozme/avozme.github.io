@@ -1,0 +1,207 @@
+I"-<h2 id="1111-ejercicios-propuestos">11.11. Ejercicios propuestos</h2>
+
+<h4 id="academia-de-idiomas-gestión-de-cursos-y-estudiantes">Academia de idiomas: gestión de cursos y estudiantes</h4>
+
+<p>Vamos a crear una <strong>pequeña aplicación web SSR</strong> (server-sider rendering) con Spring Boot que <strong>gestione los estudiantes y cursos</strong> de una <strong>academia de idiomas</strong>.</p>
+
+<p>Los alumnos de la academia se podrán inscribir en cursos, y podremos consultar, crear, actualizar y eliminar tanto estudiantes como cursos mediante el típico CRUD.</p>
+
+<p>Aunque el ejercicio sea sencillo, toca muchos conceptos importantes de Spring Boot: entidades, relaciones, repositorios, servicios, controladores, vistas y endpoints HTTP.</p>
+
+<h5 id="objetivos">Objetivos</h5>
+
+<ol>
+  <li>Crear dos entidades relacionadas: Estudiante y Curso (en los apuntes solo hemos visto cómo crear una entidad. Crear dos es igual, pero tendrás que investigar cómo relacionar una con otra)</li>
+  <li>Aprender a crear relaciones de muchos a muchos (un estudiante puede estar en varios cursos, y un curso puede tener varios estudiantes).</li>
+  <li>Construir repositorios JPA para acceder a los datos de cada tabla.</li>
+  <li>Implementar la lógica de negocio en servicios.</li>
+  <li>Exponer endpoints para cada entidad.</li>
+  <li>Construir las vistas de entrada de datos y de salida de datos (form/list)</li>
+  <li>Probar la aplicación.</li>
+</ol>
+
+<h5 id="paso-0-crear-un-proyecto-spring-boot">PASO 0. Crear un proyecto Spring Boot</h5>
+
+<p>Crea un proyecto Spring Boot nuevo con Visual Studio Code. Utiliza <strong>Spring Initializr</strong>, la herramienta que permite generar automáticamente la estructura básica del proyecto.</p>
+
+<p><em>(Si es la primera vez, es posible que necesites instalar el plugin de Spring Initializr en tu VS Code)</em></p>
+
+<p>Durante la creación del proyecto tendrás que responder a varias preguntas: versión de Spring (da un poco igual para lo que vamos a hacer), lenguaje base (elige Java), nombre del paquete, etc.</p>
+
+<p><strong>IMPORTANTE</strong>: cuando te pregunte qué dependencias quieres instalar, asegúrate de marcar:</p>
+
+<ul>
+  <li>Spring Web</li>
+  <li>Spring Data JPA</li>
+  <li>MySQL (H2 es más ligero, pero solo sirve para pruebas y sus datos se destruyen al terminar. Usaremos MySQL o MariaDB, que son viejos conocidos)</li>
+  <li>Thymeleaf</li>
+</ul>
+
+<h5 id="paso-1-definición-de-las-tablas-y-creación-de-entidades">PASO 1. Definición de las tablas y creación de entidades</h5>
+
+<p><strong>Tabla estudiantes</strong> (entidad Estudiante)</p>
+
+<ul>
+  <li>id → clave primaria, autoincrementable</li>
+  <li>nombre → no nulo</li>
+  <li>apellido → no nulo</li>
+  <li>email → no nulo, único</li>
+  <li>fechaNacimiento → puede ser nula</li>
+  <li>relación con cursos → muchos a muchos</li>
+</ul>
+
+<p><strong>Tabla cursos</strong> (entidad Curso)</p>
+
+<ul>
+  <li>id → clave primaria, autoincrementable</li>
+  <li>nombre → no nulo</li>
+  <li>descripcion → puede ser nula</li>
+  <li>relación con estudiantes → muchos a muchos</li>
+</ul>
+
+<p><strong>Relación cursos-estudiantes</strong>: se trata de una relación N:N (muchos a muchos), porque un curso puede tener muchos estudiantes y cada estudiante puede estar matriculado en varios cursos.</p>
+
+<p><strong>PISTA</strong>: Investiga sobre la estrategia <strong>@ManyToMany</strong> para almacenar la relación N:N entre cursos y estudiantes. Hibernate generará automáticamente la tabla intermedia.</p>
+
+<h5 id="paso-2-repositorios">PASO 2. Repositorios</h5>
+
+<p>Crea dos repositorios que extiendan JpaRepository:</p>
+
+<ul>
+  <li>EstudianteRepository</li>
+  <li>CursoRepository</li>
+</ul>
+
+<p>Con esto Spring Boot te proporcionará automáticamente los métodos findAll(), findById(), save() y deleteById(), entre otros, para cada entidad.</p>
+
+<h5 id="paso-3-servicios">PASO 3. Servicios</h5>
+
+<p>Cada entidad tendrá su service para encapsular la “lógica de negocio”, es decir, la lógica de esa entidad.</p>
+
+<p>El servicio <strong>EstudianteService</strong> debe permitir:</p>
+
+<ul>
+  <li>Obtener todos los estudiantes</li>
+  <li>Obtener un estudiante por id</li>
+  <li>Crear o actualizar un estudiante</li>
+  <li>Eliminar un estudiante</li>
+  <li>Inscribir un estudiante en un curso</li>
+  <li>Retirar un estudiante de un curso</li>
+</ul>
+
+<p>El servicio <strong>CursoService</strong> hará algo similar para los cursos.</p>
+
+<h5 id="paso-4-controladores">PASO 4. Controladores</h5>
+
+<p>En este paso vamos a crear los controladores que se encargarán de recibir las peticiones HTTP, interactuar con los servicios y devolver las vistas con Thymeleaf.</p>
+
+<p>Crearemos dos controladores, y cada uno gestionará las operaciones CRUD con una entidad, así como las relaciones entre entidades.</p>
+
+<ul>
+  <li>EstudianteController</li>
+  <li>CursoController</li>
+</ul>
+
+<p><strong>4.A) EstudianteController</strong></p>
+
+<p>Este controlador manejará todas las operaciones relacionadas con los estudiantes. Atenderá estos endpoints:</p>
+
+<p>GET /estudiantes: Muestra la lista de todos los estudiantes.</p>
+
+<p>GET /estudiantes/{id}: Muestra el detalle de un estudiante concreto (incluyendo sus cursos).</p>
+
+<p>GET /estudiantes/nuevo: Muestra el formulario para crear un nuevo estudiante.</p>
+
+<p>POST /estudiantes: Procesa el formulario y guarda un nuevo estudiante.</p>
+
+<p>GET /estudiantes/editar/{id}: Muestra el formulario para editar un estudiante existente.</p>
+
+<p>POST /estudiantes/{id}: Actualiza los datos de un estudiante.</p>
+
+<p>GET /estudiantes/eliminar/{id}: Elimina un estudiante y redirige al listado.</p>
+
+<p>POST /estudiantes/{estudianteId}/cursos/{cursoId}: Inscribe un estudiante en un curso.</p>
+
+<p>POST /estudiantes/{estudianteId}/cursos/{cursoId}/eliminar: Retira un estudiante de un curso.</p>
+
+<p><strong>4.B) CursoController</strong></p>
+
+<p>Este controlador gestionará todas las operaciones relacionadas con los cursos, con estos endpoints:</p>
+
+<p>GET /cursos: Muestra la lista de todos los cursos.</p>
+
+<p>GET /cursos/{id}: Muestra el detalle de un curso (incluyendo sus estudiantes).</p>
+
+<p>GET /cursos/nuevo: Muestra el formulario para crear un nuevo curso.</p>
+
+<p>POST /cursos: Procesa el formulario y guarda un nuevo curso.</p>
+
+<p>GET /cursos/editar/{id}: Muestra el formulario para editar un curso existente.</p>
+
+<p>POST /cursos/{id}: Actualiza los datos de un curso.</p>
+
+<p>GET /cursos/eliminar/{id}: Elimina un curso y redirige al listado.</p>
+
+<p>Notas importantes:</p>
+
+<ul>
+  <li>Los controladores deben usar anotaciones como @Controller y @RequestMapping. Para manejar formularios, se usarán @ModelAttribute. Para parámetros en la URL, se utilizará @PathVariable. Revisa el ejemplo resuelto de los apuntes para tener algo en lo que basarte. ¡No le pidas el código resuelto a una IA! Funcionará, pero no habrás aprendido nada.</li>
+  <li>Tras operaciones POST, es recomendable hacer redirect (vuelve a mirar el código de ejemplo)</li>
+  <li>Envía datos a las vistas usando el objeto Model.</li>
+</ul>
+
+<h5 id="paso-5-crear-las-vistas">PASO 5. Crear las vistas</h5>
+
+<p>En este paso vamos a crear las 6 vistas que necesita esta aplicación, utilizando Thymeleaf. Estas vistas permitirán al usuario interactuar con la aplicación desde el navegador, mostrando datos y proporcionando formularios para crear y editar entidades.</p>
+
+<p><strong>5.A) Vistas de Estudiantes</strong></p>
+
+<p><strong>Vista 1. estudiantes/list.html:</strong> Muestra una tabla con todos los estudiantes, con links para Ver detalle, Editar, Eliminar, Añadir</p>
+
+<p><strong>Vista 2. estudiantes/detail.html</strong>: Muestra la información completa de un estudiante (nombre, apellido, email, fecha de nacimiento, lista de cursos en los que está inscrito). También tendrá un link para inscribir al estudiante en un nuevo curso y otro para eliminar inscripción de un curso</p>
+
+<p><strong>Vista 3. estudiantes/form.html</strong>: Formulario para crear o editar un estudiante. El mismo formulario servirá tanto para crear como para editar.</p>
+
+<p><strong>5.B) Vistas de Cursos</strong></p>
+
+<p><strong>Vista 4. cursos/list.html</strong>: Muestra una tabla con todos los cursos, más links para Ver detalle, Editar, Eliminar y Crear nuevo.</p>
+
+<p><strong>Vista 5. cursos/detail.html</strong>: Muestra la información completa de un curso (nombre, descripción, lista de estudiantes inscritos)</p>
+
+<p><strong>Vista 6. cursos/form.html</strong>: Formulario para crear o editar un curso.</p>
+
+<h5 id="paso-6-configuración-de-la-aplicación">PASO 6. Configuración de la aplicación</h5>
+
+<p>Debes editar <em>application.properties</em> para configurar los parámetros mínimos de la aplicación:</p>
+
+<div class="language-properties highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">spring.datasource.url</span><span class="p">=</span><span class="s">jdbc:mysql://localhost:3306/mi_db</span>
+<span class="py">spring.datasource.username</span><span class="p">=</span><span class="s">tu_usuario</span>
+<span class="py">spring.datasource.password</span><span class="p">=</span><span class="s">tu_password</span>
+<span class="py">pring.jpa.database-platform</span><span class="p">=</span><span class="s">org.hibernate.dialect.MySQL8Dialect</span>
+<span class="py">spring.jpa.hibernate.ddl-auto</span><span class="p">=</span><span class="s">update</span>
+</code></pre></div></div>
+
+<h5 id="paso-7-probar-la-aplicación">PASO 7. Probar la aplicación</h5>
+
+<p>Para ejecutar la aplicación, desde Visual Studio Code, localiza la clase principal del proyecto (la que contiene <strong>@SpringBootApplication</strong> y el método main()) y ejecútala. VSCode debió escribirla para ti al crear el proyecto, y su contenido debe ser algo así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@SpringBootApplication</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">AcademiaApplication</span> <span class="o">{</span>  <span class="c1">// Puedes ponerle otro nombre</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">SpringApplication</span><span class="o">.</span><span class="na">run</span><span class="o">(</span><span class="nc">AcademiaApplication</span><span class="o">.</span><span class="na">class</span><span class="o">,</span> <span class="n">args</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>¡OJO! Si has elegido MySQL o MariaDB como base de datos, <strong>tendrás que poner en marcha el servidor de MySQL por tu cuenta</strong>. Spring Boot tiene un servidor web embebido, pero no un servidor de MySQL.</p>
+
+<p>Si todo está correcto, el servidor arrancará, normalmente en el puerto 8080. Abre tu navegador y entra en la dirección:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://localhost:8080/estudiantes
+</code></pre></div></div>
+
+<p>o en:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>http://localhost:8080/cursos
+</code></pre></div></div>
+:ET

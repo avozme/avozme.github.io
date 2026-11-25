@@ -1,0 +1,116 @@
+I"�!<h2 id="63-ejercicios-propuestos">6.3. Ejercicios propuestos</h2>
+
+<p><strong>NOTA:</strong> puedes encontrar las versiones para consola de texto de todos estos programas en la sección “Ejercicios resueltos” de cada tema en Moodle.</p>
+
+<p>Puedes usar tus propias soluciones de esos ejercicios o las que yo os he dejado en Moodle. Modifícalas para que funcionen con un interfaz gráfico de usuario.</p>
+
+<h4 id="1-tabla-de-multiplicar">1. Tabla de multiplicar</h4>
+
+<p>Realiza el ejercicio de la tabla de multiplicar (tema 3), pero cambiando el interfaz de texto por un interfaz gráfico.</p>
+
+<h4 id="2-lotería-primitiva">2. Lotería primitiva</h4>
+
+<p>Haz una nueva versión del ejercicio de la lotería primitiva (tema 3) con interfaz gráfico de usuario. Intenta que cada número de la combinación de la lotería aparezca en un cuadro de texto diferente.</p>
+
+<h4 id="3-juego-del-número-secreto">3. Juego del número secreto</h4>
+
+<p>Programa una versión gráfica del juego del número secreto (tema 3)</p>
+
+<h4 id="4-juego-de-dados">4. Juego de dados</h4>
+
+<p>Haz una versión del juego de los dados (ejercicio 28 del tema 3) con interfaz gráfico de usuario. Tienes la versión en modo texto resuelta en Moodle.</p>
+
+<h4 id="5-encriptadordesencriptador">5. Encriptador/Desencriptador</h4>
+
+<p>Haz una versión de los encriptadores y desencriptadores por el método César (tema 6). En lugar de escribir y leer en un fichero, modifica el programa para que permita escribir un texto sin encriptar en un cuadro de texto y que, al pulsar un botón, lo muestre encriptado en otro cuadro de texto. Habrá otro botón para hacer el proceso contrario, es decir, coger el texto encriptado y desencriptarlo.</p>
+
+<p>Necesitarás investigar cómo hacer cuadros de diálogo para selección de archivos y/o carpetas con JavaFX. Además, opcionalmente, puedes investigar también cómo construir una barra de progreso para que el programa indique el ritmo del proceso de encriptación y generación del archivo encriptado (en caso de que uses un archivo muy largo).</p>
+
+<h4 id="6-tablero-generado-dinámicamente">6. Tablero generado dinámicamente</h4>
+
+<p>Crea una aplicación gráfica capaz de <strong>generar un tablero cuadrado</strong> con cualquier número de casillas.</p>
+
+<p>La aplicación tendrá, al arrancar, dos cuadros de texto y un botón. En los cuadros de texto, el usuario tecleará el <strong>ancho</strong> y el <strong>alto</strong> del tablero que quiere crear. Al pulsar el botón, se generará dinámicamente el tablero con esas dimensiones.</p>
+
+<p>Hay que crear un TextField nuevo para cada posición del tablero.</p>
+
+<p>Para crear esos TextFields y ubicarlos en forma de cuadrícula o “rejilla”, necesitarás:</p>
+
+<ul>
+  <li>Obtener el contenedor “padre” de tu ventana. Si es un VBox, puedes hacer esto en tu controlador:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">@FXML</span>
+<span class="kd">private</span> <span class="nc">VBox</span> <span class="n">contenedorPadre</span><span class="o">;</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Crear por código Java un nuevo contrenedor GridPane, para poder colocar los TextField en cuadrícula:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">GridPane</span> <span class="n">grid</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">GridPane</span><span class="o">();</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Configurar el espacio entre filas y columnas en el GridPane:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">grid</span><span class="o">.</span><span class="na">setHgap</span><span class="o">(</span><span class="mi">5</span><span class="o">);</span>
+<span class="n">grid</span><span class="o">.</span><span class="na">setVgap</span><span class="o">(</span><span class="mi">5</span><span class="o">);</span>
+</code></pre></div></div>
+
+<ul>
+  <li>(Opcional) Añadir padding al GridPane:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">grid</span><span class="o">.</span><span class="na">setPadding</span><span class="o">(</span><span class="k">new</span> <span class="nc">Insets</span><span class="o">(</span><span class="mi">10</span><span class="o">));</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Añadir el GridPane al contenedor padre (VBox o lo que sea):</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">contenedorPadre</span><span class="o">.</span><span class="na">getChildren</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">grid</span><span class="o">);</span>
+</code></pre></div></div>
+
+<ul>
+  <li>Añadir dinámicamente los TextFields al GridPane:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">fila</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span> <span class="n">fila</span> <span class="o">&lt;</span> <span class="n">numFilas</span><span class="o">;</span> <span class="n">fila</span><span class="o">++)</span> <span class="o">{</span>
+    <span class="k">for</span> <span class="o">(</span><span class="kt">int</span> <span class="n">col</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span> <span class="n">col</span> <span class="o">&lt;</span> <span class="n">numColumnas</span><span class="o">;</span> <span class="n">col</span><span class="o">++)</span> <span class="o">{</span>
+       <span class="nc">TextField</span> <span class="n">tf</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">TextField</span><span class="o">();</span>
+       <span class="n">tf</span><span class="o">.</span><span class="na">setPrefWidth</span><span class="o">(</span><span class="mi">60</span><span class="o">);</span>
+       <span class="n">grid</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">tf</span><span class="o">,</span> <span class="n">col</span><span class="o">,</span> <span class="n">fila</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Por ejemplo, si ejecutamos este programa y le pedimos que genere un tablero de 6x9 casillas, el resultado podría ser algo así:</p>
+
+<p><img src="../../assets/images/06_6_tablero_generado_dinamicamente.png" alt="6. Tablero generado dinámicamente" /></p>
+
+<h4 id="7-ventanas-múltiples">7. Ventanas múltiples</h4>
+
+<p>Vamos a practicar cómo abrir una ventana nueva desde una ventana existente. Crea una vista como esta:</p>
+
+<p><img src="../../assets/images/06_7_ventanas_multiples.png" alt="7. Ventanas múltiples" /></p>
+
+<p>Al pulsar en el botón “Ejercicio 1”, se abrirá la ventana del ejercicio 1 (tabla de multiplicar). Del mismo modo, al pulsar en “Ejercicio 2”, se debe ejecutar la ventana del ejercicio 2 (lotería primitiva).<br />
+Añade un botón “Cerrar” en cada una de esas ventanas para regresar a la ventana principal.</p>
+
+<h4 id="8-ventanas-modales">8. Ventanas modales</h4>
+
+<p>Modifica el ejercicio anterior para que las ventanas “Ejercicio 1” y “Ejercicio 2” sean modales, es decir, no se pueda regresar a la ventana principal hasta que no se cierre la ventana emergente.</p>
+
+<h4 id="9-múltiples-vistas-en-la-misma-ventana">9. Múltiples vistas en la misma ventana</h4>
+
+<p>Modifica de nuevo el ejecicio 7 para que las vistas de “Ejercicio 1” y “Ejercicio 2” no aparezcan en nuevas ventanas, sino dentro de la ventana principal, sustituyendo su contenido original.<br />
+Al pulsar el botón “Cerrar” regresaremos a la vista original, pero todo sucederá dentro de la misma ventana.</p>
+
+<h4 id="10-pasar-datos-de-un-controlador-a-otro">10. Pasar datos de un controlador a otro</h4>
+
+<p>Para terminar, escribe un programa en JavaFX que te permita escribir un dato en la vista principal (por ejemplo, en un TextField) y envíe ese dato a una vista secundaria. Esto es importante saber hacerlo cuando tenemos una aplicación gráfica con varias pantallas, porque normalmente unos controladores deben enviar datos a otros controladores.</p>
+
+<p><img src="../../assets/images/06_10_pasar_datos_controlador.png" alt="10. Pasar datos de un controlador a otro" /></p>
+:ET

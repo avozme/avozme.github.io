@@ -1,0 +1,175 @@
+I"�H<h2 class="no_toc" id="45-cadenas-o-strings">4.5. Cadenas o strings</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#451-declaración-y-manipulación-de-cadenas-estilo-clásico" id="markdown-toc-451-declaración-y-manipulación-de-cadenas-estilo-clásico">4.5.1. Declaración y manipulación de cadenas, estilo clásico</a></li>
+  <li><a href="#452-las-cadenas-al-estilo-moderno-la-clase-string" id="markdown-toc-452-las-cadenas-al-estilo-moderno-la-clase-string">4.5.2. Las cadenas al estilo moderno: la clase String</a></li>
+  <li><a href="#453-la-clase-stringbuffer" id="markdown-toc-453-la-clase-stringbuffer">4.5.3. La clase StringBuffer</a></li>
+  <li><a href="#454-la-clase-stringtokenizer" id="markdown-toc-454-la-clase-stringtokenizer">4.5.4. La clase StringTokenizer</a></li>
+</ul>
+
+<p>Si los arrays unidimensionales son el <em>number one</em> de las estructuras de almacenamiento, los arrays unidimensionales de caracteres, más conocidos como cadenas o <strong>strings</strong>, son el no-va-más. Tanto es así que reciben un nombre y un tratamiento diferenciado.</p>
+
+<p>El uso de cadenas de caracteres es universal en cualquier clase de programa. Simplemente, no puedes escribir un programa para uso de seres humanos que no utilice cadenas de caracteres. Por ese motivo las hemos estado usando desde el primer momento. Ahora ha llegado el momento de formalizarlas y profundizar en ellas.</p>
+
+<h3 id="451-declaración-y-manipulación-de-cadenas-estilo-clásico">4.5.1. Declaración y manipulación de cadenas, estilo clásico</h3>
+
+<p>Como hemos dicho, los arrays unidimensionales cuyos elementos son caracteres se denominan cadenas de caracteres o, simplemente, cadenas (strings). Por lo tanto, una cadena de caracteres puede declararse así (aunque, ¡ojo!, no es lo habitual):</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">char</span> <span class="n">cadena</span><span class="o">[]</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">char</span><span class="o">[</span><span class="mi">50</span><span class="o">];</span>    <span class="c1">// Cadena de 50 caracteres</span>
+</code></pre></div></div>
+
+<p>Como son arrays, todo lo que hemos dicho hasta ahora sobre arrays unidimensionales es aplicable a las cadenas.</p>
+
+<p>Las cadenas pueden manipularse elemento por elemento, como cualquier array. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">char</span> <span class="n">cadena</span><span class="o">[]</span> <span class="o">=</span> <span class="k">new</span> <span class="kt">char</span><span class="o">[</span><span class="mi">50</span><span class="o">];</span>
+<span class="n">cadena</span><span class="o">[</span><span class="mi">0</span><span class="o">]</span> <span class="o">=</span> <span class="sc">'H'</span><span class="o">;</span>
+<span class="n">cadena</span><span class="o">[</span><span class="mi">1</span><span class="o">]</span> <span class="o">=</span> <span class="sc">'o'</span><span class="o">;</span>
+<span class="n">cadena</span><span class="o">[</span><span class="mi">2</span><span class="o">]</span> <span class="o">=</span> <span class="sc">'l'</span><span class="o">;</span>
+<span class="n">cadena</span><span class="o">[</span><span class="mi">3</span><span class="o">]</span> <span class="o">=</span> <span class="sc">'a'</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Las cadenas deben tener, después de su último carácter válido, un carácter especial llamado nulo. Este carácter marca el final de la cadena. El carácter nulo se simboliza con el código \0. Por lo tanto, en el ejemplo anterior habría que agregar la siguiente línea para que la cadena estuviera completa:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">cadena</span><span class="o">[</span><span class="mi">4</span><span class="o">]</span> <span class="o">=</span> <span class="sc">'\0'</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>Todas las cadenas deben terminar en un carácter nulo. De lo contrario, podemos tener problemas al imprimirlas en la pantalla o al realizar con ellas cualquier otro proceso. En consecuencia, en una cadena definida como la anterior, de 50 caracteres, en realidad sólo tienen cabida 49, ya que siempre hay que reservar una posición para el carácter nulo.</p>
+
+<p>Esto del carácter nulo puede llegar a ser un incordio. Además, con las cadenas nos gusta hacer cosas que no hacemos con los arrays unidimensionales. Por ejemplo, poner todas las letras en mayúscula (o en minúscula), eliminar espacios, buscar un texto dentro de otro, y mil cosas más. Cosas que no tienen sentido con un array de enteros o de cualquier otra cosa.</p>
+
+<p>Es en ese momento cuando, nuevamente, los chicos y chicas de Sun Microsystems acuden en nuestra ayuda: os presentamos la clase String.</p>
+
+<h3 id="452-las-cadenas-al-estilo-moderno-la-clase-string">4.5.2. Las cadenas al estilo moderno: la clase String</h3>
+
+<p>Aunque es posible manipular cadenas como simples arrays unidimensionales de caracteres, es mucho más cómodo hacerlo mediante la clase String, perteneciente al paquete java.lang</p>
+
+<p>Para empezar, la clase String nos ofrece todos estos cómodos y útiles constructores para cadenas:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">cad1</span> <span class="o">=</span> <span class="s">"Hola"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">cad2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">(</span><span class="s">"Mundo"</span><span class="o">);</span>
+<span class="nc">String</span> <span class="n">cad3</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">(</span><span class="n">cad2</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Todos los constructores se ocupan de manejar el carácter nulo sin que nosotros tengamos que saber ni siquiera que existe, faltaría más.</p>
+
+<p>Además, tenemos un mogollón de métodos para trabajar con los Strings. Ahí van unos cuantos:</p>
+
+<ul>
+  <li><strong>length()</strong>: muestra la longitud de la cadena, sin contar el nulo. Es decir, el número de caracteres útiles reales.</li>
+  <li><strong>concat(String s)</strong>: concatena (une) una cadena con otra.</li>
+  <li><strong>compareTo(String s)</strong>: compara una cadena con otra. Devuelve un número entero con el número de diferencias alfabéticas encontradas. Si este número es 0, significa que las cadenas son idénticas.</li>
+  <li><strong>equals()</strong>: este es un viejo conocido. Devolverá true si las cadenas son iguales y false en caso contrario. ¡Cuidado! Si comparas cadenas con el operador de comparación (==) se compararán las referencias o posiciones de memoria. Es decir, devolverá true solo si ambas cadenas son el mismo objeto, no si su contenido es el mismo. Si quieres comparar contenido, que es lo más habitual, tienes que usar equals().</li>
+  <li><strong>trim():</strong> elimina los espacios en blanco que pudieran existir al principio y al final.</li>
+  <li><strong>toLowerCase()</strong>: convierte a minúscula.</li>
+  <li><strong>toUpperCase()</strong>: convierte a mayúscula.</li>
+  <li><strong>replace(char c, char newc)</strong>: reemplaza cada ocurrencia del carácter c por newc.</li>
+  <li><strong>substring(int i, int f)</strong>: devuelve un nuevo String que será la subcadena que comienza en el carácter número i y termina en el f de la cadena original.</li>
+  <li><strong>charAt(int i)</strong>: devuelve un String con el carácter que ocupa la posición i de la cadena.</li>
+  <li><strong>indexOf(char c)</strong>: devuelve la posición en la que se encuentra el carácter c por primera vez. Si el carácter no está en la cadena, devuelve -1.</li>
+  <li><strong>valueOf(int i)</strong>: convierte el número int en un String. También funciona con long, float y double.</li>
+</ul>
+
+<p>Esto es solo una muestra. Hay muchos más métodos que encontrarás en la documentación oficial de Oracle.</p>
+
+<p>Vemos a continuación un pequeño ejemplo de uso de algunos de estos métodos:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">cad1</span> <span class="o">=</span> <span class="s">"Hola"</span><span class="o">;</span>
+<span class="nc">String</span> <span class="n">cad2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">(</span><span class="s">"Mundo"</span><span class="o">);</span>
+<span class="nc">String</span> <span class="n">cad3</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">(</span><span class="n">cad2</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"¿Son cad2 y cad3 iguales?"</span> <span class="o">+</span> <span class="n">cad2</span><span class="o">.</span><span class="na">equals</span><span class="o">(</span><span class="n">cad3</span><span class="o">));</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Longitud de cad1 = "</span> <span class="o">+</span> <span class="n">cad1</span><span class="o">.</span><span class="na">length</span><span class="o">());</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">cad1</span><span class="o">.</span><span class="na">concat</span><span class="o">(</span><span class="n">cad2</span><span class="o">));</span>
+<span class="nc">String</span> <span class="n">cad4</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">String</span><span class="o">(</span><span class="n">cad1</span><span class="o">.</span><span class="na">concat</span><span class="o">(</span><span class="s">", "</span><span class="o">).</span><span class="na">concat</span><span class="o">(</span><span class="n">cad2</span><span class="o">));</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">cad4</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">cad4</span><span class="o">.</span><span class="na">toUpperCase</span><span class="o">());</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">cad4</span><span class="o">.</span><span class="na">substring</span><span class="o">(</span><span class="mi">0</span><span class="o">,</span><span class="mi">3</span><span class="o">));</span>
+</code></pre></div></div>
+
+<p>En este programa se crean cuatro objetos de tipo String:</p>
+
+<ul>
+  <li>cad1 tiene el contenido “Hola”</li>
+  <li>cad2 tiene el contenido “Mundo”</li>
+  <li>cad3 tiene el contenido de cad2, es decir, “Mundo”</li>
+  <li>cad4 tiene el conenido “Hola, mundo”, porque se construye con el encadenamiento de las cadenas cad1 (“Hola”), seguido de la cadena “, ” y terminado por la cadena cad2 (“mundo”).</li>
+</ul>
+
+<p>Después, se comparan las cadenas cad2 y cad3 con equals(), que devuelve true, ya que su contenido es idéntico (aunque sean diferentes Strings). Observa como se invoca el método equals() a partir de una de las dos cadenas que queremos comparar, y se pasa como parámetro la otra cadena.</p>
+
+<p>Luego se utiliza el método length(), que devuelve el número de caracteres del String, y en la siguiente línea el método concat(), que concatena, es decir, añade a continuación de una cadena (cad1) la otra (cad2). El resultado es “Holamundo”, todo junto y sin espacios.</p>
+
+<p>Luego se construye la cadena cad4 usando de nuevo concat(), pero, en esta ocasión, introducimos una coma y un espacio entre cad1 y cad2, para que el resultado sea “Hola, mundo”.</p>
+
+<p>Finalmente, probamos con cad4 los métodos toUpperCase(), que convierte los caracteres del String a mayúsculas (“HOLA, MUNDO”) y subString(), que extrae un String de dentro de otro. En el ejemplo, se extrae el substring que empieza en la posición 0 de cad4 y termina en la posición 3, es decir, los cuatro primeros caracteres: “Hola”.</p>
+
+<p>Por lo tanto, la salida por pantalla de este programa será la siguiente:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>¿Son cad2 y cad3 iguales? true
+Longitud de cad1 = 4
+HolaMundo
+Hola, Mundo
+HOLA, MUNDO
+Hola
+</code></pre></div></div>
+
+<h3 id="453-la-clase-stringbuffer">4.5.3. La clase StringBuffer</h3>
+
+<p>Los métodos de la clase String no modifican el String con el que trabajan, sino que devuelven un nuevo String que puede asignarse a otra variable si necesitamos conservarlo para usarlo después. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">cad2</span> <span class="o">=</span> <span class="n">cad1</span><span class="o">.</span><span class="na">substring</span><span class="o">(</span><span class="mi">5</span><span class="o">,</span><span class="mi">10</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Si no asignamos el resultado de substring() a cad2, el valor se perderá. Esto puede llegar a ser un engorro si tenemos que realizar varias operaciones sobre el mismo string, y por eso existe la clase StringBuffer.</p>
+
+<p>Un StringBuffer es un String con la peculiaridad de que los métodos actúan directamente sobre el propio string, modificándolo. Son métodos, por tanto, destructivos, porque alteran el contenido del string.</p>
+
+<p>Los constructores de StringBuffer son similares a los de String. En cuanto a los métodos, aquí tienes una pequeña muestra:</p>
+
+<ul>
+  <li><strong>length():</strong> devuelve el número de caracteres del string.</li>
+  <li><strong>capacity():</strong> devuelve la capacidad máxima del string (que será 16 como mínimo, aunque hayamos especificado menos)</li>
+  <li><strong>append(argumento)</strong>: añade el argumento al final de la cadena. El argumento puede ser un int, long, float, double, boolean, char, char[], String u Object. Da igual. Se lo traga y lo añade como puede.</li>
+  <li><strong>insert(int pos, argumento)</strong>: inserta el argumento en la posición especificada.</li>
+  <li><strong>reverse()</strong>: invierte la cadena.</li>
+  <li><strong>delete(int i, int f)</strong>: elimina los caracteres entre las posiciones i y f.</li>
+  <li><strong>replace(int i, int f, String s)</strong>: reemplaza los caracteres entre las posiciones i y f por el string s.</li>
+  <li><strong>substring(int i, int f):</strong> devuelve el string que empieza en la posición i y termina en la posición f.</li>
+  <li><strong>chatAt(int i)</strong>: devuelve el carácter situado en la posición i.</li>
+  <li><strong>setChar(int i, char c)</strong>: reemplaza el carácter de la posición i.</li>
+</ul>
+
+<h3 id="454-la-clase-stringtokenizer">4.5.4. La clase StringTokenizer</h3>
+
+<p>Mencionamos por último otra clase relacionada con las cadenas para ilustrar hasta que punto la biblioteca de clases de Java es completa. Se trata de StringTokenizer.</p>
+
+<p>No intentamos se exhaustivos: ya hemos dicho que la biblioteca de clases del JDK es inabarcable. Solo queremos mostrarte el tipo de clases de utilidad muy específica que encontrarás en la misma. Tienes que aprender a bucear en la documentación oficial de Oracle para sacarle el partido.</p>
+
+<p>La clase StringTokenizer permite dividir una cadena en elementos independientes, siempre que éstos estén separados por algún carácter particular. Este carácter puede ser un espacio en blanco, un retorno de carro (\r), un salto de linea (\n), un avance de página (\f) o un tabulador (\t). También puede servir cualquier otro carácter separador, pero en ese caso hay que indicarlo en el constructor.</p>
+
+<p>La clase StringTokenizer está en el paquete java.util. Aquí puedes ver un pequeño ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.StringTokenizer</span><span class="o">;</span>
+<span class="nc">StringTokenizer</span> <span class="n">str</span><span class="o">;</span>
+<span class="n">str</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">StringTokenizer</span><span class="o">(</span><span class="s">"Vamos con afán todos a la vez"</span><span class="o">);</span>
+<span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"La cadena str tiene "</span><span class="o">+</span> <span class="n">str</span><span class="o">.</span><span class="na">countTokens</span><span class="o">()</span> <span class="o">+</span> <span class="s">" elementos, y son:"</span><span class="o">);</span>
+<span class="k">while</span> <span class="o">(</span><span class="n">str</span><span class="o">.</span><span class="na">hasMoreTokens</span><span class="o">())</span>
+<span class="o">{</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">str</span><span class="o">.</span><span class="na">nextToken</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>La salida por pantalla será:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>La cadena str tiene 7 elementos, y son:
+Vamos
+con
+afán
+todos
+a
+la
+vez
+</code></pre></div></div>
+
+<p>Tendrás que usar StringTokenizer en alguno de los ejercicios propuestos.</p>
+:ET

@@ -1,0 +1,431 @@
+I"��<h2 class="no_toc" id="119-creación-de-una-aplicación-web-crud-completa">11.9. Creación de una aplicación web CRUD completa</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#1191-operaciones-crud" id="markdown-toc-1191-operaciones-crud">11.9.1. Operaciones CRUD</a></li>
+  <li><a href="#1192-crud-de-usuarios-como-aplicación-web-ssr" id="markdown-toc-1192-crud-de-usuarios-como-aplicación-web-ssr">11.9.2. CRUD de usuarios como aplicación web SSR</a></li>
+  <li><a href="#1193-la-entidad-usuario-entity" id="markdown-toc-1193-la-entidad-usuario-entity">11.9.3. La entidad Usuario (Entity)</a></li>
+  <li><a href="#1194-el-repositorio-repository" id="markdown-toc-1194-el-repositorio-repository">11.9.4. El repositorio (Repository)</a></li>
+  <li><a href="#1195-la-capa-de-servicio-service" id="markdown-toc-1195-la-capa-de-servicio-service">11.9.5. La capa de servicio (Service)</a></li>
+  <li><a href="#1196-el-controlador-controller" id="markdown-toc-1196-el-controlador-controller">11.9.6. El controlador (Controller)</a></li>
+  <li><a href="#1197-las-vistas" id="markdown-toc-1197-las-vistas">11.9.7. Las vistas</a></li>
+  <li><a href="#1198-probando-la-aplicación" id="markdown-toc-1198-probando-la-aplicación">11.9.8. Probando la aplicación</a></li>
+</ul>
+
+<p>Con todo lo que hemos visto, ya estamos en condiciones de crear nuestra primera aplicación web 100% funcional con Spring Boot. Verlo todo bien reunido hará que todos los conceptos que hemos recorrido poco a poco queden mucho más claros.</p>
+
+<p>Vamos a construir un <strong>ejemplo sencillo para hacer un CRUD de una tabla de usuarios</strong>.</p>
+
+<p>Para ello, lanzaremos <strong>Spring Initializr</strong> desde nuestro IDE preferido (como Visual Studio Code) y seleccionaremos las dependencias mínimas que ya hemos mencionado antes:</p>
+
+<ul>
+  <li><strong>Spring Web</strong></li>
+  <li><strong>Spring Data JPA</strong></li>
+  <li><strong>H2</strong> (para pruebas rápidas) <strong>o MySQL</strong>. Ojo, si eliges MySQL, tendrás que poner en marcha un servidor MySQL adicional, puesto que Spring no trae ninguno embebido.</li>
+  <li><strong>Thymeleaf</strong></li>
+</ul>
+
+<h3 id="1191-operaciones-crud">11.9.1. Operaciones CRUD</h3>
+
+<p>Te recuerdo que el acrónimo CRUD se refiere al ciclo de operaciones típicas con cualquier recurso de una base de datos: create-read-update-delete.</p>
+
+<p>Si queremos construir un CRUD de usuarios, estamos hablando concretamente de:</p>
+
+<ul>
+  <li><strong>Create</strong> → Crear datos: la aplicación web nos permitirá introducir (en un formulario) los datos de un nuevo usuario y lo guardará en la base de datos.</li>
+  <li><strong>Read</strong> → Leer datos: la aplicación debe ser capaz de mostrarnos el listado de todos los usuarios y también los datos detallados de un usuario concreto.</li>
+  <li><strong>Update</strong> → Actualizar datos: la aplicación nos permitirá modificar los datos de un usuario ya existente y debe guardar los cambios en la base de datos.</li>
+  <li><strong>Delete</strong> → Eliminar datos: la aplicación debe permitirnos eliminar un usuario de la base de datos.</li>
+</ul>
+
+<h3 id="1192-crud-de-usuarios-como-aplicación-web-ssr">11.9.2. CRUD de usuarios como aplicación web SSR</h3>
+
+<p>Sin más preámbulo, vamos a crear una pequeña webapp SSR (server-side rendering) para gestionar usuarios. Supondremos que cada usuario tiene solo tres campos:</p>
+
+<ul>
+  <li>id</li>
+  <li>nombre</li>
+  <li>email</li>
+</ul>
+
+<p>Vamos a construir una aplicación Spring Boot típica, con el código organizado en estas capas:</p>
+
+<ul>
+  <li><em>Entity</em> → representa la tabla de la base de datos (usuarios)</li>
+  <li><em>Repository</em> → acceso a datos</li>
+  <li><em>Service</em> → lógica de negocio</li>
+  <li><em>Controller</em> → captura las peticiones y llama a los servicios adecuados</li>
+  <li><em>Vistas</em> → renderiza la salida HTML</li>
+</ul>
+
+<h3 id="1193-la-entidad-usuario-entity">11.9.3. La entidad Usuario (Entity)</h3>
+
+<p>Una <strong>Entity</strong>, como sabemos, representa una de las <strong>tablas</strong> que se almacenan en la base de datos. En nuestro caso, como trabajamos con usuarios, nuestra Entity es una <strong>class Usuario</strong> con este aspecto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">jakarta.persistence.*</span><span class="o">;</span>
+
+<span class="nd">@Entity</span>
+<span class="nd">@Table</span><span class="o">(</span><span class="n">name</span> <span class="o">=</span> <span class="s">"usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Usuario</span> <span class="o">{</span>
+
+    <span class="nd">@Id</span>
+    <span class="nd">@GeneratedValue</span><span class="o">(</span><span class="n">strategy</span> <span class="o">=</span> <span class="nc">GenerationType</span><span class="o">.</span><span class="na">IDENTITY</span><span class="o">)</span>
+    <span class="kd">private</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">;</span>
+
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">email</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">()</span> <span class="o">{}</span>
+
+    <span class="kd">public</span> <span class="nf">Usuario</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">Long</span> <span class="nf">getId</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">id</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getEmail</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setNombre</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setEmail</span><span class="o">(</span><span class="nc">String</span> <span class="n">email</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1194-el-repositorio-repository">11.9.4. El repositorio (Repository)</h3>
+
+<p>El <strong>Repository</strong>, como ya hemos explicado, es la capa que se encarga de <strong>acceder a la base de datos</strong>.</p>
+
+<p>El repositorio para usuarios se crea simplemente <strong>extendiendo la interfaz JpaRepository</strong>.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">org.springframework.data.jpa.repository.JpaRepository</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">interface</span> <span class="nc">UsuarioRepository</span> <span class="kd">extends</span> <span class="nc">JpaRepository</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">,</span> <span class="nc">Long</span><span class="o">&gt;</span> <span class="o">{</span>
+
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>¡Y eso es todo! <strong>Spring genera automáticamente</strong> los métodos findAll(), findById(), save(), deleteById() y otros muchos para la tabla de usuarios.</p>
+
+<h3 id="1195-la-capa-de-servicio-service">11.9.5. La capa de servicio (Service)</h3>
+
+<p>Un <strong>Service</strong> contiene la <strong>lógica de negocio</strong> de la aplicación. Es decir, es nuestro <strong>modelo</strong>. Aquí se establece cómo se gestionan los usuarios. Observa que nuestro código se limita a invocar métodos del Repository, sin hacer realmente nada nuevo. Muchos Services son así de simples.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">org.springframework.stereotype.Service</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.List</span><span class="o">;</span>
+
+<span class="nd">@Service</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioService</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">UsuarioRepository</span> <span class="n">repository</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">UsuarioService</span><span class="o">(</span><span class="nc">UsuarioRepository</span> <span class="n">repository</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">repository</span> <span class="o">=</span> <span class="n">repository</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">Usuario</span><span class="o">&gt;</span> <span class="nf">obtenerTodos</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">repository</span><span class="o">.</span><span class="na">findAll</span><span class="o">();</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">Usuario</span> <span class="nf">obtenerPorId</span><span class="o">(</span><span class="nc">Long</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Si el id no existe, devolverá null</span>
+        <span class="k">return</span> <span class="n">repository</span><span class="o">.</span><span class="na">findById</span><span class="o">(</span><span class="n">id</span><span class="o">).</span><span class="na">orElse</span><span class="o">(</span><span class="kc">null</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">Usuario</span> <span class="nf">guardar</span><span class="o">(</span><span class="nc">Usuario</span> <span class="n">usuario</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">repository</span><span class="o">.</span><span class="na">save</span><span class="o">(</span><span class="n">usuario</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">eliminar</span><span class="o">(</span><span class="nc">Long</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">repository</span><span class="o">.</span><span class="na">deleteById</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="1196-el-controlador-controller">11.9.6. El controlador (Controller)</h3>
+
+<p>El <strong>Controller</strong> la capa que expone los endpoints de la aplicación, es decir, el lugar donde se enlazan los endpoints (como “GET /usuario/3” o cualquier otro endpoint) con el código Java.</p>
+
+<p>El controller usará, por un lado, el Service de usuarios (para acceder a los datos) y, por otro, las vistas (para generar las salidas HTML).</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">org.springframework.stereotype.Controller</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.ui.Model</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">org.springframework.web.bind.annotation.*</span><span class="o">;</span>
+
+<span class="nd">@Controller</span>
+<span class="nd">@RequestMapping</span><span class="o">(</span><span class="s">"/usuarios"</span><span class="o">)</span>
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">UsuarioController</span> <span class="o">{</span>
+
+    <span class="kd">private</span> <span class="kd">final</span> <span class="nc">UsuarioService</span> <span class="n">service</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">UsuarioController</span><span class="o">(</span><span class="nc">UsuarioService</span> <span class="n">service</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">service</span> <span class="o">=</span> <span class="n">service</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// LISTAR USUARIOS</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">""</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">listarUsuarios</span><span class="o">(</span><span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"usuarios"</span><span class="o">,</span> <span class="n">service</span><span class="o">.</span><span class="na">obtenerTodos</span><span class="o">());</span>
+        <span class="k">return</span> <span class="s">"usuarioList"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// MOSTRAR UN USUARIO</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/{id}"</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">verDetalle</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">,</span> <span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">Usuario</span> <span class="n">usuario</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="na">obtenerPorId</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+
+        <span class="k">if</span> <span class="o">(</span><span class="n">usuario</span> <span class="o">==</span> <span class="kc">null</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="s">"redirect:/usuarios"</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"usuario"</span><span class="o">,</span> <span class="n">usuario</span><span class="o">);</span>
+        <span class="k">return</span> <span class="s">"usuarioDetalle"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// FORMULARIO CREAR</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/nuevo"</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">mostrarFormularioNuevo</span><span class="o">(</span><span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"usuario"</span><span class="o">,</span> <span class="k">new</span> <span class="nc">Usuario</span><span class="o">());</span>
+        <span class="k">return</span> <span class="s">"usuarioForm"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// GUARDAR (CREATE y UPDATE)</span>
+    <span class="nd">@PostMapping</span><span class="o">(</span><span class="s">"/guardar"</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">guardarUsuario</span><span class="o">(</span><span class="nd">@ModelAttribute</span> <span class="nc">Usuario</span> <span class="n">usuario</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">service</span><span class="o">.</span><span class="na">guardar</span><span class="o">(</span><span class="n">usuario</span><span class="o">);</span>
+        <span class="k">return</span> <span class="s">"redirect:/usuarios"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// FORMULARIO EDITAR</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/editar/{id}"</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">mostrarFormularioEditar</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">,</span> <span class="nc">Model</span> <span class="n">model</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">Usuario</span> <span class="n">usuario</span> <span class="o">=</span> <span class="n">service</span><span class="o">.</span><span class="na">obtenerPorId</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+        <span class="n">model</span><span class="o">.</span><span class="na">addAttribute</span><span class="o">(</span><span class="s">"usuario"</span><span class="o">,</span> <span class="n">usuario</span><span class="o">);</span>
+        <span class="k">return</span> <span class="s">"usuarioForm"</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="c1">// ELIMINAR</span>
+    <span class="nd">@GetMapping</span><span class="o">(</span><span class="s">"/eliminar/{id}"</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">eliminarUsuario</span><span class="o">(</span><span class="nd">@PathVariable</span> <span class="nc">Long</span> <span class="n">id</span><span class="o">)</span> <span class="o">{</span>
+        <span class="n">service</span><span class="o">.</span><span class="na">eliminar</span><span class="o">(</span><span class="n">id</span><span class="o">);</span>
+        <span class="k">return</span> <span class="s">"redirect:/usuarios"</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Observa, en el código anterior, estas anotaciones importantes:</p>
+
+<p><strong>@Controller</strong>: Indica a Spring Boot que esta clase define un controlador.</p>
+
+<p><strong>@RequestMapping(“/usuarios”)</strong>: Define la ruta base de todos los métodos de este controlador.</p>
+
+<p><strong>@GetMapping, @PostMapping</strong>: Asocian métodos HTTP con métodos Java. Fíjate que algunos llevan un parámetro, como @GetMapping(“/{id}”). Eso significa que el endpoint incluirá un dato “id”, no solo el verbo HTTP y la ruta.</p>
+
+<p>Por ejemplo, en el caso de @GetMapping(“/{id}”), significa que la petición HTTP debe tener esta forma:</p>
+
+<p>GET /usuario/id</p>
+
+<p>El dato “id” de ese endpoint se usará para pasárselo al método verDetalle() del controlador. Por eso, si pedimos el endpoint GET /usuario/3, el servidor sabe que tiene que consultar el usuario con id = 3 y mostrarnos una vista con su detalle</p>
+
+<p><strong>@PathVariable</strong>: Permite leer variables que se han pasado por la URL, como el “id = 3” de GET /usuario/3.</p>
+
+<p><strong>@ModelAttribute</strong>: Permite recibir los datos de un formulario HTML empaquetados (mapeados) en un objeto de tipo Usuario</p>
+
+<p>Con el código de este controlador, ya tenemos construida una sencilla aplicación CRUD para la tabla de usuarios, con estos endpoints:</p>
+
+<ul>
+  <li>GET /usuarios: Obtener una vista HTML con todos los usuarios</li>
+  <li>GET /usuarios/{id}: Obtener una vista HTML con un usuario</li>
+  <li>GET /nuevo: Mostrar una vista HTML con un formulario para creación de un nuevo usuario</li>
+  <li>POST /usuarios: Crear un nuevo usuario o modificar uno existente</li>
+  <li>GET /usuarios/editar/{id}: Mostrar una vista HTML con un formulario para modificar un usuario que ya existe (por eso se le pasa un id)</li>
+  <li>GET /usuarios/eliminar/{id}: Eliminar el usuario con ese id. Después de eliminar, redirigirá a GET /usuarios para volver a mostrar la lista de usuarios.</li>
+</ul>
+
+<h3 id="1197-las-vistas">11.9.7. Las vistas</h3>
+
+<p>El controlador anterior usa 3 vistas:</p>
+
+<ul>
+  <li><strong>usuariosList</strong>: muestra la lista de usuarios. Añadiremos a esta vista varios links, para añadir usuarios nuevos (GET /usuarios/nuevo), modificar un usuario (GET /usuarios/editar/{id}), eliminar usuarios (GET /usuarios/eliminar/{id}) y ver el detalle de un usuario (GET /usuarios/{id}). Por lo tanto, ejercerá como vista principal de nuestra aplicación, porque desde aquí se puede hacer todo.</li>
+  <li><strong>usuariosForm</strong>: muestra un formulario para añadir un usuario nuevo. Reutilizaremos la misma vista para que nos permita editar un usuario existente.</li>
+  <li><strong>usuariosDetalle</strong>: muestra los datos de un solo usuario</li>
+</ul>
+
+<p>Vamos a ver el código de cada una de ellas.</p>
+
+<p><strong>Vista src/main/resources/templates/usuarioList.html</strong></p>
+
+<p>Esta, como te he dicho, es la vista principal, pues incluye toda la información y links para ejecutar el resto de acciones. Observa bien cómo los links no se crean con direcciones absolutas, sino con expresiones de Thymeleaf como <strong><em>th:href=”@{/usuarios/nuevo}”</em></strong></p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">xmlns:th=</span><span class="s">"http://www.thymeleaf.org"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;title&gt;</span>Lista de usuarios<span class="nt">&lt;/title&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"UTF-8"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+
+<span class="nt">&lt;h1&gt;</span>Lista de usuarios<span class="nt">&lt;/h1&gt;</span>
+
+<span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/nuevo}"</span><span class="nt">&gt;</span>Añadir usuario<span class="nt">&lt;/a&gt;</span>
+
+<span class="nt">&lt;br&gt;&lt;br&gt;</span>
+
+<span class="nt">&lt;table</span> <span class="na">border=</span><span class="s">"1"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;thead&gt;</span>
+        <span class="nt">&lt;tr&gt;</span>
+            <span class="nt">&lt;th&gt;</span>ID<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Nombre<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Email<span class="nt">&lt;/th&gt;</span>
+            <span class="nt">&lt;th&gt;</span>Acciones<span class="nt">&lt;/th&gt;</span>
+        <span class="nt">&lt;/tr&gt;</span>
+    <span class="nt">&lt;/thead&gt;</span>
+    <span class="nt">&lt;tbody&gt;</span>
+        <span class="nt">&lt;tr</span> <span class="na">th:each=</span><span class="s">"usuario : ${usuarios}"</span><span class="nt">&gt;</span>
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.id}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+
+            <span class="c">&lt;!-- Si hacemos click en el nombre nos lleva a la vista detalle --&gt;</span>
+            <span class="nt">&lt;td&gt;</span>
+                <span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/{id}(id=${usuario.id})}"</span>
+                   <span class="na">th:text=</span><span class="s">"${usuario.nombre}"</span><span class="nt">&gt;</span>
+                <span class="nt">&lt;/a&gt;</span>
+            <span class="nt">&lt;/td&gt;</span>
+
+            <span class="nt">&lt;td</span> <span class="na">th:text=</span><span class="s">"${usuario.email}"</span><span class="nt">&gt;&lt;/td&gt;</span>
+
+            <span class="nt">&lt;td&gt;</span>
+                <span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/editar/{id}(id=${usuario.id})}"</span><span class="nt">&gt;</span>Editar<span class="nt">&lt;/a&gt;</span>
+                |
+                <span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/eliminar/{id}(id=${usuario.id})}"</span>
+                   <span class="na">onclick=</span><span class="s">"return confirm('¿Seguro que quieres eliminar este usuario?')"</span><span class="nt">&gt;</span>
+                   Eliminar
+                <span class="nt">&lt;/a&gt;</span>
+            <span class="nt">&lt;/td&gt;</span>
+        <span class="nt">&lt;/tr&gt;</span>
+    <span class="nt">&lt;/tbody&gt;</span>
+<span class="nt">&lt;/table&gt;</span>
+
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><strong>Vista src/main/resources/templates/usuarioForm.html</strong></p>
+
+<p>Como esta vista debe servirnos como formulario para añadir y para modificar usuarios, verás que el título se muestra con un condicional de tipo (condición?acción-true:acción-false). La “condición” de esa expresión consiste en mirar si existe un id de usuario asignado. Si es así, estamos tratando de modificar un usuario. Si no existe un id, es porque estamos tratando de añadir un usuario nuevo.</p>
+
+<p>Observa también cómo tratan de rellenarse los inputs del formulario con el contenido del usuario. El asterisco en <em>th:field=”*(nombre)”</em> le dice a Thymeleaf que, si existe un valor para “nombre”, debe mostrarlo en ese input y, si no existe, debe dejar el input en blanco.</p>
+
+<p>Ese sencillo truco nos permite reutilizar el mismo formulario para añadir usuarios nuevos (el formulario saldrá en blanco) y para modificar usuarios existentes (el formulario saldrá relleno con los datos actuales del usuario).</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">xmlns:th=</span><span class="s">"http://www.thymeleaf.org"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;title</span> <span class="na">th:text=</span><span class="s">"${usuario.id} == null ? 'Nuevo usuario' : 'Editar usuario'"</span><span class="nt">&gt;&lt;/title&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"UTF-8"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+
+<span class="nt">&lt;h1</span> <span class="na">th:text=</span><span class="s">"${usuario.id} == null ? 'Crear usuario' : 'Editar usuario'"</span><span class="nt">&gt;&lt;/h1&gt;</span>
+
+<span class="nt">&lt;form</span> <span class="na">th:action=</span><span class="s">"@{/usuarios/guardar}"</span> <span class="na">th:object=</span><span class="s">"${usuario}"</span> <span class="na">method=</span><span class="s">"post"</span><span class="nt">&gt;</span>
+
+    <span class="c">&lt;!-- ID oculto para edición --&gt;</span>
+    <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"hidden"</span> <span class="na">th:field=</span><span class="s">"*{id}"</span> <span class="nt">/&gt;</span>
+
+    <span class="nt">&lt;div&gt;</span>
+        <span class="nt">&lt;label&gt;</span>Nombre:<span class="nt">&lt;/label&gt;&lt;br&gt;</span>
+        <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"text"</span> <span class="na">th:field=</span><span class="s">"*{nombre}"</span> <span class="na">required</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;/div&gt;</span>
+
+    <span class="nt">&lt;br&gt;</span>
+
+    <span class="nt">&lt;div&gt;</span>
+        <span class="nt">&lt;label&gt;</span>Email:<span class="nt">&lt;/label&gt;&lt;br&gt;</span>
+        <span class="nt">&lt;input</span> <span class="na">type=</span><span class="s">"email"</span> <span class="na">th:field=</span><span class="s">"*{email}"</span> <span class="na">required</span> <span class="nt">/&gt;</span>
+    <span class="nt">&lt;/div&gt;</span>
+
+    <span class="nt">&lt;br&gt;</span>
+
+    <span class="nt">&lt;button</span> <span class="na">type=</span><span class="s">"submit"</span><span class="nt">&gt;</span>Guardar<span class="nt">&lt;/button&gt;</span>
+<span class="nt">&lt;/form&gt;</span>
+
+<span class="nt">&lt;br&gt;</span>
+
+<span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios}"</span><span class="nt">&gt;</span>Volver al listado<span class="nt">&lt;/a&gt;</span>
+
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<p><strong>Vista src/main/resources/templates/usuarioDetalle.html</strong></p>
+
+<p>Esta vista muestra el detalle de un usuario, un link para volver a la vista principal y otro link para modificar este usuario.</p>
+
+<p>Es la vista más simple de las tres y no tiene demasiado sentido, porque los usuarios de esta pequeña aplicación apenas tienen datos. Sin embargo, en una aplicación real, donde un usuario pudiera tener muchos más campos, sería una vista importante para poder visualizar todos los campos del usuario que no se vieran en la lista de usuarios.</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="nt">&lt;html</span> <span class="na">xmlns:th=</span><span class="s">"http://www.thymeleaf.org"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;head&gt;</span>
+    <span class="nt">&lt;title&gt;</span>Detalle de usuario<span class="nt">&lt;/title&gt;</span>
+    <span class="nt">&lt;meta</span> <span class="na">charset=</span><span class="s">"UTF-8"</span><span class="nt">&gt;</span>
+<span class="nt">&lt;/head&gt;</span>
+<span class="nt">&lt;body&gt;</span>
+
+<span class="nt">&lt;h1&gt;</span>Detalle del usuario<span class="nt">&lt;/h1&gt;</span>
+
+<span class="nt">&lt;p&gt;</span>
+    <span class="nt">&lt;strong&gt;</span>ID:<span class="nt">&lt;/strong&gt;</span>
+    <span class="nt">&lt;span</span> <span class="na">th:text=</span><span class="s">"${usuario.id}"</span><span class="nt">&gt;&lt;/span&gt;</span>
+<span class="nt">&lt;/p&gt;</span>
+
+<span class="nt">&lt;p&gt;</span>
+    <span class="nt">&lt;strong&gt;</span>Nombre:<span class="nt">&lt;/strong&gt;</span>
+    <span class="nt">&lt;span</span> <span class="na">th:text=</span><span class="s">"${usuario.nombre}"</span><span class="nt">&gt;&lt;/span&gt;</span>
+<span class="nt">&lt;/p&gt;</span>
+
+<span class="nt">&lt;p&gt;</span>
+    <span class="nt">&lt;strong&gt;</span>Email:<span class="nt">&lt;/strong&gt;</span>
+    <span class="nt">&lt;span</span> <span class="na">th:text=</span><span class="s">"${usuario.email}"</span><span class="nt">&gt;&lt;/span&gt;</span>
+<span class="nt">&lt;/p&gt;</span>
+
+<span class="nt">&lt;br&gt;</span>
+
+<span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios}"</span><span class="nt">&gt;</span>Volver al listado<span class="nt">&lt;/a&gt;</span>
+|
+<span class="nt">&lt;a</span> <span class="na">th:href=</span><span class="s">"@{/usuarios/editar/{id}(id=${usuario.id})}"</span><span class="nt">&gt;</span>Editar<span class="nt">&lt;/a&gt;</span>
+
+<span class="nt">&lt;/body&gt;</span>
+<span class="nt">&lt;/html&gt;</span>
+</code></pre></div></div>
+
+<h3 id="1198-probando-la-aplicación">11.9.8. Probando la aplicación</h3>
+
+<p>Para probar la aplicación, solo nos queda configurarla en <strong><em>src/main/resources/application.properties</em></strong>, donde tenemos que añadir los datos de la conexión a la BD. Si elegimos MySQL como base de datos, esos datos serán:</p>
+
+<div class="language-properties highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="py">spring.datasource.url</span><span class="p">=</span><span class="s">jdbc:mysql://localhost:3306/tu_database</span>
+<span class="py">spring.datasource.username</span><span class="p">=</span><span class="s">tu_usuario</span>
+<span class="py">spring.datasource.password</span><span class="p">=</span><span class="s">tu_password</span>
+<span class="py">pring.jpa.database-platform</span><span class="p">=</span><span class="s">org.hibernate.dialect.MySQL8Dialect</span>
+<span class="py">spring.jpa.hibernate.ddl-auto</span><span class="p">=</span><span class="s">update</span>
+</code></pre></div></div>
+
+<p><strong>¡OJO! Tendrás que poner en marcha el servidor de MySQL por tu cuenta</strong>. Spring Boot tiene un servidor web embebido, pero no un servidor de MySQL.</p>
+
+<p>Una vez hecho esto, ya tenemos una mini aplicación web terminada, lista para interactuar con un humano a través de un navegador web. Solo tienes que abrir tu navegador web preferido y probar el endpoint principal:</p>
+
+<p><strong><em>http://localhost:8080/usuarios</em></strong></p>
+
+<p>Esa URL te dará acceso al endpoint “GET /usuarios”, que te mostrará la lista de usuarios y links al resto de endpoints a los que responde el controlador de usuarios (añadir, modificar, borrar, etc)</p>
+:ET

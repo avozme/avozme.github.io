@@ -1,0 +1,198 @@
+I"�I<h2 class="no_toc" id="91-conceptos-básicos-de-archivos">9.1. Conceptos básicos de archivos</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#911-archivos-registros-campos" id="markdown-toc-911-archivos-registros-campos">9.1.1. Archivos, registros, campos</a></li>
+  <li><a href="#912-tipos-de-acceso-a-los-archivos-secuenciales-y-directo" id="markdown-toc-912-tipos-de-acceso-a-los-archivos-secuenciales-y-directo">9.1.2. Tipos de acceso a los archivos: secuenciales y directo</a></li>
+  <li><a href="#913-operaciones-con-archivos" id="markdown-toc-913-operaciones-con-archivos">9.1.3. Operaciones con archivos</a></li>
+  <li><a href="#914-archivos-de-texto-y-binarios" id="markdown-toc-914-archivos-de-texto-y-binarios">9.1.4. Archivos de texto y binarios</a></li>
+  <li><a href="#915-codificación-de-caracteres" id="markdown-toc-915-codificación-de-caracteres">9.1.5. Codificación de caracteres</a></li>
+</ul>
+
+<h3 id="911-archivos-registros-campos">9.1.1. Archivos, registros, campos</h3>
+
+<p>Un <strong>archivo</strong> o fichero es un conjunto de información relacionada entre sí y estructurada en unidades más pequeñas, llamadas registros.</p>
+
+<p>Cada <strong>registro</strong> debe contener datos pertenecientes a una misma cosa. Además, cada registro es una estructura de datos, es decir, está compuesto de otros datos más simples, que llamaremos campos.</p>
+
+<p>Un <strong>campo</strong> es cada uno de los elementos que constituyen un registro. Cada campo se caracteriza por un identificador que lo distingue de los otros campos del registro, y por el tipo de dato que tiene asociado, que, a su vez, puede ser simple (número entero, carácter, lógico, etc) o compuesto (cadena de caracteres, fecha, vector, etc).</p>
+
+<p>Observa el siguiente ejemplo de fichero. Contiene información relacionada entre sí: los datos personales de un conjunto de personas. Toda esa información está distribuida en registros, que son cada una de las filas de la tabla. Cada registro, por tanto, contiene los datos pertenecientes a una sola persona. Los registros se dividen en campos, que son cada una de las unidades de información que contiene cada registro.</p>
+
+<p>Si el tipo de dato de un campo es complejo, el campo puede dividirse en <strong>subcampos</strong>. Por ejemplo, si un campo contiene una fecha, se puede dividir en tres subcampos que contengan, respectivamente, el día, el mes y el año.</p>
+
+<p>Para diferenciar a un registro de otro es conveniente que alguno de los campos tenga un valor distinto en todos los registros del archivo. Este campo, que identifica unívocamente cada registro, se denomina campo clave o, simplemente, <strong>clave</strong>. En el ejemplo anterior, el campo clave puede ser NIF, ya que será diferente para cada una de las personas que forman el archivo.</p>
+
+<p><img src="../../assets/images/09_archivo_registros_campos.png" alt="Archivos, registros, campos" /></p>
+
+<h3 id="912-tipos-de-acceso-a-los-archivos-secuenciales-y-directo">9.1.2. Tipos de acceso a los archivos: secuenciales y directo</h3>
+
+<p>Los archivos se pueden acceder, por motivos históricos, de dos manera diferentes: secuencial o directa.</p>
+
+<p><strong>A) ARCHIVOS DE ACCESO SECUENCIAL</strong></p>
+
+<p>Los <strong>archivos secuenciales</strong> o <strong>archivos de organización secuencial</strong> son la forma más simple de organizar el contenido de los archivos.</p>
+
+<p>En este tipo de archivo, el acceso a los <strong>registros</strong> debe hacerse <strong>en orden</strong>, empezando por el primero y continuando por el segundo, el tercero, etc. Para acceder al registro N es necesario pasar primero por el registro 1, luego por el 2, luego por el 3, y así hasta llegar al registro N.</p>
+
+<p>Esto es una herencia del tiempo en el que el soporte de almacenamiento masivo más usual era la cinta magnética, que, por su propia naturaleza, es secuencial. Hoy día, aunque los discos duros y las memorias SSD permiten acceder a cualquier posición del fichero en cualquier momento, los archivos se siguen tratando muchas de veces de forma secuencial por su <strong>simplicidad</strong> y porque es suficiente en la mayoría de las ocasiones.</p>
+
+<p>Pero si un programa necesita acceder a registros individuales y no consecutivos, los archivos secuenciales ofrecen un <strong>rendimiento pobre</strong> y son preferibles los archivos de acceso directo.</p>
+
+<p>Los archivos secuenciales tienen un <strong>indicador de posición</strong> (o <strong>cursor</strong>) que señala qué registro fue el último que se accedió. Al abrir el archivo, el indicador se sitúa en el primer campo del primer registro. Cada acceso sobre el archivo <strong>desplazará el indicador de posición</strong> hacia el siguiente registro, hasta que ya no haya más registros que leer.</p>
+
+<p>Cuando un archivo secuencial se abre para <strong>escribir datos</strong> en él, el indicador de posición se sitúa justo <strong>después del último byte</strong> del mismo, de manera que los datos sólo se pueden añadir al final.</p>
+
+<p>La organización secuencial cuenta con varias <strong>ventajas</strong>:</p>
+
+<ul>
+  <li>Es la más sencilla de manejar para el programador.</li>
+  <li>Si hay que acceder a un conjunto de registros consecutivos, o a todo el archivo, es el método más rápido.</li>
+  <li>No deja espacios entre registro y registro, por lo que se optimiza el uso del espacio en la memoria secundaria.</li>
+</ul>
+
+<p>Pero también tiene algunos <strong>inconvenientes</strong> serios:</p>
+
+<ul>
+  <li>Para consultar datos individuales, hay que recorrer todo el archivo desde el principio. Es decir, el acceso a registros individuales es, en general, lento.</li>
+  <li>Las operaciones de inserción y eliminación de registros solo pueden hacerse al final del archivo. Hacerlas con registros intermedios representa reconstruir por completo el fichero y, por lo tanto, son operaciones muy costosas.</li>
+</ul>
+
+<p><strong>B) ARCHIVOS CON ACCESO DIRECTO O ALEATORIO</strong></p>
+
+<p>Los archivos de <strong>acceso directo (o aleatorio)</strong> son aquellos a los que <strong>se puede acceder a los registros en cualquier orden</strong>. Son más complejos de manipular y manejar, pero también <strong>más flexibles</strong>.</p>
+
+<p>Las operaciones de modificación y borrado de registros son menos costosas que en los archivos secuenciales, puesto que no requieren la reconstrucción completa del archivo, pero plantean ciertos problemas que no tienen los ficheros secuenciales (la información sobreescrita tiene que ser exactamente de la misma longitud que la que había antes, por ejemplo).</p>
+
+<p>Las <strong>ventajas</strong> de los archivos directos son:</p>
+
+<ul>
+  <li>Permite acceder al archivo de dos maneras: directamente (a través de la clave de cada registro) y secuencialmente.</li>
+  <li>Permite realizar operaciones de lectura y escritura simultáneamente.</li>
+  <li>Son más rápidos al acceder a un registro cualquiera porque no necesitamos recorrer el fichero desde el principio.</li>
+</ul>
+
+<p>Los <strong>inconvenientes</strong> principales son:</p>
+
+<ul>
+  <li>Pueden ser más difíciles de manipular porque es fácil corromper la información al tratar de sobreesribirla.</li>
+  <li>Requieren calcular posiciones exactas y, a veces, necesitan estructuras adicionales (índices, tablas hash, etc).</li>
+  <li>Para lecturas secuenciales masivas pueden tener peor rendimiento que los secuenciales.</li>
+  <li>Los borrados suelen ocasionar huecos “sin uso”, con el consiguiente desaprovechamiento de espacio.</li>
+</ul>
+
+<h3 id="913-operaciones-con-archivos">9.1.3. Operaciones con archivos</h3>
+
+<p>En un archivo se puede realizar operaciones <strong>sobre cada registro individual</strong> o bien <strong>sobre todo el archivo</strong>, es decir, sobre todos los registros a la vez.</p>
+
+<p><strong>A) OPERACIONES SOBRE REGISTROS INDIVIDUALES</strong></p>
+
+<ul>
+  <li><strong>Inserción</strong> (alta)  consiste en añadir un registro al fichero. El registro puede añadirse al final del <strong>fichero</strong> o entre dos registros que ya existieran previamente.</li>
+  <li>Borrado (baja)  consiste en eliminar un registro existente.</li>
+  <li><strong>Modificación</strong>  consiste en cambiar el dato almacenado en uno o varios de los campos del registro</li>
+  <li><strong>Consulta</strong>  consiste en leer el dato almacenado en uno o varios de los campos del registro.</li>
+</ul>
+
+<p><strong>B) OPERACIONES SOBRE EL ARCHIVO COMPLETO.</strong> Además de manipular cada componente del archivo (registros y campos), también se pueden llevar a cabo operaciones con la totalidad del archivo, como:</p>
+
+<ul>
+  <li><strong>Creación</strong>: La creación del archivo consiste en crear una entrada en el soporte de memoria secundaria y asignarle un nombre para identificar en el futuro a los datos que contiene.</li>
+  <li><strong>Apertura</strong>: Antes de trabajar con un archivo es necesario abrirlo, creándose así un canal de comunicación entre el programa y el archivo a través del cuál se pueden leer y escribir datos. Los archivos sólo deben permanecer abiertos el tiempo estrictamente necesario.</li>
+  <li><strong>Cierre</strong>: Es importante cerrar el canal de comunicación con el archivo cuando no va a usarse en un futuro inmediato, porque todos los sistemas limitan el número máximo de archivos que pueden estar abiertos simultáneamente. También es importante porque evita un acceso accidental al archivo que pueda deteriorar la información almacenada en él.</li>
+  <li><strong>Ordenación</strong>: Permite establecer un orden entre los registros del archivo.</li>
+  <li><strong>Copiado</strong>: Crea un nuevo archivo con la misma estructura y contenido que el fichero original.</li>
+  <li><strong>Concatenación</strong>: Consiste en crear un archivo nuevo que contenga los registros de otros dos archivos previamente existentes, de manera que primero aparezcan todos los registros de un archivo y, a continuación, todos los del otro.</li>
+  <li><strong>Mezcla</strong>: Parecida a la concatenación, pero el archivo resultante contendrá todos los registros de los dos archivos originales mezclados y ordenados.</li>
+  <li><strong>Compactación</strong>: Esta operación sólo se realiza sobre archivos en los cuales el borrado de registros se ha realizado sin eliminar físicamente el registro, sino únicamente marcándolo como borrado para no procesarlo. Después de la compactación, todos los registros marcados como borrados quedan borrados físicamente, con lo que se libera espacio en el dispositivo de almacenamiento.</li>
+  <li><strong>Borrado</strong>: Es la operación contraria a la creación, ya que elimina la entrada en el dispositivo de almacenamiento, con lo que se pierde toda la información almacenada en e</li>
+</ul>
+
+<h3 id="914-archivos-de-texto-y-binarios">9.1.4. Archivos de texto y binarios</h3>
+
+<p>Cuando trabajamos con archivos hay que tener siempre presente esta idea fundamental: <strong>todos los archivos son, en el fondo, secuencias de bytes</strong>. Para el sistema operativo y para el hardware de almacenamiento no existen “líneas”, “palabras” ni “números”: solo hay bytes guardados uno detrás de otro.</p>
+
+<p>Sin embargo, los programadores necesitamos interpretar esos bytes de alguna manera. <strong>Y según cómo decidamos interpretarlos aparecen dos grandes tipos de archivos</strong>: archivos de <strong>texto</strong> y archivos <strong>binarios</strong>.</p>
+
+<p><strong>A) ARCHIVOS DE TEXTO</strong></p>
+
+<p>Un archivo de texto es un archivo <strong>cuyos bytes representan caracteres</strong> según una <strong>codificación determinada</strong> (por ejemplo UTF-8).</p>
+
+<p>Esto significa que cada byte o conjunto de bytes corresponde a una letra, un número, un signo de puntuación o un carácter de control. Gracias a esto, el archivo <strong>puede abrirse con un editor de texto</strong> y su contenido resulta <strong>legible para las personas</strong>.</p>
+
+<p>En programación, los archivos de texto suelen utilizarse como:</p>
+
+<ul>
+  <li>archivos de configuración</li>
+  <li>archivos de datos sencillos</li>
+  <li>archivos CSV (importables/exportables desde hojas de cálculo)</li>
+  <li>logs o registros de actividad</li>
+  <li>intercambio de información entre programas</li>
+</ul>
+
+<p>Los archivos de texto es que suelen estar <strong>organizados en líneas</strong>, separadas por caracteres especiales llamados <strong>saltos de línea</strong>. Esto facilita procesarlos <strong>leyendo o escribiendo una línea cada vez</strong>.</p>
+
+<p>Sin embargo, los archivos de texto también tienen algunas <strong>limitaciones</strong>:</p>
+
+<ul>
+  <li>Los datos numéricos deben guardarse como texto, lo que ocupa más espacio.</li>
+  <li>Leer o escribir datos requiere convertir entre texto y tipos de datos (por ejemplo, convertir “25” en un número entero).</li>
+  <li>El formato puede ser ambiguo si no está bien definido.</li>
+</ul>
+
+<p>Aun así, su <strong>simplicidad y legibilidad</strong> hacen que sean <strong>muy utilizados</strong>.</p>
+
+<p><strong>B) ARCHIVOS BINARIOS</strong></p>
+
+<p>Un archivo binario es un archivo en el que <strong>los bytes se interpretan directamente como datos, no como caracteres</strong>. Esto puede incluir caracteres, por supuesto, pero también otras cosas, como números enteros en complemento a 2, por ejemplo, que ningún editor de texto mostrará correctamente.</p>
+
+<p>En este caso, <strong>la información no está pensada para ser leída por personas, sino por programas</strong>. Si abrimos un archivo binario con un editor de texto, normalmente veremos una mezcla de símbolos extraños o caracteres incomprensibles.</p>
+
+<p>Muchos tipos de archivos que usamos habitualmente son binarios: imágenes JPG, archivos de audio, archivos de vídeo, documentos PDF, Word o LibreOffice, programas ejecutables, etc.</p>
+
+<p>En estos archivos, cada byte tiene un significado específico definido por el formato del archivo. Ese significado solo lo conoce el programa que lo creó o que lo va a leer.</p>
+
+<p>La principal <strong>ventaja</strong> de los archivos binarios es la <strong>eficiencia</strong>: ocupan menos espacio, se leen y escriben más rápido y permiten guardar estructuras complejas de datos.</p>
+
+<p>Sin embargo, presentan una <strong>desventaja</strong> clara: no son legibles directamente por humanos. Para interpretarlos es necesario conocer exactamente el formato en que fueron escritos.</p>
+
+<p><strong>QUÉ TIPO DE ARCHIVO CONVIENE USAR</strong></p>
+
+<p>No existe un tipo de archivo “mejor” en todos los casos. La elección depende del problema que se quiera resolver.</p>
+
+<p>En general:</p>
+
+<ul>
+  <li>Los <strong>archivos de texto</strong> son mejores cuando los datos deben ser legibles o editables por personas, o cuando se intercambia información entre sistemas diferentes.</li>
+  <li>Los <strong>archivos binarios</strong> son preferibles cuando se busca máxima eficiencia, velocidad o compacidad, o cuando se almacenan estructuras de datos complejas.</li>
+</ul>
+
+<p>En la práctica, muchas aplicaciones utilizan ambos tipos según la situación. Por ejemplo, una aplicación puede guardar sus datos internos en formato binario para mayor eficiencia, pero exportar informes en formato de texto para que puedan ser abiertos y revisados fácilmente.</p>
+
+<h3 id="915-codificación-de-caracteres">9.1.5. Codificación de caracteres</h3>
+
+<p>Cuando trabajamos con archivos de texto solemos pensar que dentro del archivo hay letras, números y símbolos. Pero, como ya hemos visto, el ordenador no guarda letras ni palabras: solo guarda bytes.</p>
+
+<p>Entonces surge una pregunta inevitable: si en un archivo solo hay bytes, ¿cómo sabe el ordenador que un determinado byte representa la letra A, otro representa ñ, o que un conjunto de bytes corresponde a €? La respuesta está en la <strong>codificación de caracteres</strong>.</p>
+
+<p>Como vimos en el Tema 1, una codificación de caracteres es simplemente un sistema de correspondencia entre caracteres y números. Dicho de otra forma, es una tabla que indica <strong>qué número se utiliza para representar cada carácter</strong>.</p>
+
+<p>Por ejemplo, una codificación puede establecer que el número 65 representa la letra A, el número 66 representa la letra B y el número 97 representa la letra a (minúscula). Esta codificación, de hecho, existe, y se llama ISO-8859-1 (o ASCII clásico).</p>
+
+<p>Cuando un programa guarda texto en un archivo, en realidad lo que hace es convertir cada carácter en su número correspondiente según una codificación determinada, y escribir ese número en forma de bytes. Cuando el archivo se vuelve a leer, el proceso se realiza al revés: los bytes se interpretan utilizando esa misma codificación para reconstruir los caracteres originales.</p>
+
+<p><strong>EL PROBLEMA DE LAS DISTINTAS CODIFICACIONES</strong></p>
+
+<p>Durante muchos años <strong>han existido muchas codificaciones diferentes</strong>. Algunas fueron diseñadas para el inglés, otras para idiomas europeos, otras para lenguas asiáticas, el alfabeto ruso, etc. Esto generó un problema clásico en informática: un mismo conjunto de bytes puede interpretarse de forma distinta según la codificación utilizada.</p>
+
+<p>Imaginemos que un archivo contiene el nombre “Peña”. Si el archivo se interpreta con la codificación correcta, veremos exactamente ese texto. Pero si se abre con otra codificación diferente, podría aparecer algo extraño como “PeÃ±a”. ¡Seguro que te ha ocurrido alguna vez! No es que el archivo esté corrupto, es que se está interpretando con la codificación equivocada.</p>
+
+<p><strong>UNICODE: UN CÓDIGO PARA UNIRLOS A TODOS</strong></p>
+
+<p>Para evitar estos problemas, surgió <strong>Unicode</strong>, un estándar que <strong>representa los caracteres de prácticamente todos los idiomas</strong> del mundo.</p>
+
+<p>Unicode define un enorme catálogo de caracteres: letras, números, símbolos, alfabetos de distintas lenguas, caracteres matemáticos, emojis, etc.</p>
+
+<p>Sin embargo, Unicode no especifica exactamente cómo se almacenan esos caracteres en bytes. Para eso existen distintos formatos de codificación. El más utilizado actualmente es <strong>UTF-8</strong>, que se ha convertido en la codificación predominante en la web, en muchos sistemas operativos y en la mayoría de proyectos modernos de programación.</p>
+
+<p>Cuando un programa lee o escribe archivos de texto, siempre <strong>debe saber qué codificación se está utilizando</strong>. Spara evitar la aparición de caracteres incorrectos como en “PeÃ±a” en lugar de “Peña”. Cuando aprendamos a manejar ficheros en Java, también veremos cómo manejar la codificación de caracteres para no cometer estos errores.</p>
+:ET

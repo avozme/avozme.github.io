@@ -1,0 +1,453 @@
+I"��<h2 id="78-ejercicios-propuestos">7.8. Ejercicios propuestos</h2>
+
+<h3 id="bloque-i-repaso-de-clases">BLOQUE I: Repaso de clases</h3>
+
+<h4 id="1-empleados">1. Empleados</h4>
+
+<p>Crea una <strong>clase abstracta</strong> Empleado con los atributos <em>nombre</em> y <em>sueldoBase</em> y los getters y setters correspondientes. Añade un <strong>método abstracto</strong> llamado <em>getSueldo()</em>.</p>
+
+<p>Crea luego estas subclases que hereden de Empleado e implementen el método getSueldo():</p>
+
+<ul>
+  <li>Clase Encargado. Los encargados cobran un 150% del sueldoBase.</li>
+  <li>Clase Programador. Los programadores cobran un 110% más del sueldoBase.</li>
+  <li>Clase Ordenanza. Los ordenanzas cobran exactamente el sueldoBase.</li>
+  <li>Clase ProgramadorJunior. Esta hereda de Programador. Un programador junior cobra el 80% del sueldoBase.</li>
+</ul>
+
+<p>Escribe luego un programa de ejemplo que pruebe todas estas clases. Asegúrate de que no puedes instanciar objetos de la clase Empleado.</p>
+
+<h4 id="2-animales">2. Animales</h4>
+
+<p>Escribe tres clases, Perro, Gato y Caballo, que hereden de la clase abstracta llamada Animal.<br />
+La clase Animal tendrá tres atributos: <strong>nombre</strong> (String), <strong>edad</strong> (int) y <strong>vidas</strong> (int), con sus getters y sus setters, además de un constructor. El atributo vidas solo puede valor 0 o 1.</p>
+
+<p>Añadiremos un método <em>morir()</em>, que establcerá vidas = 0, y otro <em>resucitar()</em>, que pondrá vidas = 1.</p>
+
+<ul>
+  <li>La clase Perro añadirá el método <em>ladrar()</em>, que imprimirá en la consola “guau, guau”.</li>
+  <li>La clase Caballo añadirá el método <em>relinchar()</em>, que imprimirá por la consola “hi-hi-hi”.</li>
+  <li>La clase Gato añadirá el método <em>maullar()</em>, que imprimirá en la consola “miau, miau” y, además, sobreescribirá el método constructor para que el atributo <strong>vidas</strong> valga 7. También sobreescribirá el método <em>morir()</em>, que restará una vida, y <em>resucitar()</em>, que solo actuará si vidas = 0, en cuyo caso podrá vidas = 7 otra vez.</li>
+</ul>
+
+<p>Agrega un método <em>toString()</em> a cada clase que genere un String con el tipo de animal que es y el número de vidas que le quedan (si es un gato) o si está vivo o muerto (para cualquier otro tipo de animal)</p>
+
+<p>Luego crea un método main() en una clase de prueba que cree un ArrayList de animales. Asigna a cada posición del array unos cuantos animales (perros, gatos y caballos) al azar.<br />
+Después, haz que main() muestre la información de cada animal (nombre, edad, vidas, etc) y que cada animal haga su ruido (ladrar, maullar, etc)</p>
+
+<h4 id="3-calculadora">3. Calculadora</h4>
+
+<p>Utiliza wrappers para escribir una clase que lea por teclado dos números y muestre la suma, la multiplicación, la división y el módulo. En el caso de que el segundo número sea 0, habrá que manejar la excepción aritmética.</p>
+
+<h4 id="4-formas">4. Formas</h4>
+
+<p>Implementa una jerarquía de clases constituida por una clase Forma (abstracta) de la que hereden Circulo, Cuadrado, Triangulo y Rombo.</p>
+
+<p>La clase Forma tendrá un método abstracto toString() y otro identidad(), que mostrará un identificador interno del objeto. Este identificador será un String que contendrá el tipo de figura de que se trata seguido de un contador de figuras (por ejemplo: “Círculo-1” sería el identificador de un círculo que, además, fue la primera figura en crearse; “Triángulo-2” sería el de un triángulo que haya sido la segunda figura en crearse, etc).</p>
+
+<p>Todas las heredarán de Forma e implementarán el método abstracto toString(). El método identidad() no hace falta sobreescribirlo, sino que puedes implementarlo en la clase Forma.</p>
+
+<p>Después, prueba la jerarquía con este código, pero, cuidado, contiene varios errores. Arréglalo para que funcione.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">TestForma</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">Forma</span> <span class="n">f</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Circulo</span><span class="o">();</span>
+        <span class="n">f</span><span class="o">.</span><span class="na">indentidad</span><span class="o">();</span>
+        <span class="nc">Circulo</span> <span class="n">c</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Circulo</span><span class="o">();</span>
+        <span class="o">((</span><span class="nc">Forma</span><span class="o">)</span> <span class="n">c</span><span class="o">).</span><span class="na">identidad</span><span class="o">();</span>
+        <span class="o">((</span><span class="nc">Circulo</span><span class="o">)</span> <span class="n">f</span><span class="o">).</span><span class="na">identidad</span><span class="o">();</span>
+        <span class="nc">Forma</span> <span class="n">f2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Forma</span><span class="o">();</span>
+        <span class="n">f2</span><span class="o">.</span><span class="na">identidad</span><span class="o">();</span>
+        <span class="o">(</span><span class="nc">Forma</span><span class="o">)</span><span class="n">f</span><span class="o">.</span><span class="na">identidad</span><span class="o">();</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="5-vehículos">5. Vehículos</h4>
+
+<p>Vamos a diseñar un sistema para gestionar distintos tipos de vehículos. Incluirá una clase base general, clases derivadas, una clase abstracta para comportamientos comunes a los vehículos y una interfaz para acciones específicas de los vehículos.</p>
+
+<ul>
+  <li><strong>Clases abstractas</strong>:
+    <ul>
+      <li>Crea una clase abstracta <em>Vehiculo</em> que sirva como base para los diferentes tipos de vehículos. Sus atributos serán <em>marca,</em> <em>modelo y cantidadCombustible</em> con sus getters y setters<em>.</em></li>
+      <li>Añade un atributo <em>consumo</em>, pero <em>getConsumo() y setConsumo()</em> serán métodos abstractos.</li>
+      <li>Implementa el método <em>toString()</em>.</li>
+    </ul>
+  </li>
+  <li><strong>Herencia</strong>:
+    <ul>
+      <li>Crea tres clases derivadas de Vehiculo: Coche, Camion y Bicicleta.</li>
+      <li>La clase <em>Camion</em> tendrá un atributo booleano llamado <em>carga</em>.</li>
+      <li>Implementa los métodos <em>getConsumo()</em> y <em>setConsumo()</em> en todas las clases.</li>
+      <li>Ten en cuenta que, si un camión está cargado (carga = true), <em>getConsumo()</em> devolverá un 50% más del valor normal del consumo.</li>
+      <li>La bicicleta siempre devuelve un consumo 0, sea cual sea el valor del atributo. Su <em>cantidadCombustible</em> también será siempre 0.</li>
+    </ul>
+  </li>
+  <li><strong>Interfaz</strong>:
+    <ul>
+      <li>Crear una interfaz <em>Conducible</em> con el método <em>conducir()</em>, que recibirá un parámetro con el número de kilómetros que un vehículo ha sido conducido.</li>
+      <li>Implementa la interfaz <em>Conducible</em> en las clases <em>Coche y Camión</em> (no en <em>Bicicleta</em>). El método <em>conducir()</em> disminuirá la cantidad de combustible disponible en el vehículo.</li>
+    </ul>
+  </li>
+  <li><strong>Programa de prueba</strong>:
+    <ul>
+      <li>Crea un programa para probar las clases anteriores. El programa creará vehículos de todos los tipos y comprobará que los métodos funcionan como se espera.</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="bloque-ii-enumerados">BLOQUE II: Enumerados</h3>
+
+<h4 id="6-meses-del-año">6. Meses del año</h4>
+
+<p>Crea un enum llamado Mes que contenga todos los meses del año (ENERO, FEBRERO, …, DICIEMBRE).</p>
+
+<p>Programa luego un main que imprima todos los meses usando un bucle de tipo <em>foreach</em>. Recuerda que todos los enums tienen un método estático llamado <em>values()</em> que devuelve un array con todos los valores del enum.</p>
+
+<h4 id="7-tipos-de-café">7. Tipos de café</h4>
+
+<p>Crea un enum llamado Cafe con los siguientes valores: EXPRESSO, LATTE, CAPUCCINO, AMERICANO.</p>
+
+<p>Cada café debe tener asociado un atributo <em>precio</em> (de tipo <em>double</em>), que es el precio de 1 kg de ese tipo de café. Agrega al enum un método <em>getPrecio()</em> que devuelva el precio.</p>
+
+<p>Luego, programa un main que pida al usuario que elija un tipo de café y que imprima su precio.</p>
+
+<h4 id="8-baraja-de-póker">8. Baraja de póker</h4>
+
+<p>Crea un enum llamado Palo con los valores CORAZONES, DIAMANTES, TREBOLES, PICAS.</p>
+
+<p>Crea otro enum llamado Valor con valores del UNO, DOS, TRES… hasta DIEZ y las figuras J, Q, K (o JACK, QUEEN y KING).</p>
+
+<p>Crea una clase Carta que tenga dos atributos: uno de tipo Palo y otro de tipo Valor.</p>
+
+<p>Por último, en el main genera una baraja de 40 cartas (con todas las combinaciones de Palo y Valor) y muestra todas las cartas. Mezcla las cartas aleatoriamente (“barajar” las cartas) y luego vuelve a mostrarlas.</p>
+
+<h3 id="bloque-iii-expresiones-lambda-y-streams">BLOQUE III: Expresiones lambda y Streams</h3>
+
+<h4 id="9-calculadora-funcional">9. Calculadora funcional</h4>
+
+<p>Crea una interfaz funcional (@FunctionalInterface) llamada Operacion con un método:<br />
+<code class="language-plaintext highlighter-rouge">double calcular(double a, double b)</code></p>
+
+<p>Escribe luego una implementación de las operaciones suma, resta, multiplicación y división usando estos 3 mecanismos:</p>
+
+<p>a) CLASES TRADICIONALES. Necesitarás una clase Suma, otra Resta, otra Multiplicación y otra División, y además un main() que las pruebe todas.</p>
+
+<p>b) CLASES ANÓNIMAS. En este caso, debes implementar las cuatro operaciones como clases anónimas.</p>
+
+<p>c) expresiones lambda. Será como la solución anterior, pero hiperresumida.</p>
+
+<h4 id="10-formateador-de-strings">10. Formateador de strings</h4>
+
+<p>Java tiene muchas interfaces funcionales predefinidas en el paquete <em>java.util.function</em>.</p>
+
+<p>Por ejemplo, una de ellas es <em>Function&lt;T, R&gt;</em>, que transforma un objeto de tipo T en un objeto de tipo R y lo devuelve.</p>
+
+<p>Vamos a utilizar ese interfaz funcional en su versión <em>Function&lt;String, String&gt;</em>, es decir, vamos a implementarlo de manera que reciba un String y devuelva otro String.</p>
+
+<p>Utilízalo para crear expresiones lambda que:</p>
+
+<ul>
+  <li>Conviertan un texto a mayúsculas.</li>
+  <li>Eliminen los espacios en blanco de un texto.</li>
+  <li>Le den la vuelta a la cadena (reversa).
+    <ol>
+      <li><strong>Filtrado de nombres</strong>: Dada una lista de nombres (List&lt;String&gt;), obtén una nueva lista que solo contenga los nombres que empiecen por “A” y tengan más de 3 letras.</li>
+    </ol>
+  </li>
+</ul>
+
+<p>Utiliza expresiones lambda con streams para resolverlo. No dudes en revisar la lista de métodos de streams y los ejemplos que tienes en las diapositivas y en los apuntes.</p>
+
+<p>Piensa también en cómo lo resolverías sin lambdas. ¿Qué solución te parece más simple?</p>
+
+<ol>
+  <li><strong>Lista de cuadrados</strong>: A partir de una lista de números enteros, genera con streams y expresiones lambda una nueva lista que contenga el cuadrado de cada número, pero solo de aquellos que sean impares.</li>
+</ol>
+
+<p>Intenta resolverlo también de la forma tradicional (creando un ArrayList, recorriéndolo con un for, usando un if dentro del bucle, etc.).</p>
+
+<ol>
+  <li><strong>Buscador de palabras</strong>: Escribe un programa que pida al usuario una frase, la convierta en una lista de palabras y cuente cuántas palabras tienen una longitud superior a 5 caracteres. Hazlo todo empleando streams y expresiones lambda.</li>
+  <li><strong>Optimización de Persona</strong>. Tenemos el siguiente código de la clase Persona:</li>
+</ol>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.time.LocalDate</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">dni</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">email</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">boolean</span> <span class="n">casada</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="nc">Direccion</span> <span class="n">direccionPostal</span><span class="o">;</span>
+
+    <span class="kd">class</span> <span class="nc">Direccion</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">localidad</span><span class="o">;</span>
+        <span class="nc">String</span> <span class="n">provincia</span><span class="o">;</span>
+        <span class="nc">String</span> <span class="n">codigoPostal</span><span class="o">;</span>
+        <span class="nc">String</span> <span class="n">direccion</span><span class="o">;</span>
+
+        <span class="kd">public</span> <span class="nf">Direccion</span><span class="o">(</span><span class="nc">String</span> <span class="n">localidad</span><span class="o">,</span>
+                <span class="nc">String</span> <span class="n">provincia</span><span class="o">,</span>
+                <span class="nc">String</span> <span class="n">codigoPostal</span><span class="o">,</span>
+                <span class="nc">String</span> <span class="n">direccion</span><span class="o">)</span> <span class="o">{</span>
+
+            <span class="k">this</span><span class="o">.</span><span class="na">localidad</span> <span class="o">=</span> <span class="n">localidad</span><span class="o">;</span>
+            <span class="k">this</span><span class="o">.</span><span class="na">provincia</span> <span class="o">=</span> <span class="n">provincia</span><span class="o">;</span>
+            <span class="k">this</span><span class="o">.</span><span class="na">codigoPostal</span> <span class="o">=</span> <span class="n">codigoPostal</span><span class="o">;</span>
+            <span class="k">this</span><span class="o">.</span><span class="na">direccion</span> <span class="o">=</span> <span class="n">direccion</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getLocalidad</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">localidad</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getProvincia</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">provincia</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getCodigoPostal</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">codigoPostal</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getDireccion</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">direccion</span><span class="o">;</span>
+        <span class="o">}</span>
+
+        <span class="nd">@Override</span>
+        <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">direccion</span>
+                    <span class="o">+</span> <span class="s">" ("</span> <span class="o">+</span> <span class="n">codigoPostal</span> <span class="o">+</span> <span class="s">"), "</span>
+                    <span class="o">+</span> <span class="n">localidad</span>
+                    <span class="o">+</span> <span class="s">" ["</span> <span class="o">+</span> <span class="n">provincia</span> <span class="o">+</span> <span class="s">"]"</span><span class="o">;</span>
+        <span class="o">}</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">dni</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">email</span><span class="o">,</span>
+                   <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">,</span>
+                   <span class="kt">boolean</span> <span class="n">casada</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">localidad</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">provincia</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">cp</span><span class="o">,</span>
+                   <span class="nc">String</span> <span class="n">dir</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">dni</span> <span class="o">=</span> <span class="n">dni</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">email</span> <span class="o">=</span> <span class="n">email</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">fechaNacimiento</span> <span class="o">=</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">casada</span> <span class="o">=</span> <span class="n">casada</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">direccionPostal</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Direccion</span><span class="o">(</span><span class="n">localidad</span><span class="o">,</span> <span class="n">provincia</span><span class="o">,</span> <span class="n">cp</span><span class="o">,</span> <span class="n">dir</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span>
+                <span class="nc">String</span> <span class="n">dni</span><span class="o">,</span>
+                <span class="nc">String</span> <span class="n">email</span><span class="o">,</span>
+                <span class="nc">LocalDate</span> <span class="n">fechaNacimiento</span><span class="o">)</span> <span class="o">{</span>
+
+        <span class="k">this</span><span class="o">(</span><span class="n">nombre</span><span class="o">,</span> <span class="n">dni</span><span class="o">,</span> <span class="n">email</span><span class="o">,</span> <span class="n">fechaNacimiento</span><span class="o">,</span> <span class="kc">false</span><span class="o">,</span>
+             <span class="kc">null</span><span class="o">,</span> <span class="kc">null</span><span class="o">,</span> <span class="kc">null</span><span class="o">,</span> <span class="kc">null</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getDni</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">dni</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getEmail</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">email</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">LocalDate</span> <span class="nf">getFechaNacimiento</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">fechaNacimiento</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">isCasada</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">casada</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getLocalidad</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="o">(</span><span class="n">direccionPostal</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+                <span class="o">?</span> <span class="n">direccionPostal</span><span class="o">.</span><span class="na">localidad</span>
+                <span class="o">:</span> <span class="s">""</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getProvincia</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="o">(</span><span class="n">direccionPostal</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+                <span class="o">?</span> <span class="n">direccionPostal</span><span class="o">.</span><span class="na">provincia</span>
+                <span class="o">:</span> <span class="s">""</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getCodigoPostal</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="o">(</span><span class="n">direccionPostal</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+                <span class="o">?</span> <span class="n">direccionPostal</span><span class="o">.</span><span class="na">codigoPostal</span>
+                <span class="o">:</span> <span class="s">""</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getDireccion</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="o">(</span><span class="n">direccionPostal</span> <span class="o">!=</span> <span class="kc">null</span><span class="o">)</span>
+                <span class="o">?</span> <span class="n">direccionPostal</span><span class="o">.</span><span class="na">direccion</span>
+                <span class="o">:</span> <span class="s">""</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El caso es que, si te fijas, hay varios getters que son casi idénticos… los que devuelven datos de la dirección. En todos los casos se valida que <code class="language-plaintext highlighter-rouge">direccionPostal</code> no sea nula y, salvo por el dato que deben devolver, el resto es completamente idéntico. Ya sabemos que repetir código no es buena idea…</p>
+
+<p>¿Cómo podríamos optimizar estos getters usando interfaces funcionales y expresiones lambda?</p>
+
+<ol>
+  <li><strong>Análisis de carrito</strong>: Crea una clase Producto (nombre y precio) y una lista de productos ficticios (al menos 3 o 4). Luego recorre la lista con un stream y usa expresiones lambda para:
+    <ul>
+      <li>Calcular el precio total usando sum().</li>
+      <li>Encontrar el producto más caro usando max().</li>
+      <li>Obtener la media de precios con average().</li>
+    </ul>
+  </li>
+  <li><strong>Agrupación por categoría</strong>: Mejora la clase Producto del ejercicio anterior añadiendo un campo categoria. Usa Collectors.groupingBy para obtener un Map donde la clave sea la categoría y el valor sea la lista de productos de esa categoría.</li>
+</ol>
+
+<p>Tendrás que investigar un poco cómo se usa Collectors.groupingBy y cómo se usa un Map. Es una buena ocasión para que empieces a <strong>usar la IA como profesor particular</strong>. ¡Que no te resuelva el problema, sino que te enseñe a hacerlo! Utiliza para ello un prompt de este estilo:</p>
+
+<p><em>«Tengo una clase Producto con campos nombre y precio, y ahora quiero añadir un campo categoria. Quiero usar Collectors.groupingBy para agrupar una lista de productos por categoría en un Map. No sé cómo usar Collectors.groupingBy y tampoco sé usar Maps. ¿Me puedes explicar paso a paso cómo hacerlo con un ejemplo concreto y sencillo?»</em></p>
+
+<ol>
+  <li><strong>Ranking de notas</strong>: Define una clase Alumno (nombre y nota) y crea una lista de varios alumnos.<br />
+Usa streams y lambdas para generar un solo String que contenga los nombres de los alumnos aprobados, separados por comas y ordenados de mayor a menor nota.</li>
+</ol>
+
+<h4 id="17-estadísticas-de-ventas">17. Estadísticas de ventas</h4>
+
+<p>Vamos a terminar esta introducción a las expresiones lambda y los streams de Java escribiendo un programa un poco más grande.</p>
+
+<p>Supondremos que existe un programa que gestiona las <strong>ventas de una tienda de ropa</strong>. Los datos de las ventas se escriben y leen de un archivo de texto.</p>
+
+<p>El archivo, llamado <em>ventas.txt</em>, contiene una venta en cada línea de texto con el formato siguiente:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">producto</span><span class="o">;</span><span class="n">unidades</span><span class="o">-</span><span class="n">vendidas</span><span class="o">;</span><span class="n">precio</span><span class="o">-</span><span class="n">por</span><span class="o">-</span><span class="n">unidad</span>
+</code></pre></div></div>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Sombrero</span><span class="o">;</span><span class="mi">3</span><span class="o">;</span><span class="mi">24</span><span class="o">,</span><span class="mi">90</span>
+<span class="nc">Gorra</span><span class="o">;</span><span class="mi">2</span><span class="o">;</span><span class="mi">9</span><span class="o">,</span><span class="mi">40</span>
+<span class="nc">Camisa</span><span class="o">;</span><span class="mi">5</span><span class="o">;</span><span class="mf">28.10</span>
+<span class="nc">Calcetines</span><span class="o">;</span><span class="mi">1</span><span class="o">;</span><span class="mi">5</span><span class="o">,</span><span class="mi">50</span>
+<span class="nc">Gorra</span><span class="o">;</span><span class="mi">1</span><span class="o">;</span><span class="mi">9</span><span class="o">,</span><span class="mi">40</span>
+</code></pre></div></div>
+
+<p>El programa tiene que leer el archivo <em>ventas.txt</em> y almacenar los datos en un array de objetos de una clase Venta.</p>
+
+<p>Una vez creada esa lista, intenta usar lambdas y streams para realizar los siguientes cálculos:</p>
+
+<ul>
+  <li>Total de ventas: Calcular la cantidad total de dinero generado por las ventas.</li>
+  <li>Producto más vendido: Encontrar el producto con la mayor cantidad total de unidades vendidas.</li>
+  <li>Mejor venta: Encontrar la venta con la que se ha conseguido más dinero. Ten en cuenta que el precio que aparece en el archivo es el precio por unidad.</li>
+  <li>Cantidad de productos vendidos por tipo: Generar un resumen de cuántas unidades de cada tipo de producto fueron vendidas. Ten en cuenta que un mismo producto puede aparecer varias veces en el archivo, en ventas diferentes (como la gorra en el ejemplo anterior).</li>
+</ul>
+
+<h3 id="bloque-iv-comparatorcomparable">BLOQUE IV: Comparator/Comparable</h3>
+
+<h4 id="18-comparar-productos-con-comparable">18. Comparar productos con Comparable</h4>
+
+<p>Imagina que tenemos la siguiente clase Producto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Producto</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">double</span> <span class="n">precio</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">stock</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Producto</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">double</span> <span class="n">precio</span><span class="o">,</span> <span class="kt">int</span> <span class="n">stock</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">precio</span> <span class="o">=</span> <span class="n">precio</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">stock</span> <span class="o">=</span> <span class="n">stock</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getNombre</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">nombre</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">double</span> <span class="nf">getPrecio</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">precio</span><span class="o">;</span> <span class="o">}</span>
+    <span class="kd">public</span> <span class="kt">int</span> <span class="nf">getStock</span><span class="o">()</span> <span class="o">{</span> <span class="k">return</span> <span class="n">stock</span><span class="o">;</span> <span class="o">}</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="nc">String</span> <span class="nf">toString</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">nombre</span> <span class="o">+</span> <span class="s">" - Precio: "</span> <span class="o">+</span> <span class="n">precio</span> <span class="o">+</span> <span class="s">" - Stock: "</span> <span class="o">+</span> <span class="n">stock</span><span class="o">;</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Define un <em>orden natural</em> usando el interface <strong>Comparable</strong> y el método <strong>compareTo()</strong> dentro de la propia clase Producto. El orden natural será por <strong>precio</strong>.</p>
+
+<p>Elabora también un pequeño programa de prueba para comprobar que el comparador funciona, algo como esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">List</span><span class="o">&lt;</span><span class="nc">Producto</span><span class="o">&gt;</span> <span class="n">lista</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ArrayList</span><span class="o">&lt;&gt;();</span>
+<span class="n">lista</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Teclado"</span><span class="o">,</span> <span class="mi">30</span><span class="o">,</span> <span class="mi">10</span><span class="o">));</span>
+<span class="n">lista</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Ratón"</span><span class="o">,</span> <span class="mi">15</span><span class="o">,</span> <span class="mi">25</span><span class="o">));</span>
+<span class="n">lista</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="k">new</span> <span class="nc">Producto</span><span class="o">(</span><span class="s">"Monitor"</span><span class="o">,</span> <span class="mi">200</span><span class="o">,</span> <span class="mi">5</span><span class="o">));</span>
+
+<span class="nc">Collections</span><span class="o">.</span><span class="na">sort</span><span class="o">(</span><span class="n">lista</span><span class="o">);</span>
+
+<span class="k">for</span> <span class="o">(</span><span class="nc">Producto</span> <span class="n">p</span> <span class="o">:</span> <span class="n">lista</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="n">p</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="19-comparar-productos-con-comparator">19. Comparar productos con Comparator</h4>
+
+<p>Usa de nuevo la clase Producto del ejercicio anterior para crear dos comparadores adicionales con Comparator, uno para ordenar por <strong>nombre</strong> (alfabéticamente) y otro para ordenar por <strong>stock descendente</strong>.</p>
+
+<p>Crea estos comparadores como clases con nombres convencionales.</p>
+
+<p>Igual que antes, haz un pequeño programa de prueba que muestre que los comparadores funcionan bien.</p>
+
+<h4 id="20-comparar-productos-con-comparator-avanzado">20. Comparar productos con Comparator (avanzado)</h4>
+
+<p>Modifica los comparadores del ejercicio anterior para que:</p>
+
+<ol>
+  <li>Funcionen mediante expresiones lambda</li>
+  <li>Funcionen con Comparator.comparing()</li>
+</ol>
+
+<h3 id="bloque-v-reflections">BLOQUE V: Reflections</h3>
+
+<h4 id="21-inspeccionar-objetos">21. Inspeccionar objetos</h4>
+
+<p>Crea un programa en Java que, dado un objeto cualquiera, sea capaz de:</p>
+
+<ol>
+  <li>Mostrar el nombre de su clase</li>
+  <li>Mostrar la lista de sus atributos y métodos</li>
+  <li>Modificar el valor de sus campos privados</li>
+</ol>
+
+<p>Puedes usar la siguiente clase de ejemplo, para probar con un objeto de tipo Persona, pero, ojo: el programa debe funcionar con cualquier objeto de cualquier clase, sin cambiar nada.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Persona</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">String</span> <span class="n">nombre</span><span class="o">;</span>
+    <span class="kd">private</span> <span class="kt">int</span> <span class="n">edad</span><span class="o">;</span>
+
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="s">"Desconocido"</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">edad</span> <span class="o">=</span> <span class="mi">0</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="nf">Persona</span><span class="o">(</span><span class="nc">String</span> <span class="n">nombre</span><span class="o">,</span> <span class="kt">int</span> <span class="n">edad</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">nombre</span> <span class="o">=</span> <span class="n">nombre</span><span class="o">;</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">edad</span> <span class="o">=</span> <span class="n">edad</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">saludar</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Hola, soy "</span> <span class="o">+</span> <span class="n">nombre</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">private</span> <span class="kt">void</span> <span class="nf">metodoPrivado</span><span class="o">()</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Método privado ejecutado"</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+:ET

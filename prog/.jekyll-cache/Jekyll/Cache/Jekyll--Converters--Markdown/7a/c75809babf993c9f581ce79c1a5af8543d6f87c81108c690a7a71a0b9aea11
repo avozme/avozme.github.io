@@ -1,0 +1,15 @@
+I"<h1 class="no_toc" id="ud-8-acceso-a-bases-de-datos-relacionales">UD 8. Acceso a bases de datos relacionales</h1>
+
+<p><img src="../assets/images/08_intro.png" alt="Imagen de introducción al tema 8" /></p>
+
+
+<p>En este capítulo darás el salto de trabajar con datos en memoria a hacerlo con <strong>bases de datos relacionales</strong>, una pieza fundamental en el desarrollo de <strong>aplicaciones reales</strong>. Aprenderás cómo conectar tus programas Java con una base de datos utilizando <strong>JDBC</strong> (Java Database Connectivity), la API estándar que permite establecer la comunicación, enviar consultas y procesar resultados.</p>
+
+<p>A lo largo del capítulo verás cómo <strong>abrir y gestionar conexiones</strong>, <strong>ejecutar sentencias SQL</strong> y <strong>recorrer los datos</strong> obtenidos de forma eficiente. También profundizarás en el manejo de <strong>excepciones específicas</strong> de JDBC, esenciales para detectar y tratar errores relacionados con la conexión, las consultas o la integridad de los datos.</p>
+
+<p>Además, explorarás el uso de <strong>metadatos</strong>, que te permitirán obtener información sobre la estructura de la base de datos y adaptarte dinámicamente a ella. Darás un paso más integrando estos datos en interfaces gráficas mediante JavaFX, utilizando componentes como TableView para mostrar la información de forma clara y estructurada.</p>
+
+<p>Por último, conocerás el <strong>patrón DAO</strong> (Data Access Object), una técnica de diseño que separa la lógica de acceso a datos del resto de la aplicación, facilitando el mantenimiento y la escalabilidad del código.</p>
+
+<p>Este capítulo te permitirá construir aplicaciones más completas, capaces de almacenar, consultar y gestionar información de manera profesional.</p>
+:ET

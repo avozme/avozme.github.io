@@ -1,0 +1,1262 @@
+I"�%<h2 class="no_toc" id="61-awtswing">6.1. AWT/Swing</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#611-awt-swing-y-javafx-qué-es-mejor" id="markdown-toc-611-awt-swing-y-javafx-qué-es-mejor">6.1.1. AWT, Swing y JavaFX. ¿Qué es mejor?</a></li>
+  <li><a href="#612-componentes-de-swing" id="markdown-toc-612-componentes-de-swing">6.1.2. Componentes de Swing</a></li>
+  <li><a href="#613-contenedores-de-swing" id="markdown-toc-613-contenedores-de-swing">6.1.3. Contenedores de Swing</a></li>
+  <li><a href="#614-otros-componentes-de-swing" id="markdown-toc-614-otros-componentes-de-swing">6.1.4. Otros componentes de Swing</a></li>
+  <li><a href="#615-layouts" id="markdown-toc-615-layouts">6.1.5. Layouts</a></li>
+  <li><a href="#616-eventos" id="markdown-toc-616-eventos">6.1.6. Eventos</a></li>
+</ul>
+
+<h3 id="611-awt-swing-y-javafx-qué-es-mejor">6.1.1. AWT, Swing y JavaFX. ¿Qué es mejor?</h3>
+
+<p>Swing es un conjunto de clases desarrolladas por primera vez para Java 1.2 (el llamado Java2), para mejorar el anterior paquete que implementaba clases para fabricar interfaces de usuario, conocido como AWT (Abstract Window Tools) que aún se usa en aplicaciones Java antiguas. Tanto Swing como AWT forman parte de la colección de clases JFC (Java Foundation Classes) que incluyen paquetes dedicados a la programación de interfaces gráficos (así como a la producción multimedia).</p>
+
+<p>Por su parte, JavaFX es un paquete programado completamente desde cero que surgió para sustituir al támdem AWT/Swing, proporcionando una mayor flexibilidad y facilidad a la hora de programar aplicaciones gráficas.</p>
+
+<p>En este tema vamos a hacer un recorrido general por AWT/Swing y por JavaFX. Ahora bien, ¿qué deberías utilizar tú?</p>
+
+<p>La respuesta no es fácil, pero, en líneas generales, podríamos decir que:</p>
+
+<ul>
+  <li>Si estás programando una aplicación gráfica nueva, lo mejor probablemente es usar JavaFX.</li>
+  <li>Pero si tienes que hacer el mantenimiento de una aplicación antigua, es más que probable que te encuentres con AWT y Swing.</li>
+</ul>
+
+<p>Por lo tanto, es conveniente que conozcas los dos juegos de paquetes.</p>
+
+<p>En realidad, se parecen bastante, porque todos se basan en la creación de componentes gráficos y en el desarrollo de aplicaciones dirigidas por eventos, así que da igual en qué orden aprendas a manejarlos: si aprendes Swing, dar el salto a JavaFX te resultará muy sencillo. Y, a la inversa, también.</p>
+
+<p>Vamos a empezar en orden, de lo más antiguo a lo más nuevo, así que primero veremos Swing. Pero puedes saltar directamente a la siguiente sección si prefieres empezar por JavaFX. Como te he dicho, puedes aprender a manejar estas bibliotecas en cualquier orden porque se parecen bastante entre sí.</p>
+
+<h3 id="612-componentes-de-swing">6.1.2. Componentes de Swing</h3>
+
+<p>Swing aporta muchas más clases que AWT, consume menos recursos y construye mejor la apariencia de los programas. En cualquier caso, AWT no desaparece; simplemente se añade por encima la capa de software de Swing. Por eso, cuando, de ahora en adelante, hablemos de Swing, en realidad nos estaremos refiriendo al tándem AWT/Swing.</p>
+
+<p>Los <strong>componentes</strong> son los elementos básicos de la programación con Swing. Todo lo que se ve en un GUI de Java es un componente. Los componentes se colocan en otros elementos llamados contenedores que sirven para agrupar componentes. Un administrador de diseño se encarga de disponer la presentación de los el control a fin de mostrar y seleccionar el contenido.</p>
+
+<p>En Swing existen dos tipos de componentes: los <strong>contenedores</strong> y el <strong>resto</strong>. Los contenedores son componentes que pueden contener dentro otros componentes. Por ejemplo, una ventana es un componente cuya única misión es servir de contenedor a otros componentes (tales como botones, cuadros de texto o barras de desplazamiento)</p>
+
+<p>A continuación vamos a ver algunos de los contenedores que existen, y luego nos centraremos en el resto de componentes.</p>
+
+<h3 id="613-contenedores-de-swing">6.1.3. Contenedores de Swing</h3>
+
+<p>Los <strong>contenedores</strong>, como hemos dicho, son un tipo de componentes pensados para almacenar y manejar otros componentes. Por ejemplo, un cuadro de diálogo es un componente, pero a su vez contiene otros como cajas de texto, botones o barras de desplazamiento.</p>
+
+<p>Para hacer que un componente forme parte de un contenedor se utiliza el método <strong>add()</strong>. El método <strong>remove()</strong> es el encargado de eliminar un componente del contenedor. Ambos métodos proceden de la clase java.awt.Container</p>
+
+<p>Además, Swing posee algunos <strong>contenedores especiales</strong>. Algunos son:</p>
+
+<ul>
+  <li><strong>JWindow</strong>. Representa un panel de ventana sin bordes ni elementos visibles.</li>
+  <li><strong>JFrame</strong>. Objeto que representa una ventana típica con bordes, botones de cerrar, etc.</li>
+  <li><strong>JPanel</strong>. Es la clase utilizada como contenedor genérico para agrupar componentes.</li>
+  <li><strong>JDialog</strong>. Clase que genera un cuadro de diálogo.</li>
+  <li><strong>JApplet</strong>. Contenedor que agrupa componentes que serán mostrados en un navegador.</li>
+</ul>
+
+<p>De la mayoría de estos contenedores hablaremos más adelante en detalle. Aquí mencionaremos que, al heredar de Container, todos poseen dos métodos muy útiles para saber qué componentes hay en su interior:</p>
+
+<ul>
+  <li><strong>Component[] getComponents()</strong>: devuelve un array de los componentes que están dentro del contenedor.</li>
+  <li><strong>Component getComponentAt(int x, int y)</strong>: devuelve el componente que está ubicado en las coordenadas especificadas (calculadas dentro del contenedor).</li>
+</ul>
+
+<p>Todos los contenedores derivan de una clase común, llamada JComponent, de la que heredan multitud de métodos útiles, además de los dos ya vistos de Container. Veamos, pues, en primer lugar, la clase JComponent y sus métodos.</p>
+
+<p>Por ejemplo, un JFrame se puede construir de diversas maneras:</p>
+
+<ul>
+  <li>JFrame(): Crea una ventana con la configuración normal.</li>
+  <li>JFrame(GraphicsConfiguration gc): Crea una nueva ventana usando la configuración gráfica indicada.</li>
+  <li>JFrame(String titulo): Crea una ventana con el título indicado.</li>
+  <li>JFrame(String titulo, GraphicsConfiguration gc): Crea una ventana con el título y la configuración gráfica indicada.</li>
+</ul>
+
+<p>Y, además, el mismo JFrame tiene un montón de métodos para manejarlo, como:</p>
+
+<ul>
+  <li><strong>void setDefaultCloseOperation(int modo)</strong>: Indica lo que ocurrirá al cerrar la ventana (haciendo clic en el aspa, pulsando ALT+F4, o por el método que sea). En “modo” se pueden suar cualquiera de estas constantes:
+    <ul>
+      <li>JFrame.EXIT_ON_CLOSE (terminar el programa: lo habitual)</li>
+      <li>JFrame.DO_NOTHING_ON_CLOSE (no hacer nada: el programa seguirá en ejecución, pero la ventana habrá quedad oculta).</li>
+      <li>JFrame.HIDE_ON_CLOSE. Oculta la ventana, pero no la cierra: puede volver a abrirse.</li>
+      <li>JFrame.DISPOSE_ON_CLOSE. Oculta la ventana y la destruye: no puede volver a abrirse. Apropiado, por ejemplo, para ventanas que no sean la ventana principal de la aplicación.</li>
+    </ul>
+  </li>
+  <li><strong>voit setResizable(boolean b)</strong>: establece si la ventana podrá cambiar de tamaño o no.</li>
+  <li><strong>void setTitle(String t)</strong>: establece el título de la ventana.</li>
+  <li><strong>String getTitle()</strong>: devuelve el título de la ventana.</li>
+  <li><strong>void pack()</strong>: ajuta la ventana al tamaño más ajustado a sus contenidos.</li>
+  <li><strong>void setState(int estado)</strong>: el estado puede ser JFrame.NORMAL, JFrame.MAXIMIZED_HOR, JFrame.MAXIMIZED_VER, JFrame.MAXIMIZE_BOTH, JFrame.ICONIFIED.</li>
+  <li><strong>void setLocation(int x, int y):</strong> establece la ubicación de la ventana en la pantalla.</li>
+  <li><strong>void setSize(int x, int y):</strong> establece el tamaño de la ventana.</li>
+  <li><strong>int getState()</strong>: devuelve el estado actual de la ventana.</li>
+</ul>
+
+<p>El resto de contenedores tienen sus propios constructores y métodos. No vamos a presentar aquí una lista completa de estos métodos porque nos eternizaríamos. Puedes consultar la referencia completa en la documentación oficial de Java.</p>
+
+<h3 id="614-otros-componentes-de-swing">6.1.4. Otros componentes de Swing</h3>
+
+<p>En esta sección haremos un repaso a los principales componentes de Swing (al margen de los contenedores, de los que ya hemos hablado). Veremos como manejar cuadros de diálogo, etiquetas, botones, cajas de texto y otros componentes habituales de los interfaces gráficos de usuario.</p>
+
+<h4 id="cuadros-de-diálogo-con-joptionpane">Cuadros de diálogo con JOptionPane</h4>
+
+<p>Una de las labores típicas en la creación de aplicaciones gráficas del tipo que sea, es la de comunicarse con el usuario a través de mensajes en forma de cuadro de diálogo. Algunos cuadros son extremadamente utilizados por su sencillez (textos de aviso, error, confirmación, entrada sencilla de datos, etc.).</p>
+
+<p>La clase <strong>JOptionPane</strong> deriva de JComponent y es la encargada de crear este tipo de cuadros. Aunque posee constructores, normalmente se utilizan mucho más una serie de métodos estáticos que permiten crear de forma más sencilla objetos JOptionPane.</p>
+
+<p>Los siguientes <strong>métodos estáticos</strong> son los más utilizados:</p>
+
+<ul>
+  <li>static void showMessageDialog(Component padre, Object mensaje): Muestra un cuadro de diálogo en el contenedor padre indicado con un determinado mensaje</li>
+  <li>static void showMessageDialog(Component padre, Object mensaje, String título, int tipo): Muestra un cuadro de diálogo en el contenedor padre indicado con un determinado mensaje, título y tipo.</li>
+  <li>static void showMessageDialog(Component padre, Object mensaje, String título, int tipo, Icon i): Igual que el anterior pero se permite indicar un icono para acompañar el mensaje.</li>
+</ul>
+
+<p>En los casos en los que se puede indicar un <strong>tipo</strong>, éste puede ser:</p>
+
+<ul>
+  <li>JOptionPane.INFORMATION_MESSAGE. Información.</li>
+  <li>JOptionPane.ERROR_MESSAGE. Error.</li>
+  <li>JOptionPane.WARNING_MESSAGE. Aviso.</li>
+  <li>JOptionPane.QUESTION_MESSAGE. Pregunta.</li>
+  <li>JOptionPane.PLAIN_MESSAGE. Sin icono.</li>
+</ul>
+
+<p>Por ejemplo, el siguiente código mostrará un cuadro de diálogo como el de la figura:</p>
+
+<p><img src="../../assets/images/06_swing_joptionpane_mensaje.png" alt="Cuadros de diálogo con JOptionPane" /></p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JOptionPane</span><span class="o">.</span><span class="na">showMessageDialog</span><span class="o">(</span><span class="k">this</span><span class="o">,</span> <span class="err">“</span><span class="nc">Soy</span> <span class="n">un</span> <span class="n">mensaje</span> <span class="n">normal</span><span class="err">”</span><span class="o">,</span>
+<span class="err">“</span><span class="nc">Cuadro</span> <span class="mi">1</span><span class="err">”</span><span class="o">,</span> <span class="nc">JOptionPane</span><span class="o">.</span><span class="na">INFORMATION_MESSAGE</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Existen métodos estáticos semejantes a los anteriores para crear otros tipos de cuadros de diálgo:</p>
+
+<ul>
+  <li><strong>Cuadros de confirmación</strong> con showConfirmDialog(). Por ejemplo:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">int</span> <span class="n">res</span> <span class="o">=</span> <span class="nc">JOptionPane</span><span class="o">.</span><span class="na">showConfirmDialog</span><span class="o">(</span><span class="kc">null</span><span class="o">,</span> <span class="err">“¿</span><span class="nc">Desea</span> <span class="n">salir</span><span class="o">?</span><span class="err">”</span><span class="o">,</span> <span class="err">“</span><span class="nc">Salir</span><span class="err">”</span><span class="o">,</span>
+                                       <span class="nc">JoptionPane</span><span class="o">.</span><span class="na">YES_NO_OPTION</span><span class="o">,</span>
+                                       <span class="nc">JOptionPane</span><span class="o">.</span><span class="na">QUESTION_MESSAGE</span><span class="o">);</span>
+<span class="k">if</span> <span class="o">(</span><span class="n">res</span> <span class="o">==</span><span class="nc">JOptionPane</span><span class="o">.</span><span class="na">YES_OPTION</span><span class="o">)</span> <span class="nc">System</span><span class="o">.</span><span class="na">exit</span><span class="o">(</span><span class="mi">0</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p><img src="../../assets/images/06_swing_joptionpane_confirmacion.png" alt="Cuadros de diálogo con JOptionPane" /></p>
+
+<ul>
+  <li><strong>Cuadros con entrada de datos</strong> con showInputDialog(). Por ejemplo:</li>
+</ul>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">String</span> <span class="n">res</span><span class="o">=</span> <span class="nc">JOptionPane</span><span class="o">.</span><span class="na">showInputDialog</span><span class="o">(</span><span class="s">"Escriba su nombre"</span><span class="o">);</span>
+<span class="k">if</span> <span class="o">(</span><span class="n">res</span><span class="o">==</span><span class="kc">null</span><span class="o">)</span> <span class="nc">JOptionPane</span><span class="o">.</span><span class="na">showMessageDialog</span><span class="o">(</span><span class="k">this</span><span class="o">,</span><span class="err">"¡</span><span class="nc">Debe</span> <span class="n">escribir</span> <span class="n">algo</span><span class="o">!</span><span class="err">”</span><span class="o">);</span><span class="k">else</span> <span class="n">nombre</span><span class="o">=</span><span class="n">res</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p><img src="../../assets/images/06_swing_joptionpane_entrada.png" alt="Cuadros de diálogo con JOptionPane" /></p>
+
+<ul>
+  <li><strong>Cuadros de diálogo modales</strong> con showInternalMessageDialog(), showInternalInputDialog() o showInternalConfirmDialog().</li>
+</ul>
+
+<h4 id="etiquetas-con-jlabel">Etiquetas con JLabel</h4>
+
+<p>Las etiquetas son textos de una línea que sirven para dar información textual a las aplicaciones. También se pueden utilizar para mostrar imágenes estáticas.</p>
+
+<p>Aquí vemos un ejemplo de creación y colocación de una etiqueta:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ventana1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JFrame</span><span class="o">();</span>
+<span class="n">jp</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">(</span><span class="kc">false</span><span class="o">);</span>
+<span class="n">l1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Hola"</span><span class="o">);</span>
+<span class="n">l2</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Adiós"</span><span class="o">);</span>
+
+<span class="n">jp</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">l1</span><span class="o">);</span>
+<span class="n">jp</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">l2</span><span class="o">);</span>
+<span class="n">ventana1</span><span class="o">.</span><span class="na">setLocation</span><span class="o">(</span><span class="mi">100</span><span class="o">,</span><span class="mi">100</span><span class="o">);</span>
+<span class="n">ventana1</span><span class="o">.</span><span class="na">setSize</span><span class="o">(</span><span class="mi">300</span><span class="o">,</span><span class="mi">300</span><span class="o">);</span>
+<span class="n">ventana1</span><span class="o">.</span><span class="na">setContentPane</span><span class="o">(</span><span class="n">jp</span><span class="o">);</span>
+<span class="n">ventana1</span><span class="o">.</span><span class="na">setDefaultCloseOperation</span><span class="o">(</span><span class="nc">JFrame</span><span class="o">.</span><span class="na">EXIT_ON_CLOSE</span><span class="o">);</span>
+<span class="n">ventana1</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Como se observa en el ejemplo, las etiquetas se pueden colocar con el método add de los paneles contenedores.</p>
+
+<p>Además, en una etiqueta se pueden colocar también <strong>imágenes</strong>. Las imágenes se basan en <strong>un interfaz llamado Icon</strong>. Para facilitar la tarea de usar iconos, se puede hacer uso de la <strong>clase ImageIcon</strong>. Se trata de una clase pensada para utilizar iconos a partir de ficheros de imagen.</p>
+
+<p>He aquí un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JLabel</span> <span class="n">grafica1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="k">new</span> <span class="nc">ImageIcon</span><span class="o">(</span><span class="err">“</span><span class="nl">D:</span><span class="o">/</span><span class="n">hola</span><span class="o">.</span><span class="na">gif</span><span class="err">”</span><span class="o">);</span>
+<span class="nc">JLabel</span> <span class="n">grafica2</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="err">“</span><span class="nc">Texto</span> <span class="n">de</span> <span class="n">la</span> <span class="n">etiqueta</span><span class="err">”</span><span class="o">,</span> <span class="k">new</span> <span class="nc">ImageIcon</span><span class="o">(</span><span class="err">“</span><span class="nl">D:</span><span class="o">/</span><span class="n">fondo</span><span class="o">.</span><span class="na">gif</span><span class="err">”</span><span class="o">));</span>
+</code></pre></div></div>
+
+<p>En la segunda etiqueta se mostrará una imagen y un texto.</p>
+
+<h4 id="cuadros-de-texto-con-jtextfield">Cuadros de texto con JTextField</h4>
+
+<p>Son controles que permiten al usuario especificar un texto para que el programa lo examine. Es uno de los controles más usados.</p>
+
+<p>Aquí vemos un pequeño ejemplo donde se crea un campo de texto convencional y otro de solo lectura:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JTextField</span> <span class="n">text1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JTextField</span><span class="o">(</span><span class="mi">10</span><span class="o">);</span>
+<span class="nc">JTextField</span> <span class="n">text2</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JTextField</span><span class="o">(</span><span class="s">"Campo de solo lectura"</span><span class="o">,</span> <span class="mi">20</span><span class="o">);</span>
+<span class="n">text2</span><span class="o">.</span><span class="na">setEditable</span><span class="o">(</span><span class="kc">false</span><span class="o">);</span>
+<span class="n">frame</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">text1</span><span class="o">);</span>
+<span class="n">frame</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">text2</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p><img src="../../assets/images/06_swing_jtextfield.png" alt="Cuadros de texto con JTextField" /></p>
+
+<h4 id="cuadros-de-contraseña-con-jpasswordfield">Cuadros de contraseña con JPasswordField</h4>
+
+<p>Se construyen con la clase JPasswordField, que es una subclase, como es lógico, de JTextField, con lo que lo dicho para ésta vale para los cuadros de contraseña. La diferencia está en que en los cuadros de contraseña, el texto que se escribe queda oculto (normalmente por asteriscos) siendo ideal para introducir contraseñas en un programa.</p>
+
+<h4 id="botones-con-jbutton">Botones con JButton</h4>
+
+<p>Son elementos fundamentales en el trabajo de las aplicaciones. Cuando son pulsados, generan un evento ActionEvent que, capturado permite crear una acción para el botón.</p>
+
+<p>La clase fundamental es <strong>JButton,</strong> que toma la mayor parte de su funcionalidad de AbstractButton, clase abstracta con la que se definen casi todos los botones.</p>
+
+<p>Cada ventana o cuadro de diálogo puede tener un <strong>botón por defecto</strong>. Este botón está asociado a la tecla Intro y aparece marcado de forma especial. Para hacer que un botón sea el botón por defecto usarmos el método setDefaultButton() de JRootPane:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JButton</span> <span class="n">botonOk</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Aceptar</span><span class="err">”</span><span class="o">);</span>
+<span class="nc">JButton</span> <span class="n">botonCancel</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Cancelar</span><span class="err">”</span><span class="o">);</span>
+<span class="n">ventana</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">botonOk</span><span class="o">);</span>
+<span class="n">ventana</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">botonCancel</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p><img src="../../assets/images/06_swing_jbutton.png" alt="Botones con JButton" /></p>
+
+<h5 id="manejando-eventos-de-botón-y-otros-controles">Manejando eventos de botón (y otros controles)</h5>
+
+<p>En cuanto a los <strong>eventos</strong>, tanto los botones y como los cuadros de texto (y otros controles) generan eventos del tipo <strong>ActionEvent</strong>. Para manipular estos eventos, se debe llamar, en cada control que queramos que lance eventos, al método addActionListener, indicando el objeto que manipulará estos eventos (este objeto debe pertenecer a alguna clase que implemente el interfaz ActionListener). Será el método actionPerformed el que se encargará de manipular el evento.</p>
+
+<p>Un problema típico consiste en que, a menudo, se necesita <strong>averiguar qué botón o cuadro de texto lanzó el evento</strong>. Una forma fácil de saberlo es mediante la cadena <strong>ActionCommand</strong>. Esta cadena es un texto que describe al objeto que lanzó el evento. Se usa de la siguiente forma:</p>
+
+<p>1º) El objeto que lanza eventos de este tipo rellena su cadena ActionCommand usando su método setActionCommand</p>
+
+<p>2º) En el método actionPerformed podremos leer esa cadena usando el método getActionCommand del evento ActionEvent que se usa como argumento.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JButton</span> <span class="n">bt1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Aceptar</span><span class="err">”</span><span class="o">);</span>
+<span class="n">bt1</span><span class="o">.</span><span class="na">setActionCommand</span><span class="o">(</span><span class="err">“</span><span class="n">bt1</span><span class="err">”</span><span class="o">);</span> <span class="c1">// Reconoceremos a este botón por su ActionCommand</span>
+                             <span class="c1">// Se puede usar cualquier cadena</span>
+<span class="o">...</span>
+</code></pre></div></div>
+
+<p>En el método actionPerformed, el código sería:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kt">void</span> <span class="nf">actionPerformed</span><span class="o">(</span><span class="nc">ActionEvent</span> <span class="n">e</span><span class="o">){</span>
+   <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getActionCommand</span><span class="o">().</span><span class="na">equals</span><span class="o">(</span><span class="err">“</span><span class="n">bt1</span><span class="err">”</span><span class="o">)==</span><span class="kc">true</span><span class="o">){</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="err">“</span><span class="nc">Se</span> <span class="n">pulsó</span> <span class="nc">Aceptar</span><span class="err">”</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Hablaremos más sobre los manejadores de eventos en un próximo apartado.</p>
+
+<h4 id="recuadros-de-selección-con-jcheckbox">Recuadros de selección con JCheckBox</h4>
+
+<p>Se trata de controles que permiten su activación y desactivación a fin de elegir una serie de opciones independientes. En Swing es la clase JCheckBox la encargada de representarlas. Esta clase deriva de JToggleButton, que, a su vez, deriva de AbstractButton.</p>
+
+<p>La siguiente imagen muestra una ventana con un JLabel (“¿Está de acuerdo con las condiciones del servicio?”), un JButton (“Continuar”) y un JCheckBox (“Acepto”)</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.awt.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.awt.event.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.swing.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">ejemploCheckBox</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ItemListener</span> <span class="o">{</span>
+
+   <span class="nc">JCheckBox</span> <span class="n">deportes</span><span class="o">,</span> <span class="n">cultura</span><span class="o">;</span>
+   <span class="nc">JLabel</span> <span class="n">descripción</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="nc">String</span> <span class="n">sdeportes</span><span class="o">=</span><span class="s">""</span><span class="o">,</span><span class="n">scultura</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+
+   <span class="kd">public</span> <span class="nf">ejemploCheckBox</span><span class="o">()</span> <span class="o">{</span>
+      <span class="kd">super</span><span class="o">(</span><span class="s">"Mi Ventana"</span><span class="o">);</span>
+      <span class="n">setSize</span><span class="o">(</span><span class="mi">400</span><span class="o">,</span><span class="mi">100</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">VentanaCasillaAct</span><span class="o">(){</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">deportes</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JCheckBox</span><span class="o">(</span><span class="s">"Deportes"</span><span class="o">);</span>
+      <span class="n">cultura</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JCheckBox</span><span class="o">(</span><span class="s">"Cultura"</span><span class="o">);</span>
+      <span class="n">descripción</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Tiene elegido: "</span><span class="o">);</span>
+      <span class="n">deportes</span><span class="o">.</span><span class="na">addItemListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">cultura</span><span class="o">.</span><span class="na">addItemListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">deportes</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">cultura</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">descripción</span><span class="o">);</span>
+      <span class="n">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">itemStateChanged</span><span class="o">(</span><span class="nc">ItemEvent</span> <span class="n">e</span><span class="o">){</span>
+      <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getItemSelectable</span><span class="o">()==</span><span class="n">deportes</span><span class="o">){</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getStateChange</span><span class="o">()==</span><span class="nc">ItemEvent</span><span class="o">.</span><span class="na">SELECTED</span><span class="o">)</span>
+         <span class="n">sdeportes</span><span class="o">=</span><span class="s">" deportes"</span><span class="o">;</span>
+         <span class="k">else</span> <span class="n">sdeportes</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+      <span class="o">}</span>
+      <span class="k">else</span> <span class="o">{</span> <span class="c1">//sólo puede haberlo provocado el evento "Cultura"</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getStateChange</span><span class="o">()==</span><span class="nc">ItemEvent</span><span class="o">.</span><span class="na">SELECTED</span><span class="o">)</span>
+         <span class="n">scultura</span><span class="o">=</span><span class="s">" cultura"</span><span class="o">;</span>
+         <span class="k">else</span> <span class="n">scultura</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+      <span class="o">}</span>
+      <span class="n">descripción</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Tiene elegido: "</span><span class="o">+</span><span class="n">sdeportes</span><span class="o">+</span><span class="s">" "</span><span class="o">+</span><span class="n">scultura</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El aspecto de la aplicación es éste:</p>
+
+<p><img src="../../assets/images/06_swing_jcheckbox.png" alt="Recuadros de selección con JCheckBox" /></p>
+
+<h4 id="botones-de-opción-con-jradiobutton">Botones de opción con JRadioButton</h4>
+
+<p>Son casi iguales a los check boxes, pero se utilizan para elegir una opción de entre un grupo de opciones. Como las casillas de verificación, la clase JRadioButton encargada de crear botones de radio deriva de un tipo especial de botón, el JToggleButton, que a su vez deriva de JButton. Por lo tanto, los métodos comunes de JButton estarán disponibles.</p>
+
+<p>A continuación reproducimos el mismo ejemplo que con los checkboxes, pero utilizando radio buttons agrupados en un ButtonGroup; así, será imposible seleccionar ambas casillas al mismo tiempo.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.awt.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.awt.event.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.swing.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">ejemploRadioButton</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ItemListener</span> <span class="o">{</span>
+
+   <span class="nc">JRadioButton</span> <span class="n">deportes</span><span class="o">,</span> <span class="n">cultura</span><span class="o">;</span>
+   <span class="nc">ButtonGroup</span> <span class="n">grupoBotones</span><span class="o">;</span>
+   <span class="nc">JLabel</span> <span class="n">descripción</span><span class="o">;</span>
+   <span class="kd">private</span> <span class="nc">String</span> <span class="n">sdeportes</span><span class="o">=</span><span class="s">""</span><span class="o">,</span><span class="n">scultura</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+
+   <span class="kd">public</span> <span class="nf">ejemploRadioButton</span><span class="o">()</span> <span class="o">{</span>
+      <span class="kd">super</span><span class="o">(</span><span class="s">"Mi Ventana"</span><span class="o">);</span>
+      <span class="n">setSize</span><span class="o">(</span><span class="mi">400</span><span class="o">,</span><span class="mi">100</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">VentanaCasillaAct</span><span class="o">(){</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+
+      <span class="c1">// Creamos los radio buttons</span>
+      <span class="n">deportes</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JRadioButton</span><span class="o">(</span><span class="s">"Deportes"</span><span class="o">);</span>
+      <span class="n">cultura</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JRadioButton</span><span class="o">(</span><span class="s">"Cultura"</span><span class="o">);</span>
+      <span class="c1">// Creamos el grupo y asignamos los dos radio buttons a él</span>
+      <span class="n">grupoBotones</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">ButtonGroup</span><span class="o">();</span>
+      <span class="n">grupoBotones</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">deportes</span><span class="o">);</span>
+      <span class="n">grupoBotones</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">cultura</span><span class="o">);</span>
+      <span class="c1">// Creamos la etiqueta</span>
+      <span class="n">descripción</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Tiene elegido: "</span><span class="o">);</span>
+
+      <span class="c1">// Añadimos los escuchadores de eventos a los radio buttons</span>
+      <span class="n">deportes</span><span class="o">.</span><span class="na">addItemListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">cultura</span><span class="o">.</span><span class="na">addItemListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+
+      <span class="c1">// Agregamos los radio buttons al panel y lo mostramos todo</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">deportes</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">cultura</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">descripción</span><span class="o">);</span>
+      <span class="n">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">itemStateChanged</span><span class="o">(</span><span class="nc">ItemEvent</span> <span class="n">e</span><span class="o">){</span>
+      <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getItemSelectable</span><span class="o">()==</span><span class="n">deportes</span><span class="o">){</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getStateChange</span><span class="o">()==</span><span class="nc">ItemEvent</span><span class="o">.</span><span class="na">SELECTED</span><span class="o">)</span>
+         <span class="n">sdeportes</span><span class="o">=</span><span class="s">" deportes"</span><span class="o">;</span>
+         <span class="k">else</span> <span class="n">sdeportes</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+      <span class="o">}</span>
+      <span class="k">else</span> <span class="o">{</span> <span class="c1">//sólo puede haberlo provocado el evento "Cultura"</span>
+         <span class="k">if</span> <span class="o">(</span><span class="n">e</span><span class="o">.</span><span class="na">getStateChange</span><span class="o">()==</span><span class="nc">ItemEvent</span><span class="o">.</span><span class="na">SELECTED</span><span class="o">)</span>
+         <span class="n">scultura</span><span class="o">=</span><span class="s">" cultura"</span><span class="o">;</span>
+         <span class="k">else</span> <span class="n">scultura</span><span class="o">=</span><span class="s">""</span><span class="o">;</span>
+      <span class="o">}</span>
+      <span class="n">descripción</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Tiene elegido: "</span><span class="o">+</span><span class="n">sdeportes</span><span class="o">+</span><span class="s">" "</span><span class="o">+</span><span class="n">scultura</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El aspecto del programa ejecutándose es éste:</p>
+
+<p><img src="../../assets/images/06_swing_jradiobutton.png" alt="Botones de opción con JRadioButton" /></p>
+
+<h4 id="barras-de-desplazamiento">Barras de desplazamiento</h4>
+
+<h5 id="viewports-con-jviewport">Viewports con JViewport</h5>
+
+<p>JViewport es la clase madre de todos los componentes que permiten desplazamientos (scrolls). Un viewport, por tanto, es una ventana dentro de la vista actual que muestra una sección de los datos y que permite desplazar la vista hacia el resto de datos.</p>
+
+<p>Un viewport se construye mediante un constructor por defecto. Una vez creado el objeto, necesitamos asignarle un componente contenedor (un JPanel normalmente) sobre el que actuará el viewport. Esa asignación se realiza mediante el método setView, al cual se le pasa como parámetro el componente que queremos visualizar mediante el viewport.</p>
+
+<h5 id="barras-de-desplazamiento-con-jscrollpane">Barras de desplazamiento con JScrollPane</h5>
+
+<p>Es imposible hablar de barras de desplazamiento sin referirse a la clase <strong>JScrollPane</strong>. Se trata de una clase espectacular que permite <strong>colocar barras de desplazamiento a cualquier componente</strong>. Usa, al igual que Viewport, la interfaz Scrollable.</p>
+
+<h5 id="barras-de-desplazamiento-con-jscrollbar">Barras de desplazamiento con JScrollBar</h5>
+
+<p>El último elemento para realizar los desplazamientos es la clase <strong>JScrollBar,</strong> que representa objetos de barra de desplazamiento. Normalmente es más que suficiente JScrollPane para controlar el scroll de un componente. No obstante, es posible utilizar las barras de desplazamiento para acciones interesantes o para modificar las propiedades de las barras de un JScrollPane.</p>
+
+<p>Las barras generan eventos del tipo <strong>AdjustmentEvent</strong> cuando se modifican los valores de las barras. El método que controla estos eventos es AdjustmentEvent.</p>
+
+<p>A continuación vemos un pequeño ejemplo de uso de barras de desplazamiento:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaScrollBar</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">AdjustmentListener</span>
+<span class="o">{</span>
+   <span class="nc">JLabel</span> <span class="n">etiqueta</span><span class="o">;</span>
+   <span class="nc">JScrollBar</span> <span class="n">barra</span><span class="o">;</span>
+
+   <span class="c1">//constructor</span>
+   <span class="kd">public</span> <span class="nf">VentanaScrollBar</span><span class="o">()</span> <span class="o">{</span>
+      <span class="n">barra</span><span class="o">=</span><span class="k">new</span> <span class="nc">JScrollBar</span><span class="o">(</span><span class="nc">JScrollBar</span><span class="o">.</span><span class="na">HORIZONTAL</span><span class="o">,</span><span class="mi">0</span><span class="o">,</span> <span class="mi">30</span><span class="o">,</span><span class="mi">0</span><span class="o">,</span> <span class="mi">300</span><span class="o">);</span>
+      <span class="n">etiqueta</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Valor: 0"</span><span class="o">);</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setHorizontalAlignment</span><span class="o">(</span><span class="nc">JLabel</span><span class="o">.</span><span class="na">CENTER</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">barra</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">NORTH</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">etiqueta</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">SOUTH</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">addAdjustmentListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">adjustmentValueChanged</span><span class="o">(</span><span class="nc">AdjustmentEvent</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Valor: "</span><span class="o">+</span><span class="n">e</span><span class="o">.</span><span class="na">getValue</span><span class="o">());</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado es:</p>
+
+<p><img src="../../assets/images/06_swing_jscrollbar.png" alt="Barras de desplazamiento con JScrollBar" /></p>
+
+<h4 id="deslizadores-con-jslider">Deslizadores con JSlider</h4>
+
+<p>La clase JSlider representa un tipo de objeto similar a las barras de desplazamiento, pero pensado únicamente para elegir un valor numérico. Es una forma de evitar usar un cuadro de texto, donde el usuario puede teclear cualquier cosa, y cerrar el conjunto de valores de entrada a los ofrecidos por el slider.</p>
+
+<p>JSlider puede provocar <strong>eventos ChangeEvent</strong>, que deben ser capturados en clases que implementen la interfaz ChangeListener. Para que un deslizador lance eventos, debe usar el método addChangeListener. El método de captura de estos eventos es stateChanged(), que se producirá cuando se cambie de posición al deslizador.</p>
+
+<p>Aquí vemos un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaSlider</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ChangeListener</span><span class="o">{</span>
+
+   <span class="nc">JLabel</span> <span class="n">etiqueta</span><span class="o">;</span>
+   <span class="nc">JSlider</span> <span class="n">barra</span><span class="o">;</span>
+
+   <span class="kd">public</span> <span class="nf">VentanaSlider</span><span class="o">()</span> <span class="o">{</span>
+      <span class="n">barra</span><span class="o">=</span><span class="k">new</span> <span class="nc">JSlider</span><span class="o">(</span><span class="nc">JSlider</span><span class="o">.</span><span class="na">HORIZONTAL</span><span class="o">,</span><span class="mi">0</span><span class="o">,</span><span class="mi">100</span><span class="o">,</span><span class="mi">0</span><span class="o">);</span>
+      <span class="n">etiqueta</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Valor: 0"</span><span class="o">);</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setHorizontalAlignment</span><span class="o">(</span><span class="nc">JLabel</span><span class="o">.</span><span class="na">CENTER</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">addChangeListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+
+      <span class="c1">//apariencia del slider</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">putClientProperty</span><span class="o">(</span><span class="s">"JSlider.isFilled"</span><span class="o">,</span> <span class="nc">Boolean</span><span class="o">.</span><span class="na">TRUE</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">setPaintLabels</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">setPaintTicks</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">setMajorTickSpacing</span><span class="o">(</span><span class="mi">25</span><span class="o">);</span>
+      <span class="n">barra</span><span class="o">.</span><span class="na">setMinorTickSpacing</span><span class="o">(</span><span class="mi">5</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">barra</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">NORTH</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">etiqueta</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">SOUTH</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">stateChanged</span><span class="o">(</span><span class="nc">ChangeEvent</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Valor: "</span><span class="o">+((</span><span class="nc">JSlider</span><span class="o">)</span><span class="n">e</span><span class="o">.</span><span class="na">getSource</span><span class="o">()).</span><span class="na">getValue</span><span class="o">());</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado es la siguiente ventana:</p>
+
+<p><img src="../../assets/images/06_swing_jslider.png" alt="Deslizadores con JSlider" /></p>
+
+<h4 id="listas-desplegables-con-jlist">Listas desplegables con JList</h4>
+
+<p>Las listas son controles que permiten elegir entre un conjunto de alternativas. Permiten elegir una sola opción o varias (selección múltiple) si se hace clic manteniendo pulsada la tecla Control.</p>
+
+<p>La clase para crear todos estos tipos de listas es <strong>JList</strong>, que deriva directamente de JComponent.</p>
+
+<p>Por ejemplo, podemos crear una lista así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JList</span> <span class="n">animales</span><span class="o">=</span><span class="k">new</span> <span class="nc">JList</span><span class="o">(</span><span class="k">new</span> <span class="nc">String</span><span class="o">[]{</span><span class="err">“</span><span class="n">perro</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">gato</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">vaca</span><span class="err">”</span><span class="o">,</span>
+                         <span class="err">”</span><span class="n">oveja</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">cerdo</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">pollo</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">cabra</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">caballo</span><span class="err">”</span><span class="o">,</span><span class="err">”</span><span class="n">asno</span><span class="err">”</span><span class="o">});</span>
+</code></pre></div></div>
+
+<p>A las listas se les pueden (y suelen) asignar <strong>barras de desplazamiento</strong>, como a cualquier otro componente. A nuestra lista de animales anterior, le crearíamos la barra de desplazamiento así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JScrollPane</span> <span class="n">sp</span><span class="o">=</span><span class="k">new</span> <span class="nc">JScrollPane</span><span class="o">(</span><span class="n">animales</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Las listas se controlan con <strong>eventos ListSelectionEvent</strong>, en el paquete javax.swing.event, que se lanzan en listas que hagan uso del método addListSelectionListener. Las clases que deseen controlar esos eventos deben implementar la interfaz ListSelectionListener, el cual obliga a definir el método valueChanged(), que será llamado cuando se modifique el valor de una lista.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.awt.event.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.awt.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.swing.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.swing.event.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaLista</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ListSelectionListener</span><span class="o">{</span>
+
+   <span class="nc">JList</span> <span class="n">lista</span><span class="o">=</span><span class="k">new</span> <span class="nc">JList</span><span class="o">(</span><span class="k">new</span> <span class="nc">String</span><span class="o">[]{</span><span class="s">"perro"</span><span class="o">,</span><span class="s">"gato"</span><span class="o">,</span><span class="s">"vaca"</span><span class="o">,</span>
+                        <span class="s">"oveja"</span><span class="o">,</span><span class="s">"cerdo"</span><span class="o">,</span><span class="s">"pollo"</span><span class="o">,</span><span class="s">"cabra"</span><span class="o">,</span><span class="s">"caballo"</span><span class="o">,</span><span class="s">"asno"</span><span class="o">});</span>
+   <span class="nc">JLabel</span> <span class="n">etiqueta</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Seleccionado: "</span><span class="o">);</span>
+   <span class="nc">JPanel</span> <span class="n">p1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">(),</span> <span class="n">p2</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">();</span>
+
+   <span class="kd">public</span> <span class="nf">VentanaLista</span><span class="o">()</span> <span class="o">{</span>
+      <span class="nc">JScrollPane</span> <span class="n">sp</span><span class="o">=</span><span class="k">new</span> <span class="nc">JScrollPane</span><span class="o">(</span><span class="n">lista</span><span class="o">);</span>
+      <span class="n">p1</span><span class="o">.</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">p2</span><span class="o">.</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">lista</span><span class="o">.</span><span class="na">setVisibleRowCount</span><span class="o">(</span><span class="mi">5</span><span class="o">);</span>
+      <span class="n">lista</span><span class="o">.</span><span class="na">addListSelectionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">p1</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">sp</span><span class="o">);</span>
+      <span class="n">p2</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">etiqueta</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">p1</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">CENTER</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">p2</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">SOUTH</span><span class="o">);</span>
+      <span class="n">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">valueChanged</span><span class="o">(</span><span class="nc">ListSelectionEvent</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="nc">String</span> <span class="n">texto</span><span class="o">=</span><span class="s">"Seleccionado: "</span><span class="o">;</span>
+      <span class="kt">int</span> <span class="n">i</span><span class="o">;</span>
+      <span class="c1">//Se añade el texto del siguiente elemento</span>
+      <span class="c1">//seleccionado hasta el último</span>
+      <span class="k">for</span><span class="o">(</span><span class="n">i</span><span class="o">=</span><span class="mi">0</span><span class="o">;</span><span class="n">i</span><span class="o">&lt;=</span><span class="n">lista</span><span class="o">.</span><span class="na">getSelectedValues</span><span class="o">().</span><span class="na">length</span><span class="o">-</span><span class="mi">1</span><span class="o">;</span><span class="n">i</span><span class="o">++){</span>
+         <span class="n">texto</span><span class="o">+=(</span><span class="nc">String</span><span class="o">)</span> <span class="n">lista</span><span class="o">.</span><span class="na">getSelectedValues</span><span class="o">()[</span><span class="n">i</span><span class="o">]+</span><span class="s">" "</span><span class="o">;</span>
+      <span class="o">}</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="n">texto</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><img src="../../assets/images/06_swing_jlist.png" alt="Listas desplegables con JList" /></p>
+
+<h4 id="cuadros-combinados-con-jcombobox">Cuadros combinados con JComboBox</h4>
+
+<p>Los cuadros combinados son listas especiales que combinan las capacidades de una lista y un cuadro de texto. En apariencia son cuadros de texto, pero un botón con una flecha permite desplegarlos para seleccionar una (y sólo una) opción.</p>
+
+<p>Al ser un control mixto, que puede editar texto o seleccionar un elemento de la lista, envía dos tipos de <strong>eventos</strong>:</p>
+
+<ul>
+  <li><strong>ActionEvent</strong> (comentado anteriormente, sobre todo en el apartado de los botones) al pulsar Intro</li>
+  <li><strong>ItemEvent</strong> cuando se cambia un elemento de la lista (visto anteriormente en los controles de recuadro de verificación o checkbox)</li>
+</ul>
+
+<p>El método de evento getStateChange() permite saber si el cambio fue para seleccionar (ItemEvent.SELECTED) o para deseleccionar (ItemEvent.DESELECTED). No suele ser necesario usarlos ya que la clase JComboBox tiene elementos de sobra para trabajar.</p>
+
+<p>Mostramos a continuación el mismo código que en el ejemplo de la lista desplegable, pero en esta ocasión implementado con un cuadro combinado.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaListaCombinada</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ItemListener</span><span class="o">{</span>
+
+   <span class="nc">JComboBox</span> <span class="n">lista</span><span class="o">=</span><span class="k">new</span> <span class="nc">JComboBox</span><span class="o">(</span><span class="k">new</span> <span class="nc">String</span><span class="o">[]{</span><span class="s">"perro"</span><span class="o">,</span><span class="s">"gato"</span><span class="o">,</span><span class="s">"vaca"</span><span class="o">,</span><span class="s">"oveja"</span><span class="o">,</span>
+                                 <span class="s">"cerdo"</span><span class="o">,</span><span class="s">"pollo"</span><span class="o">,</span><span class="s">"cabra"</span><span class="o">,</span><span class="s">"caballo"</span><span class="o">,</span><span class="s">"asno"</span><span class="o">});</span>
+   <span class="nc">JLabel</span> <span class="n">etiqueta</span><span class="o">=</span><span class="k">new</span> <span class="nc">JLabel</span><span class="o">(</span><span class="s">"Seleccionado: "</span><span class="o">);</span>
+   <span class="nc">JPanel</span> <span class="n">p1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">(),</span> <span class="n">p2</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">();</span>
+
+   <span class="kd">public</span> <span class="nf">VentanaListaCombinada</span><span class="o">()</span> <span class="o">{</span>
+      <span class="n">p1</span><span class="o">.</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">p2</span><span class="o">.</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">lista</span><span class="o">.</span><span class="na">setMaximumRowCount</span><span class="o">(</span><span class="mi">5</span><span class="o">);</span>
+      <span class="n">lista</span><span class="o">.</span><span class="na">addItemListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">p1</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">lista</span><span class="o">);</span>
+      <span class="n">p2</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">etiqueta</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">p1</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">CENTER</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">p2</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">SOUTH</span><span class="o">);</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">itemStateChanged</span><span class="o">(</span><span class="nc">ItemEvent</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+      <span class="n">etiqueta</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Seleccionado:"</span><span class="o">+</span>
+      <span class="o">(</span><span class="nc">String</span><span class="o">)</span><span class="n">lista</span><span class="o">.</span><span class="na">getSelectedItem</span><span class="o">());</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h4 id="cuadros-de-diálogo-predefinidos">Cuadros de diálogo predefinidos</h4>
+
+<h5 id="cuadros-de-diálogo-genéricos-con-jdialog">Cuadros de diálogo genéricos con JDialog</h5>
+
+<p>La clase <strong>JDialog</strong> de Java permite crear cuadros de diálogo de propósito genérico. Esta es una de las clases más importantes de Swing.</p>
+
+<p>Puede crearse asignando como contenedor padre una ventana JFrame o un JApplet, por ejemplo. Es más versátil pero más difícil de manejar. Sus métodos vienen heredados de JWindow. Entre ellos, el método show() muestra el cuadro y el método dispose() lo cierra.</p>
+
+<p>Además de la clase genérica, existen clases de diálogo planteadas para un propósito específico. Vamos a ver dos de ellas muy utilizadas: el selector de color y el selector de archivos.</p>
+
+<h5 id="selector-de-color-con-jcolorchoose">Selector de color con JColorChoose</h5>
+
+<p>La clase JColorChoose permite obtener cuadros de selección de colores.</p>
+
+<p>El aspecto del selector de colores es éste (puede variar dependiendo de la versión de Java):</p>
+
+<p><img src="../../assets/images/06_swing_jcolorchooser.png" alt="Selector de color con JColorChoose" /></p>
+
+<h5 id="selector-de-archivos-con-jfilechooser">Selector de archivos con JFileChooser</h5>
+
+<p>Otro diálogo muy habitual en las aplicaciones de escritorio es el selector de archivos, que nos permite navegar por el árbol de directorios local y seleccionar uno o varios archivos o directorios. La clase <strong>JFileChooser</strong> se utiliza para hacer todo esto. Su funcionamiento es muy parecido al selector de colores. Tiene un montón de métodos que le dan gran flexibilidad, y un par de métodos estáticos que permiten usarlo de forma sencilla.</p>
+
+<p>Aquí vemos un ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JFileChooser</span> <span class="n">selector</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JFileChooser</span><span class="o">();</span>
+<span class="nc">ImgFileFilter</span> <span class="n">filtro</span><span class="o">=</span> <span class="k">new</span> <span class="nc">ImgFileFilter</span><span class="o">();</span>
+
+<span class="n">selector</span><span class="o">.</span><span class="na">setFileFilter</span><span class="o">(</span><span class="n">filtro</span><span class="o">);</span>
+<span class="kt">int</span> <span class="n">returnVal</span> <span class="o">=</span> <span class="n">selector</span><span class="o">.</span><span class="na">showOpenDialog</span><span class="o">(</span><span class="kc">null</span><span class="o">);</span>
+
+<span class="k">if</span><span class="o">(</span><span class="n">returnVal</span> <span class="o">==</span> <span class="nc">JFileChooser</span><span class="o">.</span><span class="na">APPROVE_OPTION</span><span class="o">)</span> <span class="o">{</span>
+   <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Se eligió el archivo "</span> <span class="o">+</span>
+   <span class="n">selector</span><span class="o">.</span><span class="na">getSelectedFile</span><span class="o">().</span><span class="na">getName</span><span class="o">());</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h5 id="filtros-de-archivo-con-filefilter">Filtros de archivo con FileFilter</h5>
+
+<p>Para que el ejemplo funcione, hay que definir la <strong>clase ImgFileFilter</strong>. Gracias a esa clase se consigue (como se verá en el siguiente ejemplo), que se muestren sólo archivos JPG y GIF. Eso es lo que se llama un <strong>filtro</strong>.</p>
+
+<p>Los <strong>filtros</strong> se crean usando clases derivadas de la <strong>clase abstracta FileFilter</strong>. Las clases de filtros deben incluir un método accept() que devuelva verdadero para todos los archivos que se deben mostrar en el cuadro y un método getDescription() que devuelva una cadena indicando el tipo de archivos que el filtro es capaz de mostrar.</p>
+
+<p>La definición sería algo como esto:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">private</span> <span class="kd">class</span> <span class="nc">ImgFileFilter</span> <span class="kd">extends</span> <span class="nc">FileFilter</span><span class="o">{</span>
+
+   <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">accept</span><span class="o">(</span><span class="nc">File</span> <span class="n">f</span><span class="o">)</span> <span class="o">{</span>
+      <span class="k">if</span> <span class="o">(</span><span class="n">f</span><span class="o">.</span><span class="na">getPath</span><span class="o">().</span><span class="na">endsWith</span><span class="o">(</span><span class="s">".jpg"</span><span class="o">)</span> <span class="o">||</span>
+      <span class="n">f</span><span class="o">.</span><span class="na">getPath</span><span class="o">().</span><span class="na">endsWith</span><span class="o">(</span><span class="s">".gif"</span><span class="o">)||</span>
+      <span class="n">f</span><span class="o">.</span><span class="na">getPath</span><span class="o">().</span><span class="na">endsWith</span><span class="o">(</span><span class="s">".jpeg"</span><span class="o">)||</span>
+      <span class="n">f</span><span class="o">.</span><span class="na">isDirectory</span><span class="o">())</span> <span class="k">return</span> <span class="kc">true</span><span class="o">;</span>
+      <span class="k">else</span> <span class="k">return</span> <span class="kc">false</span><span class="o">;</span>
+   <span class="o">}</span>
+
+   <span class="kd">public</span> <span class="nc">String</span> <span class="nf">getDescription</span><span class="o">()</span> <span class="o">{</span>
+      <span class="k">return</span> <span class="s">"Archivos de imagen"</span><span class="o">;</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El cuadro de diálogo resultante sería éste:</p>
+
+<p><img src="../../assets/images/06_swing_jfilechooser.png" alt="Filtros de archivo con FileFilter" /></p>
+
+<p>El archivo elegido con el cuadro de diálogo no se abre ni nada parecido. El cuadro de diálogo no tiene capacidad para hacer eso. Lo que sí hace es proporcionarnos el archivo seleccionado con getSelectedFile(), a partir de ahí será nuestro programa el que tiene que abrirlo y manipularlo.</p>
+
+<h4 id="menús-con-jmenubar">Menús con JMenuBar</h4>
+
+<p>Vamos a finalizar este recorrido por Swing mencionando brevemente los menús. Como son objetos más complejos, no vamos a profundizar en ellos tanto como en el resto de componentes, pero sí lo suficiente para que puedas construir los menús de tus aplicaciones gráficas sin problemas.</p>
+
+<p>Swing distingue dos tipos de menú: el <strong>menú de barra</strong>, que es el típico menú de aplicación con las opciones del programa (Archivo, Edición, Ayuda, etc) y el <strong>menú popup o menú de contexto</strong>, que es el que se despliega haciendo clic con el botón derecho del ratón y cuya composición varía según en lugar donde hagamos clic (de ahí la denominación “de contexto”)</p>
+
+<p>Los menús de barra se implementan con la clase <strong>JMenuBar</strong>, y los menús popup con la clase <strong>JPopupMenu</strong>. Aquí nos referiremos a los primeros, aunque los segundos se manejan de forma similar.</p>
+
+<p>Para crear un JMenuBar usaremos generalmente el constructor sin parámetros, así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">barraMenu</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuBar</span><span class="o">();</span>
+<span class="n">miFrame</span><span class="o">.</span><span class="na">setJMenuBar</span><span class="o">(</span><span class="n">barraMenu</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>La segunda línea, con la invocación del método setJMenuBar() de JFrame, sirve para asociar el menú a un contenedor (típicamente, la ventana principal de nuestro programa)</p>
+
+<p>Hay que tener en cuenta que un JMenuBar es un tipo especial de contenedor, así que dispone del método add() para añadir los diferentes menús, tales como “Archivo”, “Edición”, o lo que tu aplicación necesite. Empecemos, pues, por el principio: cómo añadir un menú a la barra de menús.</p>
+
+<h5 id="jmenu">JMenu</h5>
+
+<p>Cada uno de los menús individuales de la barra (ya sabes: el menú “Archivo”, el menú “Edición”, etc) se crea instanciando un objeto de la clase JMenu y añadiéndolo al JMenuBar. Puedes ver como se hace en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">barraMenu</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuBar</span><span class="o">();</span>   <span class="c1">// Creamos la barra del menú</span>
+<span class="n">menuArchivo</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">();</span>    <span class="c1">// Creamos un menú</span>
+<span class="n">menuEdicion</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">();</span>    <span class="c1">// Creamos otro menú</span>
+<span class="n">barraMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">menuArchivo</span><span class="o">);</span>   <span class="c1">// Añadimos el primer menú a la barra</span>
+<span class="n">barraMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">menuEdicion</span><span class="o">);</span>   <span class="c1">// Añadimos el otro menú a la barra</span>
+<span class="n">miFrame</span><span class="o">.</span><span class="na">setJMenuBar</span><span class="o">(</span><span class="n">barraMenu</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>El texto del menú se puede establecer con el constructor o empleando posteriormente el método setText(), así:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">menuArchivo</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">(</span><span class="s">"Archivo"</span><span class="o">);</span>  <span class="c1">// Establece título en el constructor</span>
+<span class="n">menuEdicion</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">();</span>           <span class="c1">// Constructor sin parámetros</span>
+<span class="n">menuEdicion</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Edición"</span><span class="o">);</span>      <span class="c1">// Establece título con setText()</span>
+</code></pre></div></div>
+
+<p>El JMenu tiene otros muchos métodos que pueden resultar interesantes. Por ejemplo, podemos asociar un atajo de teclado con SetMnemonic():</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">menuArchivo</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">(</span><span class="s">"Archivo"</span><span class="o">);</span>
+<span class="n">menuArchivo</span><span class="o">.</span><span class="na">setMnemonic</span><span class="o">(</span><span class="nc">KeyEvent</span><span class="o">.</span><span class="na">VK_A</span><span class="o">);</span>  <span class="c1">// Atajo: tecla A</span>
+</code></pre></div></div>
+
+<h5 id="ítems-de-menú-con-jmenuitem">Ítems de menú con JMenuItem</h5>
+
+<p>Los JMenuItem son las opciones del menú (tales como “Abrir”, “Guardar”, “Guardar como”, etc. en el menú Archivo; o “Copiar”, “Cortar”, “Pegar”, “Buscar” en el menú Edición)</p>
+
+<p>Cuando creamos un JMenu, tendremos que crear también una colección de objetos JMenuItem decimos y asignarlos al JMenu:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Creamos el ítem de menú "Abrir" y lo añadimos al menú archivo</span>
+<span class="n">menuItemAbrir</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">();</span>
+<span class="n">menuItemAbrir</span><span class="o">.</span><span class="na">setText</span><span class="o">(</span><span class="s">"Abrir"</span><span class="o">);</span>
+<span class="n">menuArchivo</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">menuItemAbrir</span><span class="o">);</span>
+<span class="c1">// Creamos el ítem de menú "Guardar" y lo añadimos al menú "Archivo"</span>
+<span class="c1">// Esta vez, asignaremos el texto en el constructor del ítem</span>
+<span class="n">menuItemGuardar</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Guardar"</span><span class="o">);</span>
+<span class="n">menuArchivo</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">menuItemGuardar</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h5 id="manejando-los-eventos-de-un-menú">Manejando los eventos de un menú</h5>
+
+<p>Un menú sin manejadores de eventos sería un menú inútil: los ítems se desplegarían pero no ocurriría nada cuando hiciésemos click sobre ellos.</p>
+
+<p>Para que los ítems reaccionen a las pulsaciones con el ratón, tenemos que implementar el interfaz ActionListener y añadir un <strong>escuchador de eventos</strong> a cada ítem de menú con addActionListener().  Además, como es lógico, tendremos que programar el código de captura del evento para que el ítem de menú haga lo que tiene que hacer:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MenuDemo</span> <span class="o">...</span> <span class="kd">implements</span> <span class="nc">ActionListener</span> <span class="o">{</span>
+    <span class="o">...</span>
+    <span class="kd">public</span> <span class="nf">MenuDemo</span><span class="o">()</span> <span class="o">{</span>
+        <span class="c1">// Creamos el JMenuBar, los JMenu y los JMenuItem</span>
+        <span class="c1">// Para cada JMenuItem hay que hacer esto:</span>
+        <span class="n">menuItem</span><span class="o">.</span><span class="na">addActionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+        <span class="o">...</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">actionPerformed</span><span class="o">(</span><span class="nc">ActionEvent</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// Aquí escribiremos el código necesario para reaccionar</span>
+        <span class="c1">// al evento</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h5 id="jcheckboxmenuitem-y-jradiobuttonmenuitem">JCheckBoxMenuItem y JRadioButtonMenuItem</h5>
+
+<p>Un tipo particular de ítem de menú es el JCheckBoxMenuItem. Son ítems de menú con una casilla de verificación asociada, de modo que pueden activarse y desactivarse, como los checkboxes convencionales.</p>
+
+<p>El JRadioButtonMenuItem, no hará falta decirlo, es un radio button aplicado a un menú: nos permitirá activar una de entre un conjunto de opciones de menú.</p>
+
+<p>Por lo demás, se crean exactamente igual que los ítems de menú normales:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">jCheckMenu1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JCheckBoxMenuItem</span><span class="o">(</span><span class="s">"Check1"</span><span class="o">);</span>
+<span class="n">jRadioButtonMenu1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JRadioButtonMenuItem</span><span class="o">(</span><span class="s">"Radio1"</span><span class="o">);</span>
+<span class="n">grupoRadios</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">jRadioButtonMenu1</span><span class="o">);</span>
+<span class="n">menuOpciones</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">jRadioButtonMenu1</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Recuerda que los radio button y los checkboxes tienen sus propios eventos asociados, por lo que, para capturarlos, será necesario añadir los escuchadores apropiados (puede que no te sea suficiente con un ActionListener). Más información en http://docs.oracle.com/javase/8/docs/api</p>
+
+<h5 id="menús-popup-con-jpopupmenu">Menús popup con JPopupMenu</h5>
+
+<p>Por ultimo, mencionaremos brevemente el JPopupMenu. A diferencia de los anteriores, este componente <strong>no se asocia a una barra de menú, sino a un contenedor.</strong> Puede ser un JPanel o cualquier otro contenedor, y por eso el menú popup puede ser diferente dependiendo de la zona de la aplicación donde se haga clic con el botón derecho del ratón.</p>
+
+<p>Por lo demás, el uso del menú popup es igual al de un JMenu convencional:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">menuEmergente</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JPopupMenu</span><span class="o">();</span>
+<span class="n">itemEmergente1</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Opción emergente 1"</span><span class="o">);</span>
+<span class="n">menuEmergente</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">itemEmergente1</span><span class="o">);</span>
+<span class="n">miPanel</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">menuEmergente</span><span class="o">);</span>
+</code></pre></div></div>
+
+<h5 id="un-ejemplo-completo">Un ejemplo completo</h5>
+
+<p>Para unir toda la información vista someramente en esta sección, mostramos ahora un código de ejemplo de menú completo y funcional<sup id="fnref:fn0"><a href="#fn:fn0" class="footnote" rel="footnote" role="doc-noteref">1</a></sup>. Te puede servir de guía para construir tus propios interfaces basados en menú, haciendo los cambios necesarios.</p>
+
+<p>El ejemplo crea dos menús, “File” y “Edit”. El menú “File” tendrá una sola opción llamada “Open”. El menú “Edit” contendrá “Copy”, “Cut” y “Paste”.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.awt.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.awt.event.*</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">javax.swing.*</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">ejemploMenu</span> <span class="kd">implements</span> <span class="nc">ActionListener</span>
+<span class="o">{</span>
+  <span class="kd">private</span> <span class="nc">JFrame</span> <span class="n">frame</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenuBar</span> <span class="n">menuBar</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenu</span> <span class="n">fileMenu</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenu</span> <span class="n">editMenu</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenuItem</span> <span class="n">openMenuItem</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenuItem</span> <span class="n">cutMenuItem</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenuItem</span> <span class="n">copyMenuItem</span><span class="o">;</span>
+  <span class="kd">private</span> <span class="nc">JMenuItem</span> <span class="n">pasteMenuItem</span><span class="o">;</span>
+
+  <span class="kd">public</span> <span class="kt">void</span> <span class="nf">run</span><span class="o">()</span>
+  <span class="o">{</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JFrame</span><span class="o">(</span><span class="s">"Java Menubar Example"</span><span class="o">);</span>
+    <span class="n">menuBar</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuBar</span><span class="o">();</span>
+
+    <span class="c1">// Crea el menú File</span>
+    <span class="n">fileMenu</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">(</span><span class="s">"File"</span><span class="o">);</span>
+    <span class="n">openMenuItem</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Open"</span><span class="o">);</span>
+    <span class="n">openMenuItem</span><span class="o">.</span><span class="na">addActionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+    <span class="n">fileMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">openMenuItem</span><span class="o">);</span>
+
+    <span class="c1">// Crea el menú Edit</span>
+    <span class="n">editMenu</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenu</span><span class="o">(</span><span class="s">"Edit"</span><span class="o">);</span>
+    <span class="n">cutMenuItem</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Cut"</span><span class="o">);</span>
+    <span class="n">copyMenuItem</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Copy"</span><span class="o">);</span>
+    <span class="n">pasteMenuItem</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JMenuItem</span><span class="o">(</span><span class="s">"Paste"</span><span class="o">);</span>
+    <span class="n">editMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">cutMenuItem</span><span class="o">);</span>
+    <span class="n">editMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">copyMenuItem</span><span class="o">);</span>
+    <span class="n">editMenu</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">pasteMenuItem</span><span class="o">);</span>
+
+    <span class="c1">// Añade los menús a la barra de menús</span>
+    <span class="n">menuBar</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">fileMenu</span><span class="o">);</span>
+    <span class="n">menuBar</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">editMenu</span><span class="o">);</span>
+
+    <span class="c1">// Asigna la barra de menús al JFrame</span>
+    <span class="n">frame</span><span class="o">.</span><span class="na">setJMenuBar</span><span class="o">(</span><span class="n">menuBar</span><span class="o">);</span>
+
+    <span class="n">frame</span><span class="o">.</span><span class="na">setDefaultCloseOperation</span><span class="o">(</span><span class="nc">JFrame</span><span class="o">.</span><span class="na">EXIT_ON_CLOSE</span><span class="o">);</span>
+    <span class="n">frame</span><span class="o">.</span><span class="na">setPreferredSize</span><span class="o">(</span><span class="k">new</span> <span class="nc">Dimension</span><span class="o">(</span><span class="mi">400</span><span class="o">,</span> <span class="mi">300</span><span class="o">));</span>
+    <span class="n">frame</span><span class="o">.</span><span class="na">pack</span><span class="o">();</span>
+    <span class="n">frame</span><span class="o">.</span><span class="na">setLocationRelativeTo</span><span class="o">(</span><span class="kc">null</span><span class="o">);</span>
+    <span class="n">frame</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+  <span class="o">}</span>
+
+  <span class="cm">/**
+   * Este método se encarga de manejar la acción sobre el menú File/Open,
+   * y muestra como se puede implementar un ActionListener.
+   */</span>
+  <span class="kd">public</span> <span class="kt">void</span> <span class="nf">actionPerformed</span><span class="o">(</span><span class="nc">ActionEvent</span> <span class="n">ev</span><span class="o">)</span>
+  <span class="o">{</span>
+    <span class="nc">SampleDialog</span> <span class="n">dialog</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">SampleDialog</span><span class="o">();</span>
+    <span class="n">dialog</span><span class="o">.</span><span class="na">setModal</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+    <span class="n">dialog</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+  <span class="o">}</span>
+
+  <span class="cm">/**
+   * Este es el diálogo que se abre al seleccionar File/Open
+   */</span>
+  <span class="kd">private</span> <span class="kd">class</span> <span class="nc">SampleDialog</span> <span class="kd">extends</span> <span class="nc">JDialog</span> <span class="kd">implements</span> <span class="nc">ActionListener</span>
+  <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">JButton</span> <span class="n">okButton</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"OK"</span><span class="o">);</span>
+
+    <span class="kd">private</span> <span class="nf">SampleDialog</span><span class="o">()</span>
+    <span class="o">{</span>
+      <span class="kd">super</span><span class="o">(</span><span class="n">frame</span><span class="o">,</span> <span class="s">"Ejemplo de cuadro de diálogo"</span><span class="o">,</span> <span class="kc">true</span><span class="o">);</span>
+      <span class="nc">JPanel</span> <span class="n">panel</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">JPanel</span><span class="o">(</span><span class="k">new</span> <span class="nc">FlowLayout</span><span class="o">());</span>
+      <span class="n">panel</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">okButton</span><span class="o">);</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">panel</span><span class="o">);</span>
+      <span class="n">okButton</span><span class="o">.</span><span class="na">addActionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span>
+      <span class="n">setPreferredSize</span><span class="o">(</span><span class="k">new</span> <span class="nc">Dimension</span><span class="o">(</span><span class="mi">300</span><span class="o">,</span> <span class="mi">200</span><span class="o">));</span>
+      <span class="n">pack</span><span class="o">();</span>
+      <span class="n">setLocationRelativeTo</span><span class="o">(</span><span class="n">frame</span><span class="o">);</span>
+    <span class="o">}</span>
+
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">actionPerformed</span><span class="o">(</span><span class="nc">ActionEvent</span> <span class="n">ev</span><span class="o">)</span>
+    <span class="o">{</span>
+      <span class="n">setVisible</span><span class="o">(</span><span class="kc">false</span><span class="o">);</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Podríamos usar la clase anterior desde este main():</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">ejemploMenuMain</span> <span class="o">{</span>
+
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+       <span class="n">ejemploMenu</span> <span class="n">menu</span> <span class="o">=</span> <span class="k">new</span> <span class="n">ejemploMenu</span><span class="o">();</span>
+       <span class="n">menu</span><span class="o">.</span><span class="na">run</span><span class="o">();</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<h3 id="615-layouts">6.1.5. Layouts</h3>
+
+<p>Antes de pasar a ver los componentes de Swing, es imprescindible comprender <strong>cómo coloca Java estos componentes dentro del contenedor</strong> al invocar el método add(). De esto se encarga el <strong>administrador del diseño o <em>layout manager</em></strong>.</p>
+
+<p>Los administradores de diseño son una parte esencial de la creación de interfaces de usuario, ya que determinan las posiciones de los controles en un contenedor. En lenguajes orientados a una sola plataforma, el problema es menor ya que el aspecto es más fácilmente controlable. Pero la filosofía Java está orientada a la portabilidad del código. Por eso este es uno de los apartados más complejos de la creación de interfaces, ya que las medidas y posiciones dependen de la máquina en concreto.</p>
+
+<p>En otros entornos los componentes se colocan con coordenadas absolutas. En Java se desaconseja esa práctica porque en muchos casos es imposible prever el tamaño de un componente. En su lugar se utilizan administradores de diseño que permiten realizar colocaciones y maquetaciones de forma independiente de las coordenadas.</p>
+
+<p>El método <strong>setLayout()</strong> dentro de la clase Container es el encargado de proporcionar un administrador de diseño a un determinado panel. Este método tiene como único parámetro un objeto de tipo LayoutManager. LayoutManager es una interfaz implementada en diversas clases que sirven para maquetar (FlowLayout, GridLayout, BoxLayout, BorderLayout, GridBagLayout, …)</p>
+
+<p>La adición de elementos se puede hacer del modo habitual, esto es, con el método add(). Lo que cambiará al usar un layout manager es el lugar dentro del contenedor en el que se añadirán los componentes.</p>
+
+<p>A veces no se muestran los cambios en el contenedor de forma inmediata, y para forzar la visualización hay que utilizar el método <strong>validate()</strong> que poseen todos los contenedores.</p>
+
+<h4 id="flow-layout">Flow Layout</h4>
+
+<p>El administrador de diseño <em>Flow Layout</em> es el más sencillo. Distribuye los componentes del contenedor de izquierda a derecha y de arriba abajo. Es la distribución más fácil y una de las más efectivas, suficiente en la mayoría de los casos.</p>
+
+<p><strong>Constructores:</strong></p>
+
+<ul>
+  <li>FlowLayout(): Construye el administrador de tipo flow con alineación centrada y márgenes a 5 píxeles</li>
+  <li>FlowLayout(int alineación): Permite indicar la alineación que puede indicarse por alguna de estas constantes de clase: LEFT, RIGHT o CENTER</li>
+  <li>FlowLayout(int alineación, int sepH, int sepV): Permite indicar alineación y la separación horizontal y vertical entre los componentes.</li>
+</ul>
+
+<h4 id="grid-layout">Grid Layout</h4>
+
+<p>Este administrador de diseño crea distribuciones en forma de malla que posee una serie de columnas y filas. Estas filas y columnas crean celdas de exactamente el mismo tamaño. Los componentes se distribuyen desde la primer celda a la izquierda de la primera fila; y van rellenando fila a fila toda la malla hasta la celda más a la derecha de la última fila.</p>
+
+<p>Es un layout adecuado para diseñar pantallas complejas que tengan en su interior muchos controles.</p>
+
+<p>En la siguiente captura de pantalla puede verse un panel diseñado con un Grid Layout de 4 filas y 4 columnas, con separación vertical y horizontal de los componentes.</p>
+
+<p><img src="../../assets/images/06_swing_gridlayout.png" alt="Grid Layout" /></p>
+
+<p>El método add() de los contenedores admite un segundo parámetro con el que se puede indicar el número de la celda donde se coloca el componente. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">boton15</span><span class="o">,</span><span class="mi">5</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Aquí, el botón llamado boton15 se coloca en la sexta casilla (la primera es la 0). Si había más casillas ocupadas detrás de ésa, entonces se mueven al siguiente hueco. Y si se añaden más componentes que casillas tenga el contenedor, entonces se amplía el Grid automáticamente.</p>
+
+<h4 id="border-layout">Border Layout</h4>
+
+<p>Permite colocar componentes alrededor de los bordes de un contenedor. Por defecto es lo que utiliza AWT (y por lo tanto las clases Swing). Los bordes son NORTH. SOUTH, EAST, WEST y CENTER.</p>
+
+<p>Hay dos formas de utilizar el Border Layout en el método add() del contenedor. Las ilustramos en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">JPanel</span> <span class="n">jp</span><span class="o">=</span><span class="k">new</span> <span class="nc">JPanel</span><span class="o">();</span>
+<span class="n">jp</span><span class="o">.</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">BorderLayout</span><span class="o">(</span><span class="mi">2</span><span class="o">,</span><span class="mi">3</span><span class="o">));</span>   <span class="c1">// 2 y 3 es el espaciado</span>
+<span class="n">jp</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">componente1</span><span class="o">,</span><span class="nc">BorderLayout</span><span class="o">.</span><span class="na">NORTH</span><span class="o">);</span>
+<span class="n">jp</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="err">“</span><span class="nc">South</span><span class="err">”</span><span class="o">,</span><span class="n">componente2</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Cualquiera de esas dos formas es válida. El panel central se “come” los paneles adyacentes si detecta que están vacíos.</p>
+
+<h4 id="boxlayout">BoxLayout</h4>
+
+<p>Permite distribuir componentes en una fila o columna. Pensado para filas y columnas de botones, pertenece al paquete javax.swing (las anteriores están en java.awt).</p>
+
+<p>Para facilitar su manejo, Swing incluye un contenedor llamado Box que está pensado para manipular los componentes insertados en el contenedor. Box es una clase que posee diversos métodos estáticos que manipular internamente el administrador BoxLayout.</p>
+
+<p>En este código se puede apreciar cómo se crea un contenedor Box:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Box</span> <span class="n">horizontal</span><span class="o">=</span><span class="nc">Box</span><span class="o">.</span><span class="na">createHorizontalBox</span><span class="o">();</span>
+<span class="nc">Boxvertical</span><span class="o">=</span><span class="nc">Box</span><span class="o">.</span><span class="na">createVerticalBox</span><span class="o">();</span>
+</code></pre></div></div>
+
+<p>Después se añaden componentes con el método add() de la clase Box. Finalmente se coloca el componente Box dentro del panel / contenedor deseado.</p>
+
+<p>Aquí vemos un ejemplo de uso de un Box Layout:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span> <span class="n">args</span><span class="o">[]){</span>
+   <span class="nc">JFrame</span> <span class="n">v</span><span class="o">=</span><span class="k">new</span> <span class="nc">JFrame</span><span class="o">();</span>
+   <span class="n">v</span><span class="o">.</span><span class="na">setLocation</span><span class="o">(</span><span class="mi">50</span><span class="o">,</span><span class="mi">50</span><span class="o">);</span>
+   <span class="n">v</span><span class="o">.</span><span class="na">setSize</span><span class="o">(</span><span class="mi">400</span><span class="o">,</span><span class="mi">300</span><span class="o">);</span>
+   <span class="n">v</span><span class="o">.</span><span class="na">setDefaultCloseOperation</span><span class="o">(</span><span class="nc">JFrame</span><span class="o">.</span><span class="na">EXIT_ON_CLOSE</span><span class="o">);</span>
+   <span class="nc">JButton</span> <span class="n">boton1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Hola"</span><span class="o">),</span>
+   <span class="n">boton2</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Texto largo"</span><span class="o">),</span>
+   <span class="n">boton3</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Hola"</span><span class="o">),</span>
+   <span class="n">boton4</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Qué hay"</span><span class="o">);</span>
+   <span class="nc">Box</span> <span class="n">b</span><span class="o">=</span><span class="nc">Box</span><span class="o">.</span><span class="na">createHorizontalBox</span><span class="o">();</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">boton1</span><span class="o">);</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">b</span><span class="o">.</span><span class="na">createHorizontalGlue</span><span class="o">());</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">boton2</span><span class="o">);</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">b</span><span class="o">.</span><span class="na">createHorizontalGlue</span><span class="o">());</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">boton3</span><span class="o">);</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">b</span><span class="o">.</span><span class="na">createHorizontalGlue</span><span class="o">());</span>
+   <span class="n">b</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="n">boton4</span><span class="o">);</span>
+   <span class="n">v</span><span class="o">.</span><span class="na">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">b</span><span class="o">);</span>
+   <span class="n">v</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado de la ejecución de este código es:</p>
+
+<p><img src="../../assets/images/06_swing_boxlayout.png" alt="BoxLayout" /></p>
+
+<p>Observa que los botones aparecen separados debido que hemos usado el método createHorizontalGlue(), y la distancia entre componentes se ha ajustado automáticamente.</p>
+
+<h4 id="gridbaglayout">GridBagLayout</h4>
+
+<p>El GridBagLayout es el administrador de diseño más flexible, pero también el más complicado de manipular.</p>
+
+<p>Coloca los componentes en relación a sí mismos y gracias a ello se consigue (con paciencia y algo de suerte) cualquier diseño. Los componentes se distribuyen en un espacio de coordenadas lógicas, que no reales, que son posiciones en el espacio de filas y columnas formadas por el grupo de componentes. De este modo tendremos una cuadrícula imaginaria que se estira formando tamaños basados en los componentes que se acomodan en ella.</p>
+
+<p>Llegados a este punto, para conseguir un diseño de pantalla verdaderamente profesional, es mucho más cómodo, y hasta imprescindible, <strong>trabajar con programas de diseño WYSIWYG</strong> (como el editor de componentes de NetBeans).</p>
+
+<p>Esta clase tiene un constructor sin parámetros y métodos para obtener información y configurar la malla de componentes creada.</p>
+
+<h5 id="posición-y-propiedades-de-los-componentes">Posición y propiedades de los componentes</h5>
+
+<p><strong>GridBagConstraints</strong> es una clase asociada a este tipo de diseños, y desde ella se controla la posición y propiedades de los componentes añadidos a contenedores GridBagLayout. Posee una serie de propiedades como gridx, gridy; weightx, weighty; fill, etc. Estas propiedades controlan la posición del componente en la malla.</p>
+
+<p>En un GridBagLayout no se puede especificar el tamaño de la malla. Ésta se calcula según las necesidades. Esto se basa en lo siguiente: si un componente es añadido, por ejemplo, en la posición 25,25; entonces se crea una malla de esas dimensiones. Si el siguiente dice estar en la columna 30, la malla se amplía para que esto sea posible.</p>
+
+<p>La colocación de componentes se basa en el método add de los contenedores. A este método se le pasa el componente a añadir y el conjunto de restricciones con que queda afectado. Esas restricciones se construyen con la clase GridBagConstraints. Las propiedades gridx y gridy permiten colocar al componente en una celda concreta de la malla.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaGridBag</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="o">{</span>
+   <span class="nc">GridBagConstraints</span> <span class="n">restricciones</span><span class="o">=</span><span class="k">new</span> <span class="nc">GridBagConstraints</span><span class="o">();</span>
+   <span class="kd">public</span> <span class="nf">VentanaGridBag</span> <span class="o">(){</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">GridbagLayout</span><span class="o">());</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Norte</span><span class="err">”</span><span class="o">),</span><span class="mi">1</span><span class="o">,</span><span class="mi">0</span><span class="o">);</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Sur</span><span class="err">”</span><span class="o">),</span><span class="mi">1</span><span class="o">,</span><span class="mi">2</span><span class="o">);</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Este</span><span class="err">”</span><span class="o">),</span><span class="mi">2</span><span class="o">,</span><span class="mi">1</span><span class="o">);</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Oeste</span><span class="err">”</span><span class="o">),</span><span class="mi">0</span><span class="o">,</span><span class="mi">1</span><span class="o">);</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Centro</span><span class="err">”</span><span class="o">),</span><span class="mi">1</span><span class="o">,</span><span class="mi">0</span><span class="o">);</span>
+   <span class="o">}</span>
+   <span class="kd">private</span> <span class="kt">void</span> <span class="n">añadeGrid</span><span class="o">(</span><span class="nc">Component</span> <span class="n">c</span><span class="o">,</span> <span class="kt">int</span> <span class="n">x</span><span class="o">,</span> <span class="kt">int</span> <span class="n">y</span><span class="o">){</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridx</span><span class="o">=</span><span class="n">x</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridy</span><span class="o">=</span><span class="n">y</span><span class="o">;</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">c</span><span class="o">,</span><span class="n">restricciones</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado sería éste:</p>
+
+<p><img src="../../assets/images/06_swing_gridbaglayout_anclaje.png" alt="Posición y propiedades de los componentes" /></p>
+
+<p>Se pueden expandir los controles a voluntad cuando no llenan el espacio completo de la celda asignada. Eso se realiza utilizando las propiedades fill, weightx y weighty. La propiedad fill permite, por ejemplo, indicar en qué dirección se desplaza el componente para llenar el hueco.</p>
+
+<p>Además, se pueden utilizar las siguientes constantes estáticas:</p>
+
+<ul>
+  <li>GridBagConstraints.BOTH, el componente se expande en horizontal y en vertical.</li>
+  <li>GridBagConstraints.HORIZONTAL, el componente se expande en horizontal.</li>
+  <li>GridBagConstraints.VERTICAL, el componente se expande en vertical.</li>
+  <li>GridBagConstraints.NONE, el componente no se expande (opción por defecto)</li>
+</ul>
+
+<p>Así, si, en el ejemplo anterior, tras la línea del setLayout añadimos esto:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>restricciones.fill.GridBagConstraints.BOTH
+</code></pre></div></div>
+
+<p>…todos los botones tendrán el mismo tamaño. Y si, además, añadimos esto otro:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">restricciones</span><span class="o">.</span><span class="na">weightx</span><span class="o">=</span><span class="mf">1.0</span><span class="o">;</span>
+<span class="n">restricciones</span><span class="o">.</span><span class="na">weighty</span><span class="o">=</span><span class="mf">1.0</span><span class="o">;</span>
+</code></pre></div></div>
+
+<p>…lograremos expandir las celdas ocupadas hasta llenar la ventana (el valor 0.0 no expande, cualquier valor distinto de 0, sí lo hace)</p>
+
+<h5 id="expansión-de-celdas">Expansión de celdas</h5>
+
+<p>Otro aspecto importante los las propiedades <strong>gridheight</strong> y <strong>gridwidth</strong>, que permiten <strong>expandir una celda</strong> para que ocupe varias filas o columnas. Como ya habrás supuesto, la propiedad gridheight permite expandir un componente para que ocupe dos filas, y gridwidth permite expandir un componente para que ocupe dos columnas.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">VentanaGridBag2</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="o">{</span>
+   <span class="nc">GridBagConstraints</span> <span class="n">restricciones</span><span class="o">=</span><span class="k">new</span> <span class="nc">GridBagConstraints</span><span class="o">();</span>
+   <span class="kd">public</span> <span class="nf">VentanaGridBag2</span><span class="o">(){</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">setLayout</span><span class="o">(</span><span class="k">new</span> <span class="nc">GridBagLayout</span><span class="o">());</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">fill</span><span class="o">=</span><span class="nc">GridBagConstraints</span><span class="o">.</span><span class="na">BOTH</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">weightx</span><span class="o">=</span><span class="mf">1.0</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">weighty</span><span class="o">=</span><span class="mf">1.0</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridwidth</span><span class="o">=</span><span class="mi">2</span><span class="o">;</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Uno"</span><span class="o">),</span><span class="mi">0</span><span class="o">,</span><span class="mi">0</span><span class="o">);</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridwidth</span><span class="o">=</span><span class="mi">1</span><span class="o">;</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Dos"</span><span class="o">),</span><span class="mi">2</span><span class="o">,</span><span class="mi">0</span><span class="o">);</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridheight</span><span class="o">=</span><span class="mi">2</span><span class="o">;</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Tres"</span><span class="o">),</span><span class="mi">0</span><span class="o">,</span><span class="mi">1</span><span class="o">);</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridheight</span><span class="o">=</span><span class="mi">1</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridwidth</span><span class="o">=</span><span class="mi">2</span><span class="o">;</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Cuatro"</span><span class="o">),</span><span class="mi">1</span><span class="o">,</span><span class="mi">1</span><span class="o">);</span>
+      <span class="n">añadeGrid</span><span class="o">(</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Cinco"</span><span class="o">),</span><span class="mi">1</span><span class="o">,</span><span class="mi">2</span><span class="o">);</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridwidth</span><span class="o">=</span><span class="mi">1</span><span class="o">;</span>
+   <span class="o">}</span>
+   <span class="kd">private</span> <span class="kt">void</span> <span class="n">añadeGrid</span><span class="o">(</span><span class="nc">Component</span> <span class="n">c</span><span class="o">,</span> <span class="kt">int</span> <span class="n">x</span><span class="o">,</span> <span class="kt">int</span> <span class="n">y</span><span class="o">){</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridx</span><span class="o">=</span><span class="n">x</span><span class="o">;</span>
+      <span class="n">restricciones</span><span class="o">.</span><span class="na">gridy</span><span class="o">=</span><span class="n">y</span><span class="o">;</span>
+      <span class="n">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">c</span><span class="o">,</span><span class="n">restricciones</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado sería éste:</p>
+
+<p><img src="../../assets/images/06_swing_gridbaglayout_expansion.png" alt="Expansión de celdas" /></p>
+
+<h5 id="pesos">Pesos</h5>
+
+<p>Pero sin duda lo más difícil de controlar de GridBagLayout son los <strong>pesos</strong>. Los pesos son las propiedades de GridBagConstraints <strong>weigthx</strong> y <strong>weighty</strong>. Su valor es relativo. Es decir si a un componente le asignamos 0.5 y a otro 1.0, esto significa que el segundo es el doble de grande. El valor 0, significa que se mantendrá como estaba originalmente.</p>
+
+<p>Los pesos se utilizan para para <strong>determinar cómo distribuir el espacio</strong> entre columnas (weightx) y filas (weighty); esto es importante para especificar el comportamiento durante el redimensionado. A menos que se especifique un valor distinto de cero para weightx o weighty, todos los componente se situarán juntos en el centro de su contenedor. Esto es así porque cuando el peso es 0,0 (el valor por defecto) el GidBagLayout pone todo el espacio extra entre las celdas y los bordes del contenedor.</p>
+
+<p>Generalmente, los pesos se especifican con 0.0 y 1.0 como los extremos, con números entre ellos si son necesarios. Los números mayores indican que la fila o columna del componente deberían obtener más espacio. Para cada columna, su peso está relacionado con el mayor weightx especificado para un componente dentro de esa columna (donde cada componete que ocupa varias columnas es dividido de alguna forma entre el número de columnas que ocupa). Lo mismo ocurre con las filas para el mayor valor especificado en weighty.</p>
+
+<h4 id="y-trabajar-sin-layout">¿Y trabajar sin layout?</h4>
+
+<p>La <strong>ubicación absoluta de componentes</strong> es una forma desaconsejada de trabajar, pero lo cierto es que permite una colocación libre y rápida de los elementos ajustándolos al píxel. Consiste en indicar null como valor para el método setLayout() del contenedor en el que deseamos colocar nuestros componentes. Es decir, no utilizar ningún administrador de diseño (layout)</p>
+
+<p>Tras esa acción, los componentes a colocar deberán indicar su posición y tamaño antes de añadirse al contenedor. Si no se desea calcular el tamaño, el método de la clase Component getPreferredSize() devuelve el tamaño predeterminado que se calculará automáticamente en función de su contenido.</p>
+
+<p>La ubicación absoluta puede utilizarse solo en ventanas pequeñas, que no vayan a cambiar de tamaño ni tengan demasiados componentes.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">pruebaLayoutAbsoluto</span> <span class="o">{</span>
+   <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span> <span class="n">args</span><span class="o">[]){</span>
+      <span class="nc">JButton</span> <span class="n">boton</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="s">"Absoluto"</span><span class="o">);</span>
+      <span class="nc">JFrame</span> <span class="n">v</span><span class="o">=</span><span class="k">new</span> <span class="nc">JFrame</span><span class="o">();</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">setLocation</span><span class="o">(</span><span class="mi">50</span><span class="o">,</span><span class="mi">50</span><span class="o">);</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">setSize</span><span class="o">(</span><span class="mi">400</span><span class="o">,</span><span class="mi">300</span><span class="o">);</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">setDefaultCloseOperation</span><span class="o">(</span><span class="nc">JFrame</span><span class="o">.</span><span class="na">EXIT_ON_CLOSE</span><span class="o">);</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">getContentPane</span><span class="o">().</span><span class="na">setLayout</span><span class="o">(</span><span class="kc">null</span><span class="o">);</span>
+      <span class="n">boton</span><span class="o">.</span><span class="na">setLocation</span><span class="o">(</span><span class="mi">230</span><span class="o">,</span><span class="mi">90</span><span class="o">);</span>
+      <span class="n">boton</span><span class="o">.</span><span class="na">setSize</span><span class="o">(</span><span class="mi">100</span><span class="o">,</span> <span class="mi">80</span><span class="o">);</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">getContentPane</span><span class="o">().</span><span class="na">add</span><span class="o">(</span><span class="n">boton</span><span class="o">);</span>
+      <span class="n">v</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>El resultado será:</p>
+
+<p><img src="../../assets/images/06_swing_sin_layout.png" alt="¿Y trabajar sin layout?" /></p>
+
+<h4 id="look-and-feel">Look and feel</h4>
+
+<p>Una de las principales mejoras de Swing fue el administrador de apariencia, conocido como <strong>UIManager,</strong> para el cual se creó la clase con el mismo nombre (integrada en javax.swing). Esta clase permite cambiar la apariencia y la experiencia del usuario (lo que los anglosajones, con su proverbial capacidad de síntesis, llaman <em>look and feel</em>) según varios esquemas preestablecidos.</p>
+
+<p>La idea es que la aplicación Java se integre perfectamente en el entorno en el que se está ejecutando. Es decir, que si la ejecutamos en Windows, <em>parezca</em> una aplicación escrita para Windows; pero que, si nos vamos a un Linux, parezca una aplicación Gnome.</p>
+
+<p>Existen varios esquemas predefinidos en UIManager, como  Metal (que es el que funciona por defecto), Motif (parecida a la estética del X-Windows de Solaris y otros Unix), Windows (parecida a la estética Windows), Mac (para MacOS) o GTK (para los GNU/Linux basados con escritorio Gnome)</p>
+
+<p>Por ejemplo, si queremos establecer el look and feel de Motif (Solaris), usaríamos este código:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">{</span>
+   <span class="nc">UIManager</span><span class="o">.</span><span class="na">setLookAndFeel</span><span class="o">(</span><span class="s">"com.sun.java.swing.plaf.modif.MotifLookAndFeel"</span><span class="o">);</span>
+<span class="o">}</span>
+<span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+</code></pre></div></div>
+
+<p>Aunque, en general, no querremos darle a nuestra aplicación un aspecto predefinido, sino que adquiera el look and feel propio del sistema donde se ejecuta. Para ello, tendremos que detectar el sistema en el que estamos. Esto se hace con el método getSystemLookAndFeelClassName(). Lo vemos en este ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">try</span> <span class="o">{</span>
+   <span class="nc">UIManager</span><span class="o">.</span><span class="na">setLookAndFeel</span><span class="o">(</span><span class="nc">UIManager</span><span class="o">.</span><span class="na">getSystemLookAndFeelClassName</span><span class="o">());</span>
+<span class="o">}</span>
+<span class="k">catch</span> <span class="o">(</span><span class="nc">Exception</span> <span class="n">e</span><span class="o">)</span> <span class="o">{</span> <span class="n">e</span><span class="o">.</span><span class="na">printStackTrace</span><span class="o">();</span> <span class="o">}</span>
+</code></pre></div></div>
+
+<p>En la siguiente tabla mostramos algunos de los L&amp;F existentes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><strong>Nombre del L&amp;F</strong></th>
+      <th><strong>Plataforma</strong></th>
+      <th><strong>Valor devuelto por getSystemLookAndFeelClassName()</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Metal</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Multi</code><br /><code class="language-plaintext highlighter-rouge">-plataforma</code></td>
+      <td><code class="language-plaintext highlighter-rouge">javax.swing.plaf.metal.MetalLookAndFeel</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Windows</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Windows</code></td>
+      <td><code class="language-plaintext highlighter-rouge">javax.swing.plaf.windows.WindowsLookAndFeel</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Motif</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Solaris y otros unix con X-Window</code></td>
+      <td><code class="language-plaintext highlighter-rouge">javax.swing.plaf.motif.MotifLookAndFeel</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Mac</code></td>
+      <td><code class="language-plaintext highlighter-rouge">MacOS</code></td>
+      <td><code class="language-plaintext highlighter-rouge">javax.swing.plaf.mac.MacLookAndFeel</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">GTK</code></td>
+      <td><code class="language-plaintext highlighter-rouge">GNU/Linux</code></td>
+      <td><code class="language-plaintext highlighter-rouge">javax.swing.plaf.gtk.GTKLookAndFeel</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="616-eventos">6.1.6. Eventos</h3>
+
+<p>En términos de Java, un <strong>evento</strong> es un objeto que es lanzado por un objeto y enviado a otro objeto llamado escuchador (listener). Un evento se lanza (o se dispara, <em>fire</em>) cuando ocurre una determinada situación (un clic de ratón, una pulsación de tecla, y cosas por el estilo)</p>
+
+<p>La programación de eventos es una de las bases de Java y permite mecanismos de diseño de programas orientados a las acciones del usuario. Es decir, son las acciones del usuario las que desencadenan mensajes entre los objetos, y el flujo del código del programa se desvía en función del evento producido, alterando la ejecución normal. Los programas con interfaz gráfica, así, no se ejecutan siguiendo un flujo preprogramado, sino que actúan “a trompicones”, en función de las acciones del usuario.</p>
+
+<p>Hay multitud de tipos de eventos, y más adelante mostraremos una lista de los eventos más habituales. En su captura hay que tener en cuenta que hay tres objetos implicados:</p>
+
+<ul>
+  <li><strong>El objeto fuente</strong>. Que es el objeto que lanza los eventos. Dependiendo del tipo de objeto que sea, puede lanzar unos métodos u otros. Por ejemplo un objeto de tipo JLabel (etiqueta) puede lanzar eventos de ratón (MouseEvent) pero no de teclado (KeyEvent), porque no se puede escribir texto dentro de una etiqueta. El hecho de que dispare esos eventos no significa que el programa tenga que, necesariamente, realizar una acción asociada a ese evento. Sólo se ejecuta una acción si hay un objeto escuchando.</li>
+  <li><strong>El objeto escuchador u oyente (listener)</strong>. Se trata del objeto que recibe el evento producido. Es el objeto que captura el evento y ejecuta el código correspondiente. Para ello debe implementar una interfaz relacionada con el tipo de evento que captura. Esa interfaz obligará a implementar uno o más métodos cuyo código es el que se ejecuta cuando se dispare el evento.</li>
+  <li><strong>El objeto de evento</strong>. Se trata del objeto que es enviado desde el <em>objeto fuente</em> al <em>escuchador</em>. Según el tipo de evento que se haya producido se ejecutará uno u otro método en el escuchador.</li>
+</ul>
+
+<h4 id="escuchadores-de-eventos">Escuchadores de eventos</h4>
+
+<p>Cada tipo de evento tiene asociado un interfaz para manejar el evento. A esos interfaces se les llama <strong>escuchadores</strong> (<strong><em>listeners</em></strong>) ya que proporcionan métodos que están a la espera de que el evento se produzca. Cuando el evento es disparado por el objeto fuente al que se estaba escuchando, el método manejador del evento se dispara automáticamente.</p>
+
+<p>Por ejemplo, el método actionPerformed() es el encargado de gestionar eventos del tipo ActionEvent (eventos de acción, que se producen, por ejemplo, al hacer clic en un botón). Este método está implementado en la interfaz ActionListener (implementa escuchadores de eventos de acción).</p>
+
+<p>Cualquier clase que desee escuchar eventos (los suyos o los de otros objetos) debe implementar la interfaz (o interfaces) pensada para capturar los eventos del tipo deseado. Esta interfaz habilita a la clase para poder implementar métodos de gestión de ese tipo de eventos.</p>
+
+<p>Por ejemplo: un objeto que quiera escuchar eventos del tipo ActionEvent, debe implementar la interfaz ActionListener. Esa interfaz obliga a definir el método ya comentado actionPerformed. El código de ese método será invocado automáticamente cuando el objeto fuente produzca un evento de acción. Es decir, hay tres actores fundamentales en el escuchador de eventos:</p>
+
+<ul>
+  <li>El <strong>objeto de evento</strong> que se dispara cuando ocurre un suceso. Por ejemplo, para capturar el ratón sería MouseEvent.</li>
+  <li>El <strong>método</strong> o métodos de captura del evento (que se lanza cuando el evento se produce). Pueden ser varios; por ejemplo, para la captura de eventos de tipo MouseEvent (evento de ratón) existen los métodos mouseReleased() (es invocado cuando se libera un botón del ratón), mousePressed() (es invocado cuando se pulsa un botón del ratón), mouseEntered() (es invocado cuando el cursor entra en el objeto) y mouseExited() (ocurre cuando el ratón sale del objeto).</li>
+  <li>La <strong>interfaz</strong> que tiene que estar implementada en la clase que desea capturar ese evento. En este ejemplo sería MouseListener, que es la que obliga a la clase del escuchador a implementar los cuatro métodos de gestión comentados anteriormente.</li>
+</ul>
+
+<p>Sin duda, el más complejo es este último, pero hay que entender que una interfaz lo único que consigue es dar a una clase la facultad de escuchar (Listen) eventos.</p>
+
+<p>En la siguiente figura ilustramos gráficamente el proceso de gestión de eventos que hemos descrito.</p>
+
+<p><img src="../../assets/images/06_swing_esquema_eventos.png" alt="Escuchadores de eventos" /></p>
+
+<h4 id="fuentes-de-eventos">Fuentes de eventos</h4>
+
+<p>El objeto fuente permite que un objeto tenga capacidad de enviar eventos. Esto se consigue mediante un método que comienza por la palabra add seguida por el nombre de la interfaz que captura este tipo de eventos. Este método recibe como parámetro el objeto escuchador de los eventos.</p>
+
+<p>Esto es más fácil de lo que parece. Para que un objeto fuente, sea escuchado, hay que indicar quién será el objeto que escuche (que obligadamente deberá implementar la interfaz relacionada con el evento a escuchar). Cualquier componente puede lanzar eventos, sólo hay que indicárselo, y eso es lo que hace el método add.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MiVentana</span> <span class="kd">extends</span> <span class="nc">JFrame</span> <span class="kd">implements</span> <span class="nc">ActionListener</span>
+<span class="o">{</span>
+   <span class="nc">JButton</span> <span class="n">boton1</span><span class="o">=</span><span class="k">new</span> <span class="nc">JButton</span><span class="o">(</span><span class="err">“</span><span class="nc">Prueba</span><span class="err">”</span><span class="o">);</span>
+
+   <span class="c1">//Constructor</span>
+   <span class="kd">public</span> <span class="nf">MiVentana</span><span class="o">()</span>
+   <span class="o">{</span>
+      <span class="o">...</span>
+      <span class="n">boton1</span><span class="o">.</span><span class="na">addActionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span> <span class="c1">// El botón lanza eventos que son</span>
+                                      <span class="c1">// capturados por la ventana</span>
+      <span class="o">...</span>
+   <span class="o">}</span>
+
+   <span class="o">...</span>
+
+   <span class="kd">public</span> <span class="kt">void</span> <span class="nf">actionPerformed</span><span class="o">(</span><span class="nc">ActionEvent</span> <span class="n">e</span><span class="o">)</span>
+   <span class="o">{</span>
+      <span class="c1">//Manejo del evento</span>
+   <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>En el ejemplo anterior, se habilita al objeto boton1 para que lance eventos mediante el método addActionListener(). Este método requiere un objeto escuchador que, en este caso, será la propia ventana en la que está inserto el botón. Esta ventana tiene que implementar la interfaz ActionListener para poder escuchar eventos (de hecho el método addActionListener() sólo permite objetos de esta interfaz). Cuando se haga clic con el ratón se llamará al método actionPerformed de la ventana, que es el método de gestión del evento, es decir, lo que hay que hacer cuando se pulsa el botón.</p>
+
+<p>Hay que señalar que una misma fuente puede tener varios objetos escuchando los eventos (si lanza varios métodos add). Si hay demasiados objetos escuchando eventos, se produce una excepción del tipo TooManyListenersException</p>
+
+<p>Por este motivo existe un método <strong>remove()</strong> que sirve para que un oyente del objeto deje de escuchar los eventos.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">boton1</span><span class="o">.</span><span class="na">removeActionListener</span><span class="o">(</span><span class="k">this</span><span class="o">);</span> <span class="c1">// La ventana deja de escuchar</span>
+                                   <span class="c1">// los eventos del botón</span>
+</code></pre></div></div>
+
+<h4 id="objeto-de-evento">Objeto de evento</h4>
+
+<p>Ya se ha comentado que cuando se produce un evento <strong>se crea un objeto llamado <em>objeto de evento</em></strong>. Este objeto es pasado al objeto que está escuchando los eventos.</p>
+
+<p>Todos los objetos de evento pertenecen a clases que derivan de <strong>EventObject</strong>. Esta clase representa un evento genérico y en la práctica sólo sirve para definir los <strong>métodos</strong> comunes a todos los eventos, que son:</p>
+
+<ul>
+  <li><strong>Object getSource()</strong>: Devuelve el objeto que lanzó el evento (es un método <strong>muy importante</strong>)</li>
+  <li><strong>String toString()</strong>: para mostrar información del evento.</li>
+</ul>
+
+<h4 id="lanzar-eventos-propios">Lanzar eventos propios</h4>
+
+<p>Se pueden <strong>crear eventos propios y lanzarlos a cualquier objeto que esté preparado para capturar eventos</strong>. Para ello basta crear el evento deseado indicando, al menos, en el constructor el objeto que capturará el evento y el identificador de evento.</p>
+
+<p>El identificador es un entero que sirve para indicar el tipo de evento producido. En un evento MouseEvent habrá que indicar si es un evento de clic (MouseEvent.MOUSE_CLICKED), de arrastre (MouseEvent.MOUSEDRAGGED,…).</p>
+
+<p>Además según el tipo de evento se pueden requerir más valores (posición del cursor, etc.).</p>
+
+<p>En general está técnica sirve para hacer pruebas, pero también se emplea para otros detalles. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">ventana</span> <span class="n">v1</span><span class="o">=</span><span class="k">new</span> <span class="n">ventana</span><span class="o">();</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">setLocation</span><span class="o">(</span><span class="mi">100</span><span class="o">,</span><span class="mi">100</span><span class="o">);</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">setSize</span><span class="o">(</span><span class="mi">300</span><span class="o">,</span><span class="mi">300</span><span class="o">);</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">setVisible</span><span class="o">(</span><span class="kc">true</span><span class="o">);</span>
+<span class="nc">WindowEvent</span> <span class="n">we</span><span class="o">=</span><span class="k">new</span> <span class="nc">WindowEvent</span><span class="o">(</span><span class="n">v1</span><span class="o">,</span><span class="nc">WindowEvent</span><span class="o">.</span><span class="na">WINDOW_CLOSING</span><span class="o">);</span>
+<span class="n">v1</span><span class="o">.</span><span class="na">dispatchEvent</span><span class="o">(</span><span class="n">we</span><span class="o">);</span>
+</code></pre></div></div>
+
+<p>Suponiendo que ventana sea una clase preparada para escuchar eventos de tipo WindowsEvent, se crea el objeto de evento we. El envío del evento se realiza con el método dispachEvent.</p>
+
+<div class="footnotes" role="doc-endnotes">
+  <ol>
+    <li id="fn:fn0">
+      <p>Extraído de http://alvinalexander.com/ <a href="#fnref:fn0" class="reversefootnote" role="doc-backlink">&#8617;</a></p>
+    </li>
+  </ol>
+</div>
+:ET

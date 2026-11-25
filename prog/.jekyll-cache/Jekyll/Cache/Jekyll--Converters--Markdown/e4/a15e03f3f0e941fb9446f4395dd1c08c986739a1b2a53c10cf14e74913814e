@@ -1,0 +1,467 @@
+I"%�<h2 class="no_toc" id="apéndice-7-expresiones-regulares-en-java">Apéndice 7. Expresiones regulares en Java</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#autoría" id="markdown-toc-autoría">Autoría</a></li>
+  <li><a href="#introducción" id="markdown-toc-introducción">Introducción</a></li>
+  <li><a href="#lista-de-metacaracteres-para-expresiones-regulares-en-java" id="markdown-toc-lista-de-metacaracteres-para-expresiones-regulares-en-java">Lista de metacaracteres para expresiones regulares en Java</a></li>
+  <li><a href="#expresiones-regulares-en-java-utilizando-la-biblioteca-javautilregex" id="markdown-toc-expresiones-regulares-en-java-utilizando-la-biblioteca-javautilregex">Expresiones regulares en Java utilizando la biblioteca java.util.regex</a></li>
+  <li><a href="#expresiones-regulares-en-java-utilizando-el-método-matches" id="markdown-toc-expresiones-regulares-en-java-utilizando-el-método-matches">Expresiones regulares en Java utilizando el método matches()</a></li>
+  <li><a href="#ejemplos-de-expresiones-regulares-en-java" id="markdown-toc-ejemplos-de-expresiones-regulares-en-java">Ejemplos de expresiones regulares en Java:</a></li>
+  <li><a href="#casos-de-uso-de-las-expresiones-regulares-en-java" id="markdown-toc-casos-de-uso-de-las-expresiones-regulares-en-java">Casos de uso de las expresiones regulares en Java</a></li>
+  <li><a href="#ejercicios-propuestos-del-tema-5" id="markdown-toc-ejercicios-propuestos-del-tema-5">Ejercicios propuestos del Tema 5</a></li>
+  <li><a href="#bloque-iv-ejercicios-de-expresiones-regulares" id="markdown-toc-bloque-iv-ejercicios-de-expresiones-regulares">BLOQUE IV: Ejercicios de expresiones regulares</a></li>
+  <li><a href="#anexo-i" id="markdown-toc-anexo-i">Anexo i</a></li>
+</ul>
+
+<h3 id="autoría">Autoría</h3>
+
+<p>Este documento es una copia del artículo:</p>
+
+<ul>
+  <li><strong><em>Expresiones Regulares en Java: Guía Completa para su Uso</em></strong>. (2023, 15 junio). 4Geeks. <a href="https://4geeks.com/es/lesson/expresiones-regulares-java">https://4geeks.com/es/lesson/expresiones-regulares-java</a></li>
+</ul>
+
+<p>Se han hecho algunas correcciones ortográficas y de formato.</p>
+
+<h3 id="introducción">Introducción</h3>
+
+<p>Las expresiones regulares (regex) en Java son sumamente útiles cuando queremos extraer cierta información de un texto por medio de patrones específicos de búsqueda. Al ser aplicados, estos patrones coincidirán con uno o más caracteres y nos darán como resultado únicamente la información que buscábamos.</p>
+
+<p>Una expresión regular puede ser un carácter único como por ejemplo la letra <code class="language-plaintext highlighter-rouge">"a"</code> o puede ser mucho más complicado, como en este regex; <code class="language-plaintext highlighter-rouge">"^([a-zA-Z0-9._%-]+)@([a-zA-Z0-9.-]+).([a-zA-Z]{2,6})$"</code> en el que se definen una serie de reglas para encontrar direcciones de email. Para poder aplicar una expresión regular en Java necesitamos esencialmente de 2 partes:</p>
+
+<ul>
+  <li><strong>Patrón</strong>: conjunto de reglas con las que la función de búsqueda se guiará para poder obtener el resultado esperado. Por ejemplo este patrón buscará únicamente letras de la <code class="language-plaintext highlighter-rouge">a</code> a la <code class="language-plaintext highlighter-rouge">z</code> en minúscula o mayúscula:</li>
+</ul>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>myPattern = "[a-zA-Z]"
+</code></pre></div></div>
+
+<ul>
+  <li><strong>Cadena de texto</strong>: Este será cualquier texto en el cual queremos realizar la búsqueda. Debe de ser de tipo <code class="language-plaintext highlighter-rouge">String</code>.</li>
+</ul>
+
+<h3 id="lista-de-metacaracteres-para-expresiones-regulares-en-java">Lista de metacaracteres para expresiones regulares en Java</h3>
+
+<p>Las expresiones regulares permiten el uso de ciertos caracteres especiales o “metacaracteres” que cuentan con un significado predefinido. Estos metacaracteres nos ayudan a simplificar la expresión regular.<br />
+Por ejemplo; en vez de utilizar la expresión <code class="language-plaintext highlighter-rouge">[a-zA-Z0-9_]</code> para indicar la búsqueda de letras minúsculas y mayúsculas, dígitos del <code class="language-plaintext highlighter-rouge">0</code> al <code class="language-plaintext highlighter-rouge">9</code> y <code class="language-plaintext highlighter-rouge">_</code>, simplemente utilizamos la expresión <code class="language-plaintext highlighter-rouge">\\w</code> que contiene las mismas reglas.<br />
+A continuación podemos encontrar un listado de los metacaracteres más utilizados en Java:</p>
+
+<p>| <strong>Caracter</strong> | <strong>Descripción</strong> |
+|—|—|
+| <code class="language-plaintext highlighter-rouge">.</code> | Cualquier carácter. |
+| <code class="language-plaintext highlighter-rouge">[ ]</code> | Indica un rango de valores o una serie de caracteres específicos con los que debe coincidir. Ej: <code class="language-plaintext highlighter-rouge">[abc]</code> |
+| <code class="language-plaintext highlighter-rouge">^</code> | Inicio de la cadena de caracteres. |
+| <code class="language-plaintext highlighter-rouge">-</code> | Indica un rango de caracteres. Ej: <code class="language-plaintext highlighter-rouge">[a-z]</code> letras de la <code class="language-plaintext highlighter-rouge">a</code> a la <code class="language-plaintext highlighter-rouge">z</code> |
+| <code class="language-plaintext highlighter-rouge">?</code> | Indica que los caracteres anteriores a este pueden coincidir 1 sola vez o ninguna. |
+| <code class="language-plaintext highlighter-rouge">+</code> | Indica que los caracteres anteriores a este pueden coincidir 1 o múltiples veces. |
+| <code class="language-plaintext highlighter-rouge">*</code> | Indica que los caracteres anteriores a este pueden coincidir ninguna vez o múltiples veces. |
+| <code class="language-plaintext highlighter-rouge">( )</code> | Indica un grupo de expresiones regulares. |
+| <code class="language-plaintext highlighter-rouge">\</code> | Carácter de escape, sirve para utilizar un metacaracter como si fuese un carácter normal. |
+| <code class="language-plaintext highlighter-rouge">$</code> | Indica el final de la cadena de caracteres. |
+| ``` | ` |
+| <code class="language-plaintext highlighter-rouge">??</code> | Es coincidente con cierta parte de los caracteres o rangos de valores opcionales. |
+| <code class="language-plaintext highlighter-rouge">+?</code> | Es coincidente con cierta parte de los caracteres o rangos de valores opcionales. La parte coincidente puede repetirse una o varias veces. |
+| <code class="language-plaintext highlighter-rouge">*?</code> | Es coincidente con cierta parte de los caracteres o rangos de valores opcionales. La parte coincidente puede repetirse 0 o múltiples veces. |</p>
+
+<h3 id="expresiones-regulares-en-java-utilizando-la-biblioteca-javautilregex">Expresiones regulares en Java utilizando la biblioteca java.util.regex</h3>
+
+<p>Para poder aplicar expresiones regulares con la librería <code class="language-plaintext highlighter-rouge">java.util.regex</code>, primero, debemos utilizar el método <code class="language-plaintext highlighter-rouge">compile()</code> de la clase <code class="language-plaintext highlighter-rouge">Pattern</code> para registrar la expresión regular, luego con ayuda del método <code class="language-plaintext highlighter-rouge">matcher()</code> registramos el texto en el que realizaremos la búsqueda y finalmente utilizando la clase, <code class="language-plaintext highlighter-rouge">Matcher</code>, aplicaremos el método <code class="language-plaintext highlighter-rouge">find()</code> que realizará un scan en el texto previamente registrado, permitiendo encontrar múltiples coincidencias.</p>
+
+<p>Debido a que el método <code class="language-plaintext highlighter-rouge">find()</code> va escaneando el texto de principio a fin en busca de coincidencias, debemos utilizar un ciclo <code class="language-plaintext highlighter-rouge">while</code> si queremos obtener cada una de estas coincidencias, de lo contrario únicamente obtendremos la primera coincidencia. La clase <code class="language-plaintext highlighter-rouge">Matcher</code> también nos permite obtener el texto que ha coincidido con la búsqueda, por medio del método <code class="language-plaintext highlighter-rouge">group()</code>, así como el índice de inicio y final de la ubicación de este texto encontrado por medio de los métodos <code class="language-plaintext highlighter-rouge">start()</code> y <code class="language-plaintext highlighter-rouge">end()</code>.</p>
+
+<p>A continuación podemos ver un <a href="https://4geeks.com/es/how-to/ejemplos-expresiones-regulares"><strong>ejemplo de expresiones regulares</strong></a> en el cuál hacemos uso de todos estos métodos para obtener la información que buscamos a través de las expresiones regulares.</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.regex.Pattern</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.regex.Matcher</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">Pattern</span> <span class="n">myPattern</span> <span class="o">=</span> <span class="nc">Pattern</span><span class="o">.</span><span class="na">compile</span><span class="o">(</span><span class="s">"\\w+"</span><span class="o">);</span>
+    <span class="nc">Matcher</span> <span class="n">myMatcher</span> <span class="o">=</span> <span class="n">myPattern</span><span class="o">.</span><span class="na">matcher</span><span class="o">(</span><span class="s">"=((4_geeks %&amp;Academy$·$%$·$·"</span><span class="o">);</span>
+    <span class="k">while</span> <span class="o">(</span><span class="n">myMatcher</span><span class="o">.</span><span class="na">find</span><span class="o">())</span> <span class="o">{</span>
+      <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span>
+        <span class="s">"Encontrado: "</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">group</span><span class="o">()</span>
+        <span class="o">+</span> <span class="s">" en: "</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">start</span><span class="o">()</span>
+        <span class="o">+</span> <span class="s">","</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">end</span><span class="o">()</span>
+      <span class="o">);</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+<span class="c1">// Consola:</span>
+<span class="c1">// Encontrado: 4_geeks en: 3,10</span>
+<span class="c1">// Encontrado: Academy en: 13,20</span>
+</code></pre></div></div>
+
+<p>Al aplicar la expresión regular <code class="language-plaintext highlighter-rouge">\\w</code> al texto, encontraremos nombres de usuario, o bien, palabras con minúsculas o mayúsculas que pueden contener números del 0 al 9 y guión bajo <code class="language-plaintext highlighter-rouge">_</code> descartando cualquier otro carácter especial y el símbolo <code class="language-plaintext highlighter-rouge">+</code> indicará que la palabra puede tener 1 o más caracteres.</p>
+
+<p>El método <code class="language-plaintext highlighter-rouge">compile()</code> también acepta una serie de “banderas”, que pueden ser útiles en caso de que quisieramos habilitar o ignorar algunos detalles del patrón que vamos a utilizar.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th><strong>Banderas</strong></th>
+      <th><strong>Descripción</strong></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pattern.CASE_INSENSITIVE</code></td>
+      <td>Habilita la distinción entre mayúsculas y minúsculas.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pattern.COMMENTS</code></td>
+      <td>Los espacios en blanco y comentarios empezando con # son ignorados</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pattern.MULTILINE</code></td>
+      <td>Una expresión puede coincidir en múltiples líneas</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pattern.DOTALL</code></td>
+      <td>La expresión “.” coincidirá con cualquier carácter incluyendo caracteres de terminación de línea.</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">Pattern.UNIX_LINES</code></td>
+      <td>Únicamente la expresión ‘\n’ será reconocida como final de línea.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="expresiones-regulares-en-java-utilizando-el-método-matches">Expresiones regulares en Java utilizando el método matches()</h3>
+
+<p>El método <code class="language-plaintext highlighter-rouge">matches()</code> es inherente de la clase String, por lo que la variable a la que vamos a aplicarle este método debe de ser una instancia de esta clase.</p>
+
+<p>Algo peculiar de este método es que la búsqueda del patrón únicamente será verdadera si la expresión regular coincide con el texto completo. Dicho en otras palabras, cuando escribimos la expresión regular, debemos de indicar explícitamente si el texto debería contener únicamente los caracteres que buscamos o si podría incluir texto antes o después de ellos. Por ejemplo:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="nc">String</span> <span class="n">myString</span> <span class="o">=</span> <span class="s">"   %usuario1usuario2$%&amp;"</span><span class="o">;</span>
+        <span class="nc">String</span> <span class="n">myPattern1</span> <span class="o">=</span>  <span class="s">"\\s+"</span><span class="o">;</span>
+        <span class="nc">Boolean</span> <span class="n">matchExists1</span> <span class="o">=</span> <span class="n">myString</span><span class="o">.</span><span class="na">matches</span><span class="o">(</span><span class="n">myPattern1</span><span class="o">);</span>
+        <span class="nc">String</span> <span class="n">myPattern2</span> <span class="o">=</span>  <span class="s">"\\s+.*"</span><span class="o">;</span>
+        <span class="nc">Boolean</span> <span class="n">matchExists2</span> <span class="o">=</span> <span class="n">myString</span><span class="o">.</span><span class="na">matches</span><span class="o">(</span><span class="n">myPattern2</span><span class="o">);</span>
+
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Se han encontrado palabras: "</span> <span class="o">+</span> <span class="n">matchExists1</span><span class="o">);</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Se han encontrado palabras: "</span> <span class="o">+</span> <span class="n">matchExists2</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+<span class="c1">// Consola:</span>
+<span class="c1">// Se han encontrado palabras: false</span>
+<span class="c1">// Se han encontrado palabras: true</span>
+</code></pre></div></div>
+
+<ul>
+  <li>La expresión regular <code class="language-plaintext highlighter-rouge">\\s</code> nos sirve para encontrar espacios en blanco, al agregarle el símbolo <code class="language-plaintext highlighter-rouge">+</code> le indicamos que el espacio en blanco puede ser de cualquier longitud.</li>
+  <li>La expresión regular <code class="language-plaintext highlighter-rouge">.*</code> indica que puede haber cualquier cosa después del espacio en blanco que buscamos.</li>
+</ul>
+
+<p>Ahora bien, podemos notar que si utilizamos únicamente <code class="language-plaintext highlighter-rouge">\\s+</code> sin las expresión <code class="language-plaintext highlighter-rouge">.*</code> , no podremos encontrar el espacio en blanco, ya que el texto completo: <code class="language-plaintext highlighter-rouge">usuario_1$%&amp;</code>, tiene caracteres que no están incluidos en las reglas de <code class="language-plaintext highlighter-rouge">\\s+</code> y por ende no es exactamente igual a lo que buscamos.</p>
+
+<h3 id="ejemplos-de-expresiones-regulares-en-java">Ejemplos de expresiones regulares en Java:</h3>
+
+<h4 id="encontrar-nombres-de-usuario">Encontrar nombres de usuario</h4>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.regex.Pattern</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.regex.Matcher</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">Pattern</span> <span class="n">myPattern</span> <span class="o">=</span> <span class="nc">Pattern</span><span class="o">.</span><span class="na">compile</span><span class="o">(</span><span class="s">"\\w+"</span><span class="o">);</span>
+    <span class="nc">Matcher</span> <span class="n">myMatcher</span> <span class="o">=</span> <span class="n">myPattern</span><span class="o">.</span><span class="na">matcher</span><span class="o">(</span><span class="s">"=((4_geeks %&amp;Academy$·$%$·$·"</span><span class="o">);</span>
+    <span class="k">while</span> <span class="o">(</span><span class="n">myMatcher</span><span class="o">.</span><span class="na">find</span><span class="o">())</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Encontrado: "</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">group</span><span class="o">());</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+<span class="c1">// Consola:</span>
+<span class="c1">// Encontrado: 4_geeks</span>
+<span class="c1">// Encontrado: Academy</span>
+</code></pre></div></div>
+
+<p>La expresión regular <code class="language-plaintext highlighter-rouge">\\w+</code> nos sirve para encontrar nombres de usuario, o bien, palabras con minúsculas o mayúsculas que pueden contener números del 0 al 9 y guión bajo <code class="language-plaintext highlighter-rouge">_</code>.</p>
+
+<h4 id="encontrar-números-con-punto-decimal">Encontrar números con punto decimal</h4>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.regex.Pattern</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.regex.Matcher</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">Pattern</span> <span class="n">myPattern</span> <span class="o">=</span> <span class="nc">Pattern</span><span class="o">.</span><span class="na">compile</span><span class="o">(</span><span class="s">"(\\d*)[.,](\\d{2})"</span><span class="o">);</span>
+    <span class="nc">Matcher</span> <span class="n">myMatcher</span> <span class="o">=</span> <span class="n">myPattern</span><span class="o">.</span><span class="na">matcher</span><span class="o">(</span><span class="s">"=(-(444.333333_geeks %&amp;"</span><span class="o">);</span>
+    <span class="k">while</span> <span class="o">(</span><span class="n">myMatcher</span><span class="o">.</span><span class="na">find</span><span class="o">())</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Encontrado: "</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">group</span><span class="o">());</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+<span class="c1">// Consola: Encontrado: 444.33</span>
+</code></pre></div></div>
+
+<p>En este ejemplo utilizamos la expresión regular <code class="language-plaintext highlighter-rouge">\\d</code> que sirve para identificar dígitos del <code class="language-plaintext highlighter-rouge">0</code> al <code class="language-plaintext highlighter-rouge">9</code>.</p>
+
+<p>Para poder encontrar específicamente los números que tienen punto decimal, primero debemos indicar que buscamos un <code class="language-plaintext highlighter-rouge">.</code> o <code class="language-plaintext highlighter-rouge">,</code> entre los dígitos, utilizando la expresión <code class="language-plaintext highlighter-rouge">[.,]</code>.<br />
+También podemos indicar de que tamaño serán los dígitos antes y después del punto decimal, en el caso del primer dígito agregamos <code class="language-plaintext highlighter-rouge">*</code> para indicar que puede ser de cualquier tamaño, mientras que en el segundo dígito agregamos <code class="language-plaintext highlighter-rouge">{2}</code> para indicar que únicamente queremos tomar los primeros 2 caracteres después del punto.<br />
+Es muy importante tomar en cuenta que para unir 2 expresiones diferentes debemos de escribir cada expresión dentro de paréntesis <code class="language-plaintext highlighter-rouge">()</code>.</p>
+
+<h4 id="encontrar-direcciones-de-email">Encontrar direcciones de email</h4>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.util.regex.Pattern</span><span class="o">;</span>
+<span class="kn">import</span> <span class="nn">java.util.regex.Matcher</span><span class="o">;</span>
+
+<span class="kd">public</span> <span class="kd">class</span> <span class="nc">Main</span> <span class="o">{</span>
+  <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+    <span class="nc">Pattern</span> <span class="n">myPattern</span> <span class="o">=</span> <span class="nc">Pattern</span><span class="o">.</span><span class="na">compile</span><span class="o">(</span><span class="s">"([a-zA-Z0-9._%-]+)@([a-zA-Z0-9.-]+).([a-zA-Z]{2,6})"</span><span class="o">);</span>
+    <span class="nc">Matcher</span> <span class="n">myMatcher</span> <span class="o">=</span> <span class="n">myPattern</span><span class="o">.</span><span class="na">matcher</span><span class="o">(</span><span class="s">"=ssss- ***çhola@4geeks.com#(+++) %&amp;"</span><span class="o">);</span>
+    <span class="k">while</span> <span class="o">(</span><span class="n">myMatcher</span><span class="o">.</span><span class="na">find</span><span class="o">())</span> <span class="o">{</span>
+        <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">println</span><span class="o">(</span><span class="s">"Encontrado: "</span> <span class="o">+</span> <span class="n">myMatcher</span><span class="o">.</span><span class="na">group</span><span class="o">());</span>
+    <span class="o">}</span>
+  <span class="o">}</span>
+<span class="o">}</span>
+<span class="c1">// Consola: Encontrado: hola@4geeks.com</span>
+</code></pre></div></div>
+
+<p>La gran mayoría de direcciones de email se componen esencialmente de 3 textos unidos por el carácter <code class="language-plaintext highlighter-rouge">@</code> y por el <code class="language-plaintext highlighter-rouge">.</code> que contiene el nombre de dominio. Por lo cual nuestro patrón también tendrá 3 partes:</p>
+
+<ul>
+  <li>La primera <code class="language-plaintext highlighter-rouge">([a-zA-Z0-9._%-]+)</code> indica que permitirá cualquier letra minúscula o mayúscula, cualquier dígito del <code class="language-plaintext highlighter-rouge">0</code> al <code class="language-plaintext highlighter-rouge">9</code> y luego vemos los caracteres: <code class="language-plaintext highlighter-rouge">._%-</code> que también son válidos en esta parte del email, finalmente cerramos el <code class="language-plaintext highlighter-rouge">]</code> y agregamos el carácter <code class="language-plaintext highlighter-rouge">+</code> para indicar que la longitud de esta parte puede ser mayor a 1.</li>
+  <li>La segunda parte <code class="language-plaintext highlighter-rouge">([a-zA-Z0-9.-]+)</code> nuevamente permite cualquier letra minúscula o mayúscula, cualquier dígito del <code class="language-plaintext highlighter-rouge">0</code> al <code class="language-plaintext highlighter-rouge">9</code> pero ahora únicamente permitiremos los caracteres <code class="language-plaintext highlighter-rouge">.-</code> que puede contener el nombre de dominio antes del punto y finalmente también agregamos el carácter <code class="language-plaintext highlighter-rouge">+</code> para indicar que la longitud de esta parte puede ser mayor a 1.</li>
+  <li>La tercera parte <code class="language-plaintext highlighter-rouge">([a-zA-Z]{2,6})</code> se refiere al texto que va despues del punto en el nombre de dominio, por lo que vamos a permitir únicamente letras minúsculas o mayúsculas y al cerrar el <code class="language-plaintext highlighter-rouge">]</code> agregamos la expresión <code class="language-plaintext highlighter-rouge">{2,6}</code> para indicar que este texto debe tener al menos 2 caracteres y no puede ser mayor de 6 caracteres.</li>
+</ul>
+
+<p>Como hemos visto anteriormente cada una de estas expresiones individuales debe de ir dentro de paréntesis <code class="language-plaintext highlighter-rouge">()</code>.</p>
+
+<h3 id="casos-de-uso-de-las-expresiones-regulares-en-java">Casos de uso de las expresiones regulares en Java</h3>
+
+<p>Algunos de los casos de uso más comunes para las expresiones regulares en Java son:</p>
+
+<ul>
+  <li>Validar una dirección de correo electrónico.</li>
+  <li>Validar un número telefónico.</li>
+  <li>Encontrar urls en un texto.</li>
+  <li>Validar si un texto contiene caracteres especiales.</li>
+  <li>Validar las características de una contraseña, por ejemplo, que contenga números, mayúsculas, minúsculas y caracteres especiales.</li>
+</ul>
+
+<h3 id="ejercicios-propuestos-del-tema-5">Ejercicios propuestos del Tema 5</h3>
+
+<p><strong>Expresiones regulares</strong></p>
+
+<h3 id="bloque-iv-ejercicios-de-expresiones-regulares">BLOQUE IV: Ejercicios de expresiones regulares</h3>
+
+<h4 id="ejercicio-525-formato-de-hora">Ejercicio 5.25: Formato de hora</h4>
+
+<p>Crea la <code class="language-plaintext highlighter-rouge">regexp</code> (expresión regular) para comprobar si una cadena tiene el formato de hora HH:MM, donde:</p>
+
+<ul>
+  <li>HH debe ser un valor entre 00 y 23</li>
+  <li>MM entre 00 y 59.</li>
+</ul>
+
+<h4 id="ejercicio-526-formato-de-fecha">Ejercicio 5.26: Formato de fecha</h4>
+
+<p>Valida que una cadena coincida con el formato de fecha DD/MM/AAAA.</p>
+
+<h4 id="ejercicio-527-formato-de-isbn">Ejercicio 5.27: Formato de ISBN</h4>
+
+<p>El ISBN es un código que identifica de manera única cada obra escrita. El <a href="https://www.bibliopos.es/manual-de-usuario-del-isbn-guia-definitiva/">artículo indicado</a> empieza explicando el formato:</p>
+
+<p><img src="../../assets/images/A7_isbn_elementos.png" alt="Ejercicio 5.27: Formato de ISBN" /></p>
+
+<ul>
+  <li><strong>Elemento de prefijo</strong>: actualmente sólo puede ser 978 ó 979. Siempre tiene 3 dígitos de longitud.</li>
+  <li><strong>Elemento de grupo de registro:</strong> identifica el país en particular, la región geográfica o el área lingüística. De longitud variable: entre 1 y 5 dígitos.</li>
+  <li><strong>Elemento del titular:</strong> identifica el editor o la imprenta en particular. De longitud variable, hasta 7 dígitos.</li>
+  <li><strong>Elemento de publicación:</strong> identifica la edición y el formato específicos de un título concreto. De longitud variable, hasta 6 dígitos.</li>
+  <li><strong>Dígito de control:</strong> último dígito que valida matemáticamente el resto del número.</li>
+</ul>
+
+<p>Crea un patrón adecuado para validar este formato.</p>
+
+<h4 id="ejercicio-528-nombre-y-apellidos">Ejercicio 5.28: Nombre y apellidos</h4>
+
+<p>Valida si un nombre completo introducido por el usuario cumple que tiene <strong>dos apellidos</strong>.</p>
+
+<blockquote>
+  <p>ℹ️ Como plus de dificultad, comprueba que la primera letra de cada palabra es mayúscula y el resto minúscula.</p>
+</blockquote>
+
+<h4 id="ejercicio-529-tarjeta-de-crédito">Ejercicio 5.29: Tarjeta de crédito</h4>
+
+<p>Comprueba si un número de tarjeta de crédito tiene un formato válido (16 dígitos en grupos de 4 separados por espacios).</p>
+
+<h4 id="ejercicio-530-url">Ejercicio 5.30: URL</h4>
+
+<p>Valida que un texto sea una URL válida. Para ello:</p>
+
+<ol>
+  <li>Puede empezar por <strong>http</strong> o <strong>https</strong>.</li>
+  <li>Después de <strong>http://</strong> o <strong>https://</strong> puede ir <strong>www</strong> o no. Es decir, el dominio puede ser https://www.dominio.com ó https://dominio.com</li>
+  <li>El sufijo del dominio puede tener 2 ó 3 caracteres: .com, .org, .es, .io, etc.</li>
+  <li>Puede acabar en /</li>
+</ol>
+
+<h4 id="ejercicio-531-números-de-teléfono">Ejercicio 5.31: Números de teléfono</h4>
+
+<p>Se ha extraído el siguiente texto de la Wikipedia:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nc">Fijos</span>
+<span class="nc">En</span> <span class="nc">España</span><span class="o">,</span> <span class="n">los</span> <span class="n">números</span> <span class="n">telefónicos</span> <span class="n">de</span> <span class="n">la</span> <span class="n">red</span> <span class="n">fija</span> <span class="n">nacional</span> <span class="n">están</span> <span class="n">formados</span> <span class="n">por</span> <span class="n">nueve</span> <span class="n">dígitos</span> <span class="n">y</span> <span class="n">empiezan</span> <span class="n">por</span> <span class="mi">9</span> <span class="n">u</span> <span class="mi">8</span><span class="o">,</span> <span class="n">siguiendo</span> <span class="n">el</span> <span class="n">formato</span> <span class="mi">9</span><span class="no">AX</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="n">o</span> <span class="mi">8</span><span class="no">AX</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">desde</span> <span class="n">fuera</span> <span class="n">de</span> <span class="nc">España</span> <span class="o">:</span> <span class="o">+</span><span class="mi">34</span> <span class="mi">9</span><span class="no">AX</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="n">o</span> <span class="o">+</span><span class="mi">34</span> <span class="mi">8</span><span class="no">AX</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span><span class="o">),</span> <span class="n">siendo</span> <span class="n">el</span> <span class="n">primer</span> <span class="no">A</span> <span class="n">una</span> <span class="n">cifra</span> <span class="n">distinta</span> <span class="n">de</span> <span class="mi">0</span> <span class="n">o</span> <span class="n">de</span> <span class="mi">9</span><span class="o">.</span> <span class="nc">Los</span> <span class="n">números</span> <span class="n">que</span> <span class="n">comienzan</span> <span class="n">por</span> <span class="mi">90</span> <span class="n">y</span> <span class="mi">80</span> <span class="n">no</span> <span class="n">son</span> <span class="n">números</span> <span class="n">geográficos</span><span class="o">,</span> <span class="n">sino</span> <span class="n">números</span> <span class="n">de</span> <span class="n">tarifas</span> <span class="n">especiales</span><span class="o">,</span> <span class="n">que</span> <span class="n">pueden</span> <span class="n">ir</span> <span class="n">desde</span> <span class="n">números</span> <span class="n">gratuitos</span> <span class="o">(</span><span class="mi">900</span> <span class="n">y</span> <span class="mi">800</span><span class="o">),</span> <span class="n">hasta</span> <span class="n">números</span> <span class="n">con</span> <span class="n">coste</span> <span class="nf">adicional</span> <span class="o">(</span><span class="mi">80</span><span class="no">X</span><span class="o">).</span> <span class="nc">Los</span> <span class="n">números</span> <span class="n">que</span> <span class="n">comienzan</span> <span class="n">por</span> <span class="mi">5</span> <span class="n">y</span> <span class="n">algunos</span> <span class="n">que</span> <span class="n">empiezan</span> <span class="n">por</span> <span class="mi">8</span><span class="o">,</span> <span class="n">son</span> <span class="n">utilizados</span> <span class="n">como</span> <span class="n">números</span> <span class="n">nómadas</span> <span class="n">o</span> <span class="nf">virtuales</span> <span class="o">(</span><span class="n">telefonía</span> <span class="no">IP</span><span class="o">),</span> <span class="n">siendo</span> <span class="n">la</span> <span class="n">libertad</span> <span class="n">de</span> <span class="n">localización</span> <span class="n">plena</span> <span class="n">para</span> <span class="n">los</span> <span class="n">que</span> <span class="n">empiezan</span> <span class="n">por</span> <span class="mi">5</span> <span class="o">(</span><span class="n">sin</span> <span class="n">vinculación</span> <span class="n">geográfica</span><span class="o">)</span> <span class="n">y</span> <span class="n">vinculados</span> <span class="n">a</span> <span class="n">una</span> <span class="n">provincia</span> <span class="n">para</span> <span class="n">los</span> <span class="n">que</span> <span class="n">empiezan</span> <span class="n">por</span> <span class="mi">8</span><span class="o">.</span> <span class="nc">Algunos</span> <span class="n">municipios</span> <span class="n">fronterizos</span> <span class="n">pueden</span> <span class="n">tener</span> <span class="n">el</span> <span class="n">prefijo</span> <span class="n">de</span> <span class="n">la</span> <span class="n">provincia</span> <span class="n">limítrofe</span><span class="o">.</span>
+<span class="nc">Para</span> <span class="n">marcar</span> <span class="n">con</span> <span class="n">número</span> <span class="n">oculto</span> <span class="n">desde</span> <span class="n">un</span> <span class="n">fijo</span><span class="o">,</span> <span class="n">hay</span> <span class="n">que</span> <span class="n">marcar</span> <span class="mo">067</span> <span class="n">antes</span> <span class="o">(</span><span class="nl">ejemplo:</span> <span class="mo">067</span> <span class="no">XYZ</span> <span class="no">AB</span> <span class="no">CD</span> <span class="no">EF</span><span class="o">)</span>
+<span class="nc">Móviles</span>
+<span class="nc">Los</span> <span class="n">números</span> <span class="n">de</span> <span class="n">telefonía</span> <span class="n">móvil</span> <span class="n">están</span> <span class="n">formados</span> <span class="n">por</span> <span class="n">nueve</span> <span class="n">dígitos</span> <span class="n">y</span> <span class="n">comienzan</span> <span class="n">por</span> <span class="mi">6</span> <span class="n">y</span><span class="o">,</span> <span class="n">desde</span> <span class="n">octubre</span> <span class="n">de</span> <span class="mi">2011</span> <span class="n">para</span> <span class="n">algunas</span> <span class="n">operadoras</span><span class="o">,</span> <span class="n">pueden</span> <span class="n">comenzar</span> <span class="n">por</span> <span class="mi">7</span><span class="o">,</span> <span class="n">siguiendo</span> <span class="n">el</span> <span class="n">formato</span> <span class="mi">6</span><span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="no">CD</span> <span class="n">o</span> <span class="mi">7</span><span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="nf">CD</span> <span class="o">(</span><span class="n">desde</span> <span class="n">fuera</span> <span class="n">de</span> <span class="nc">España</span> <span class="o">:</span> <span class="o">+</span><span class="mi">34</span> <span class="mi">6</span><span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="no">CD</span> <span class="n">o</span> <span class="o">+</span><span class="mi">34</span> <span class="mi">7</span><span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="no">CD</span><span class="o">).</span> <span class="nc">Originalmente</span><span class="o">,</span> <span class="n">cada</span> <span class="n">operador</span> <span class="n">tenía</span> <span class="n">asignados</span> <span class="n">unos</span> <span class="n">prefijos</span> <span class="n">concretos</span><span class="o">,</span> <span class="n">por</span> <span class="n">ejemplo</span> <span class="n">el</span> <span class="mi">618</span> <span class="n">era</span> <span class="n">de</span> <span class="nc">Movistar</span> <span class="n">y</span> <span class="n">el</span> <span class="mi">664</span> <span class="n">era</span> <span class="n">de</span> <span class="nc">Vodafone</span><span class="o">.</span> <span class="nc">Sin</span> <span class="n">embargo</span><span class="o">,</span> <span class="n">como</span> <span class="n">existe</span> <span class="n">la</span> <span class="n">posibilidad</span> <span class="n">de</span> <span class="n">cambiar</span> <span class="n">de</span> <span class="n">compañía</span> <span class="n">manteniendo</span> <span class="n">el</span> <span class="n">número</span> <span class="n">mediante</span> <span class="n">la</span> <span class="n">portabilidad</span><span class="o">,</span> <span class="n">esto</span> <span class="n">ya</span> <span class="n">no</span> <span class="n">se</span> <span class="n">cumple</span> <span class="n">siempre</span><span class="o">.</span>
+<span class="nc">Para</span> <span class="n">marcar</span> <span class="n">con</span> <span class="n">número</span> <span class="n">oculto</span> <span class="n">desde</span> <span class="n">un</span> <span class="n">móvil</span><span class="o">,</span> <span class="n">hay</span> <span class="n">que</span> <span class="n">marcar</span> <span class="err">#</span><span class="mi">31</span><span class="err">#</span> <span class="n">antes</span> <span class="o">(</span><span class="n">ejemplo</span> <span class="o">:</span> <span class="err">#</span><span class="mi">31</span><span class="err">#</span> <span class="no">XYZ</span> <span class="no">AB</span> <span class="no">CD</span> <span class="no">EF</span><span class="o">).</span>
+<span class="nc">Tarificación</span> <span class="n">adicional</span>
+<span class="nc">Los</span> <span class="n">números</span> <span class="n">de</span> <span class="n">tarificación</span> <span class="n">adicional</span> <span class="n">pueden</span> <span class="n">comenzar</span> <span class="n">por</span> <span class="mi">90</span> <span class="n">o</span> <span class="n">por</span> <span class="mi">80</span><span class="o">,</span> <span class="n">y</span> <span class="n">existen</span> <span class="n">varios</span> <span class="nl">tipos:</span>
+<span class="nc">Gratuitos</span> <span class="n">para</span> <span class="n">el</span> <span class="nl">llamante:</span> <span class="mi">900</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="n">y</span> <span class="mi">800</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">el</span> <span class="n">coste</span> <span class="n">lo</span> <span class="n">abona</span> <span class="n">el</span> <span class="n">que</span> <span class="n">recibe</span> <span class="n">la</span> <span class="n">llamada</span><span class="o">);</span>
+<span class="nc">Coste</span> <span class="nl">bajo:</span> <span class="mi">901</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">precio</span> <span class="n">de</span> <span class="n">llamada</span> <span class="n">nacional</span> <span class="n">repartido</span> <span class="n">entre</span> <span class="n">el</span> <span class="n">abonado</span> <span class="n">llamante</span> <span class="n">y</span> <span class="n">el</span> <span class="n">llamado</span><span class="o">)</span> <span class="n">y</span> <span class="mi">902</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">precio</span> <span class="n">llamada</span> <span class="n">nacional</span> <span class="n">para</span> <span class="n">el</span> <span class="n">llamante</span><span class="o">);</span>
+<span class="nc">Coste</span> <span class="nl">alto:</span> <span class="mi">905</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">para</span> <span class="n">llamadas</span> <span class="n">masivas</span> <span class="n">o</span> <span class="n">televoto</span><span class="o">),</span> <span class="mi">907</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">líneas</span> <span class="n">de</span> <span class="n">sistemas</span> <span class="n">de</span> <span class="n">datos</span><span class="o">)</span> <span class="n">y</span> <span class="mi">803</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="o">/</span> <span class="mi">806</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="o">/</span> <span class="mi">807</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span><span class="o">;</span> <span class="n">todos</span> <span class="n">estos</span> <span class="n">con</span> <span class="n">un</span> <span class="n">coste</span> <span class="n">elevado</span> <span class="n">y</span> <span class="n">remuneración</span> <span class="n">para</span> <span class="n">el</span> <span class="nf">llamado</span> <span class="o">(</span><span class="n">el</span> <span class="n">llamante</span> <span class="n">paga</span> <span class="n">un</span> <span class="n">sobre</span> <span class="n">precio</span> <span class="n">para</span> <span class="n">el</span> <span class="nl">servicio:</span> <span class="mi">803</span> <span class="o">(</span><span class="n">adultos</span><span class="o">),</span> <span class="mi">806</span> <span class="o">(</span><span class="n">tarot</span><span class="o">)</span> <span class="n">y</span> <span class="mi">807</span> <span class="o">(</span><span class="n">profesionales</span><span class="o">)).</span>
+<span class="nl">Otros:</span> <span class="mi">908</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="no">AB</span> <span class="o">/</span> <span class="mi">909</span> <span class="no">XY</span> <span class="no">WZ</span> <span class="nf">AB</span> <span class="o">(</span><span class="n">acceso</span> <span class="n">a</span> <span class="nc">Internet</span><span class="o">).</span>
+<span class="nc">Anteriormente</span> <span class="n">también</span> <span class="n">existían</span> <span class="n">los</span> <span class="n">números</span> <span class="n">de</span> <span class="n">radiobúsqueda</span> <span class="n">que</span> <span class="n">empezaban</span> <span class="n">por</span> <span class="mi">940</span><span class="o">,</span> <span class="n">pero</span> <span class="n">este</span> <span class="n">servicio</span> <span class="n">ha</span> <span class="n">finalizado</span> <span class="n">y</span> <span class="n">actualmente</span> <span class="n">ese</span> <span class="n">prefijo</span> <span class="n">se</span> <span class="n">encuentra</span> <span class="n">sin</span> <span class="n">asignar</span><span class="o">.</span>
+</code></pre></div></div>
+
+<p>Crea un método para identifica los números de teléfono <strong>fijo geográficos</strong> (para llamadas normales) y los de <strong>tarificación especial</strong>.</p>
+
+<p>Haz lo mismo para detectar los números de teléfono móvil.</p>
+
+<p>Finalmente, crea expresiones regulares para las tarificaciones adicionales: las gratuitas para el llamante, las de coste bajo, coste alto y los de acceso a Internet (908 y 909).</p>
+
+<p>Introduce esas expresiones regulares en constantes estáticas y úsalas en un main para ver que son correctas. Haz pruebas tanto válidas como incorrectas para comprobar que están bien construidas.</p>
+
+<h4 id="ejercicio-532-números-de-teléfono-de-andalucía">Ejercicio 5.32: Números de teléfono de Andalucía</h4>
+
+<p>Consultado la <a href="https://es.wikipedia.org/wiki/N%C3%BAmeros_de_tel%C3%A9fono_de_Espa%C3%B1a"><strong>página de la Wikipedia</strong></a> del ejercicio anterior, toma los prefijos de las provincias andaluzas de la <a href="https://es.wikipedia.org/wiki/N%C3%BAmeros_de_tel%C3%A9fono_de_Espa%C3%B1a#Prefijos_provinciales"><strong>tabla</strong></a> y crea la siguiente matriz:</p>
+
+<p>En la primera fila introduce los nombres de las provincias andaluzas y en la segunda la expresión regular que valide los teléfonos fijos de dichas provincias.</p>
+
+<p>Así, en la columna 0 tenemos la provincia de Almería (fila 0) y su patrón de teléfono fijo (fila 1).</p>
+
+<p>Haz los siguientes métodos:</p>
+
+<ol>
+  <li>Uno que reciba un <strong>número de teléfono</strong> y devuelva un texto con la provincia a la que pertenece. Si no corresponde a ninguna provincia de las registradas, devolverá cadena vacía.</li>
+  <li>Otro que reciba dos parámetros: un <strong>nombre de provincia</strong> y un <strong>número de teléfono</strong>.<br />
+El método devolverá true si el número sigue el patrón de dicha provincia y false en caso contrario.</li>
+  <li>Otro que reciba un <strong>número de teléfono</strong> y devuelva true si el teléfono es de cualquier provincia andaluza.</li>
+</ol>
+
+<h4 id="ejercicio-533-enumerar-datos-de-contacto-de-andalucía">Ejercicio 5.33: Enumerar datos de contacto de Andalucía</h4>
+
+<p>Teniendo en cuenta el ejercicio anterior, haz un método que muestre por pantalla la lista de teléfonos andaluces que extraiga de un texto. Para tus pruebas, puedes usar el texto que se ofrece en el <strong>anexo i</strong>.</p>
+
+<blockquote>
+  <p>ℹ️ Recuerda que puedes englobar en triples comillas dobles un texto grande.</p>
+</blockquote>
+
+<h3 id="anexo-i">Anexo i</h3>
+
+<p>Texto de pruebas para expresiones regulares. Puedes usar todo el texto o parte de él:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>CONTACTO GENERAL
+AYUNTAMIENTO
+Plaza de la Constitución s/n.
+04003 Almería (España)
+950 210 000 – Atención a Ciudadanos
+677 525 777 – Atención usuarios portal web
+ayto@aytoalmeria.es
+PADRÓN DE HABITANTES
+Plaza de la Constitución S/N, 04003
+REGISTRO Y ATENCIÓN CIUDADANA
+Plaza de la Constitución s/n, 04003 Almería
++34 950 21 00 00 (Ext. 4027)
+registro@aytoalmeria.es
+POLICÍA LOCAL
+Av. del Mediterráneo, 255, 04006 Almería
+092 Desde cualquier punto dentro del municipio de Almería
++34 950 202 947 Desde cualquier punto dentro y fuera del municipio de Almería
+plocal.areadirectiva@aytoalmeria.es
+GESTIÓN TRIBUTARIA
+Calle Trajano, 11 04001 Almería (España)
++34 950 21 00 84
+aytoalmeria@canaltributos.com
+AGRICULTURA Y PESCA
+Plaza de la Constitución, s/n, 04003 Almería
++34 950 21 00 00
+bcarrillo@aytoalmeria.es
+ECONOMÍA
+Calle Juez, 1
++34 950 21 00 72
+concejalia.hacienda@aytoalmeria.es
+EMPLEO PÚBLICO
+Av. del Mediterráneo, 255, 04006 Almería
++34 950 21 00 00 (Ext. 2203 / 2926)
+seleccion@aytoalmeria.es
+ÁREA DE CULTURA, EDUCACIÓN Y TRADICIONES
+Plaza de la Constitución, S/N Planta 3ª Almería 04071
++34 950 21 04 46
+cultura@aytoalmeria.es
+PROMOCIÓN DE LA CIUDAD Y COMERCIO
+Plaza Rincón de Espronceda, 12, 04001
++34 950 21 00 00
+promocionycomercio@aytoalmeria.es
+PROTECCIÓN CIVIL
+Av. del Mediterráneo, 255, 04006 Almería
++34 950 22 86 11
+protcivil@aytoalmeria.es
+SERVICIOS MUNICIPALES
+Plaza Rincón de Espronceda, 04001
++34 950 21 00 00 (Ext. 2185)
+serviciosmunicipales@aytoalmeria.es
+SERVICIO DE CONTRATACIÓN
+Av. del Mediterráneo, 255, 04006 Almería
++34 950 21 00 00
+serviciodecontratacion@aytoalmeria.es
+ALMERÍA XXI
+Plaza Careaga, 7, 04003 Almería
++34 950 62 09 12
+info@almeria21.com
+DEPORTES
+C/ Alcalde Santiago Martínez Cabrejas, 5
++34 950 33 21 00
+pmdalmeria@aytoalmeria.es
+INTERALMERÍA TV
+Retamar 04131
++34 950 20 88 81
+info@interalmeriatv.com
+BOMBEROS
+Calle Sta. Bárbara, 04009 Almería
+080 Desde cualquier punto dentro del municipio de Almería
++34 950 202 950 Desde cualquier punto dentro y fuera del municipio de Almería
+bomberos@aytoalmeria.es
+TESORERÍA Y CONTABILIDAD
+Calle Juez, 7 04002 Almería (España)
++34 950 21 00 77
+unidadcontabilidad@aytoalmeria.es
+tesoreria@aytoalmalmeria.es
+INTERVENCIÓN
+Calle Juez, 7 04002 Almería (España)
++34 950 21 00 00. Ext: 2419
+intervencion@aytoalmeria.es
+SEGURIDAD Y MOVILIDAD URBANA
+Av. del Mediterráneo, 255, 04006 Almería
++34 950 21 00 00
+segciudadana@aytoalmeria.es
+PRESIDENCIA Y PLANIFICACIÓN
+Carretera de Ronda 58,Antiguo Preventorio
++34 950 21 06 47
+mjbuendia@aytoalmeria.es
+ÁREA FUNCIÓN PÚBLICA
+Av. del Mediterráneo, 255, 04006 Almería
++34 950 21 00 00
+personal@aytoalmeria.es
+GERENCIA MUNICIPAL Y URBANISMO
+Calle Marín 3, 04004 Almería
++34 950 21 00 00
+urbanismo@aytoalmeria.es
+SOSTENIBILIDAD AMBIENTAL
+Plaza Constitución, s/n, 04003
++34 950 21 00 00.
+surbanos@aytoalmeria.es
+FAMILIA, IGUALDAD Y PARTICIPACIÓN CIUDADANA
+Avda. del Mediterráneo, 255,Esquina A Ctra. de Nija
++34 950 01 39 13
+concejal.asuntosociales@aytoalmeria.es
+EDIFICIO EMPLEO Y EMPRENDIMIENTO
+C/ Alcalde Muñoz 12
+empleo@aytoalmeria.es
+</code></pre></div></div>
+:ET
