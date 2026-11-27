@@ -41,7 +41,9 @@ A partir de ahora, Spring Security **protegerá todos los endpoints** automátic
 
 Como hemos visto, cuando añades Spring Security al proyecto, **todos los endpoints quedan protegidos por defecto**: si el usuario intenta acceder a cualquier URL sin haberse autenticado, Spring Security le redirigirá automáticamente a un formulario de login.
 
-Pero normalmente querremos más control: definir qué rutas son públicas, qué rutas son privadas y personalizar el formulario de login. Para eso, se crea una **clase de configuración** anotada con `@Configuration` que le dice a Spring Security cómo comportarse.
+> *Durante el desarrollo, Spring te proporciona un usuario de prueba con el que puedes acceder a cualquier endpoint. Ese usuario es **user**, y la contraseña (temporal y aleatoria) se mostrará en el terminal de texto cada vez que lances la aplicación (solo sirve para esa ejecución).*
+
+Pero normalmente querremos más control: definir qué rutas son públicas, qué rutas son privadas, personalizar el formulario de login, establecer qué usuarios están autenticados mediante una tabla de la base de datos, etc. Para eso, se crea una **clase de configuración** anotada con `@Configuration` que le dice a Spring Security cómo comportarse.
 
 A continuación veremos el proceso completo, paso a paso.
 

@@ -1,4 +1,4 @@
-I"雒<h2 class="no_toc" id="54-autenticaci贸n-con-spring-security">5.4. Autenticaci贸n con Spring Security</h2>
+I"<h2 class="no_toc" id="54-autenticaci贸n-con-spring-security">5.4. Autenticaci贸n con Spring Security</h2>
 
 <ul id="markdown-toc">
   <li><a href="#541-instalar-spring-security" id="markdown-toc-541-instalar-spring-security">5.4.1. Instalar Spring Security</a></li>
@@ -30,7 +30,11 @@
 
 <p>Como hemos visto, cuando a帽ades Spring Security al proyecto, <strong>todos los endpoints quedan protegidos por defecto</strong>: si el usuario intenta acceder a cualquier URL sin haberse autenticado, Spring Security le redirigir谩 autom谩ticamente a un formulario de login.</p>
 
-<p>Pero normalmente querremos m谩s control: definir qu茅 rutas son p煤blicas, qu茅 rutas son privadas y personalizar el formulario de login. Para eso, se crea una <strong>clase de configuraci贸n</strong> anotada con <code class="language-plaintext highlighter-rouge">@Configuration</code> que le dice a Spring Security c贸mo comportarse.</p>
+<blockquote>
+  <p><em>Durante el desarrollo, Spring te proporciona un usuario de prueba con el que puedes acceder a cualquier endpoint. Ese usuario es <strong>user</strong>, y la contrase帽a (temporal y aleatoria) se mostrar谩 en el terminal de texto cada vez que lances la aplicaci贸n (solo sirve para esa ejecuci贸n).</em></p>
+</blockquote>
+
+<p>Pero normalmente querremos m谩s control: definir qu茅 rutas son p煤blicas, qu茅 rutas son privadas, personalizar el formulario de login, establecer qu茅 usuarios est谩n autenticados mediante una tabla de la base de datos, etc. Para eso, se crea una <strong>clase de configuraci贸n</strong> anotada con <code class="language-plaintext highlighter-rouge">@Configuration</code> que le dice a Spring Security c贸mo comportarse.</p>
 
 <p>A continuaci贸n veremos el proceso completo, paso a paso.</p>
 
