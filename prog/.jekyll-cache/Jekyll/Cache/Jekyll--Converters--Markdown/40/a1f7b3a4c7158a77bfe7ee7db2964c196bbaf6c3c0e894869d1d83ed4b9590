@@ -1,0 +1,13 @@
+I"�<h1 class="no_toc" id="ud-4-estructuras-de-almacenamiento">UD 4. Estructuras de almacenamiento</h1>
+
+<p><img src="../assets/images/04_intro.png" alt="Imagen de introducción al tema 4" /></p>
+
+
+<p>Hasta ahora hemos trabajado con los <strong>tipos primitivos</strong> de Java (enteros, reales, caracteres y lógicos) y con clases más o menos complejas creadas por nosotros o utilizadas a partir de la librería de clases del JDK, tales como <code class="language-plaintext highlighter-rouge">String</code>, <code class="language-plaintext highlighter-rouge">Scanner</code> o <code class="language-plaintext highlighter-rouge">Math</code>.</p>
+
+<p>Sin embargo, en los programas reales esto no suele ser suficiente, sino que, para tratar de modelar el mundo real, es frecuente recurrir a clases capaces de <strong>almacenar en su interior muchos objetos</strong> que, a su vez, pueden ser de tipos primitivos u otros objetos.</p>
+
+<p>Estas clases que almacenan dentro muchos objetos se llaman a menudo <strong>colecciones</strong> o <strong>estructuras de almacenamiento</strong>. Este último nombre viene de la anticuada denominación “estructuras de datos” que se usaba en programación estructurada.</p>
+
+<p>En este tema vamos a hacer un repaso por las principales clases para almacenamiento y manipulación de datos que existen en Java. Empezaremos por los <strong>arrays estáticos</strong> convencionales (también llamados vectores, matrices o arreglos), seguiremos con las poderosas <strong>colecciones</strong> de Java (<code class="language-plaintext highlighter-rouge">Vector</code>, <code class="language-plaintext highlighter-rouge">ArrayList</code>, <code class="language-plaintext highlighter-rouge">HashMap</code> y otros) y, por supuesto, hablaremos por fin de los omnipresentes <code class="language-plaintext highlighter-rouge">Strings</code>, que ya hemos manejado de forma intuitiva y que ahora formalizaremos.</p>
+:ET

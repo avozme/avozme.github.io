@@ -10,43 +10,45 @@ grandparent: Programación
 
 ## 4.8. Ejercicios propuestos
 
-Aquí va la batería de ejercicios propuestos. Como en anteriores temas, hemos marcado con un asterisco los que encontrarás resueltos en la siguiente sección, y seguimos recomendándote que primero trates de hacerlos tú. No es necesario que los hagas todos, solo los que te parezcan más interesantes. También puedes construir otros programas que surjan de tus intereses. Recuerda que mantenerse motivado es fundamental.
+Aquí va la batería de ejercicios propuestos. Como en anteriores temas, te recomendamos que primero trates de hacerlos tú antes de recurrir al profesor (o a una IA) para ver una solución. ¡Esto es importantísimo!
 
-Para plantear las soluciones, puedes utilizar indistintamente arrays estáticos o colecciones de tipo ArrayList, HashMap o Vector, aunque yo te aconsejo que empieces por arrays estáticos y solo uses colecciones cuando sea estrictamente necesario o cuando te sientas suficientemente a gusto con los arrays estáticos y te apetezca probar algo más elaborado.
+No es necesario que los hagas todos, solo los que te parezcan más interesantes. También puedes construir otros programas parecidos que surjan de tus intereses. Recuerda que mantenerse motivado es fundamental.
+
+En algunos problemas se indica qué tipo de colección debes usar, pero en muchos otros, no, así que puedes utilizar indistintamente arrays estáticos o colecciones de tipo `ArrayList`, `HashMap` o `Vector`. Te aconsejamos que empieces por arrays estáticos, pues son más fáciles de manipular, y que solo des el salto a las colecciones cuando te sientas preparado y te apetezca probar algo más elaborado.
 
 ### BLOQUE I: Ejercicios de arrays unidimensionales
 
 #### Ejercicio 4.1: Inicializar array
 
-Escribe un programa en Java que defina dos arrays unidimensionales de 100 números enteros, uno llamado pares y otro impares.
+Escribe un programa en Java que defina dos arrays unidimensionales de 100 números enteros, uno llamado `pares` y otro `impares`.
 
-* Inicializa el array pares con los 100 primeros números pares positivos (es decir, pares\[0\] = 2, pares\[1\] = 4, pares\[2\] = 6, etc).
-* Inicializa el array impares con los 100 primeros números impares positivos (es decir, impares\[0\] = 1, impares\[1\] = 3, impares\[2\] = 5, etc).
+* Inicializa el array pares con los 100 primeros números pares positivos (es decir, `pares[0] = 2`, `pares[1] = 4`, `pares[2] = 6`, etc).
+* Inicializa el array impares con los 100 primeros números impares positivos (es decir, `impares[0] = 1`, `impares[1] = 3`, `impares[2] = 5`, etc).
 
 Imprímelo todo por la consola para comprobar que lo has hecho correctamente.
 
 #### Ejercicio 4.2: Contador de letras
 
-Crea una clase ContadorLetras que contenga un array de 100 caracteres (char\[\] letras) y cuatro métodos:
+Crea una clase `ContadorLetras` que contenga un array de 100 caracteres (`char[] letras`) y cuatro métodos:
 
-* rellenar(): Rellena el array con letras aleatorias (A-Z).
-* mostrar(): Muestra por la consola el contenido del array.
-* contarVocales(): devuelve el número de vocales que hay en el array.
-* contarConsonantes(): devuelve el número de consonantes que hay en el array.
+* `rellenar()`: Rellena el array con letras aleatorias (A-Z).
+* `mostrar()`: Muestra por la consola el contenido del array.
+* `contarVocales()`: devuelve el número de vocales que hay en el array.
+* `contarConsonantes()`: devuelve el número de consonantes que hay en el array.
 
-Crea otra clase, que llamaremos ContadorLetrasMain, que debe instanciar un objeto de tipo ContadorLetras, mostrar el array generado y mostrar además el número total de vocales y consonantes.
+Crea otra clase, que llamaremos `ContadorLetrasMain`, que debe instanciar un objeto de tipo `ContadorLetras`, mostrar el array generado y mostrar además el número total de vocales y consonantes.
 
 #### Ejercicio 4.3: Lotería primitiva
 
 La lotería primitiva es un juego en el que se eligen de un bombo 6 números al azar entre 1 y 49. Los jugadores apuestan por una combinación de 6 números y, si alguien acierta la combinación ganadora, se lleva el premio gordo.
 
-Vamos a escribir una clase Loteria con dos métodos que pueda generar combinaciones para jugar a la lotería primitiva y de comprobar si hemos ganado algún premio, y otra clase LoteriaMain que pida al usuario una apuesta de 6 números y luego use la clase Loteria para comprobar cuántos números ha acertado.
+Vamos a escribir una clase `Loteria` con dos métodos que pueda generar combinaciones para jugar a la lotería primitiva y de comprobar si hemos ganado algún premio, y otra clase `LoteriaMain` que pida al usuario una apuesta de 6 números y luego use la clase Loteria para comprobar cuántos números ha acertado.
 
-Por lo tanto, la clase Loteria necesitará:
+Por lo tanto, la clase `Loteria` necesitará:
 
-* Un atributo int\[6\] loteria para almacenar la combinación ganadora.
-* Un método void generarCombinacion() que genere al azar una combinación para jugar a la lotería primitiva asegurándose de que ningún número se repite. La guardará en el array loteria.
-* Un método int comprobarCombinacion(int\[\] combinacion) que reciba la combinación por la que apuesta el usuario y la compare con la ganadora. Devolverá el número de aciertos.
+* Un atributo `int[6] loteria` para almacenar la combinación ganadora.
+* Un método void `generarCombinacion()` que genere al azar una combinación para jugar a la lotería primitiva asegurándose de que ningún número se repite. La guardará en el array loteria.
+* Un método `int comprobarCombinacion(int[] combinacion)` que reciba la combinación por la que apuesta el usuario y la compare con la ganadora. Devolverá el número de aciertos.
 
 #### Ejercicio 4.4: Estadística
 
@@ -54,18 +56,20 @@ Escribe un programa que pida al usuario 10 números enteros y calcule el valor m
 
 #### Ejercicio 4.5: Ordenar array gigante
 
-Escribe una clase ArrayGigante que tenga como atributo un array de un millón de números enteros. Añade estos dos métodos:
+Escribe una clase `ArrayGigante` que tenga como atributo un array de un millón de números enteros. Añade estos dos métodos:
 
-* rellenarArray(): inicializará el array con valores aleatorios entre 0 y 2.000.000.
-* ordenarArray(): ordenará los elementos del array de menor a mayor, de manera que el que ocupe la posición 0 sea el menor de todos, el de la posición 1 sea el siguiente, y así sucesivamente. No utilices los métodos de ordenación de la biblioteca de Java, sino que debes idear un método de ordenación tú mismo/a.
+* `rellenarArray()`: inicializará el array con valores aleatorios entre 0 y 2.000.000.
+* `ordenarArray()`: ordenará los elementos del array de menor a mayor, de manera que el que ocupe la posición 0 sea el menor de todos, el de la posición 1 sea el siguiente, y así sucesivamente. No utilices los métodos de ordenación de la biblioteca de Java, sino que debes idear un método de ordenación tú mismo/a.
 
-Crea otra clase PruebaArrayGigante que, en el método main(), instancie un objeto de tipo ArrayGigante, lo rellene y lo ordene. Busca la manera de medir cuántos milisegundos tarda la operación de ordenación para que el propio programa te lo diga.
+Crea otra clase `PruebaArrayGigante` que, en el método `main()`, instancie un objeto de tipo `ArrayGigante`, lo rellene y lo ordene. Busca la manera de medir cuántos milisegundos tarda la operación de ordenación para que el propio programa te lo diga.
 
 #### Ejercicio 4.6: Buscar en array gigante
 
-Completa el método main() del programa anterior para que pregunte al usuario un número entre 0 y 2.000.000.
+Añade al método `main()` del programa anterior el código necesario para preguntar al usuario un número entre 0 y 2.000.000.
 
-El programa debe localizar ese número en el array, comunicando al usuario la posición que ocupa (si lo encuentra) o un mensaje de error (si no lo encuentra). De nuevo, trata de medir el tiempo de ejecución de la operación de búsqueda.
+El programa debe localizar ese número en el array, comunicando al usuario la posición que ocupa (si lo encuentra) o un mensaje de error (si no lo encuentra). 
+
+De nuevo, trata de medir el tiempo de ejecución de la operación de búsqueda.
 
 Por último, te animo a que construyas una versión alternativa de la clase ArrayGigante que utilice ArrayList en lugar de arrays estáticos y a que compares los tiempos de ejecución. ¿Será cierto que el ArrayList es más lento que el array estático? ¡Es tu ocasión para comprobarlo por ti mismo!
 
@@ -73,27 +77,27 @@ Por último, te animo a que construyas una versión alternativa de la clase Arra
 
 Supongamos que somos unos aficionados a la meteorología y que llevamos varios años registrando en una estación meteorológica casera las temperaturas máxima y mínima de cada día, y ahora queremos hacer una pequeña aplicación informática que haga algunas estadísticas sencillas con ese enorme volumen de datos recogidos a lo largo del tiempo.
 
-Crea una clase Medicion que tenga estos atributos privados:
+Crea una clase `Medicion` que tenga estos atributos privados:
 
-* double temperaturaMaxima
-* double temperaturaMinima
-* int dia
-* int mes
-* int anyo
+* `double temperaturaMaxima`
+* `double temperaturaMinima`
+* `int dia`
+* `int mes`
+* `int anyo`
 
 Añade getters y setters para todos esos atributos.
 
-Escribe después otra clase GestorTemperaturas que defina un array de 10.000 elementos de tipo Medicion (Serán las mediciones de los últimos 10.000 días).
+Escribe después otra clase `GestorTemperaturas` que defina un array de 10.000 elementos de tipo Medicion (Serán las mediciones de los últimos 10.000 días).
 
-En la clase GestorTemperaturas, crea los siguientes métodos:
+En la clase `GestorTemperaturas`, crea los siguientes métodos:
 
-* crearMediciones(): creará al azar las 10.000 mediciones y las guardará en el array. Las temperaturas pueden ser aleatorias, pero la temperatura máxima siempre debe ser mayor que la mínima, y ambas deben estar entre -10 y 40 grados. Los días, meses y años deben tener sentido, es decir, ser consecutivos desde la fecha de hoy hacia atrás.
-* mostrarMediciones(): mostrará por la consola las 10.000 mediciones de forma organizada y ordenada por años y meses.
-* calcularMediaMaxima(): este método devolverá el valor medio de todas las temperaturas máximas.
-* calcularMediaMinima(): este método devolverá el valor medio de todas las temperaturas mínimas.
-* calcularMedia(): este método devolverá el valor medio de la temperatura en todo el periodo.
-* calcularAnyoMasCalido(): este método devolverá el año más cálido, en promedio, de todo el periodo registrado.
-* main(): llamará a crearMediciones(), luego imprimirá todas las mediciones en la consola con mostrarMediciones() y por último mostrará las tres medias (máxima, mínima y total) y el año más cálido de todo el periodo de medidas.
+* `crearMediciones()`: creará al azar las 10.000 mediciones y las guardará en el array. Las temperaturas pueden ser aleatorias, pero la temperatura máxima siempre debe ser mayor que la mínima, y ambas deben estar entre -10 y 40 grados. Los días, meses y años deben tener sentido, es decir, ser consecutivos desde la fecha de hoy hacia atrás.
+* `mostrarMediciones()`: mostrará por la consola las 10.000 mediciones de forma organizada y ordenada por años y meses.
+* `calcularMediaMaxima():` este método devolverá el valor medio de todas las temperaturas máximas.
+* `calcularMediaMinima()`: este método devolverá el valor medio de todas las temperaturas mínimas.
+* `calcularMedia()`: este método devolverá el valor medio de la temperatura en todo el periodo.
+* `calcularAnyoMasCalido()`: este método devolverá el año más cálido, en promedio, de todo el periodo registrado.
+* `main()`: llamará a `crearMediciones()`, luego imprimirá todas las mediciones en la consola con `mostrarMediciones()` y por último mostrará las tres medias (máxima, mínima y total) y el año más cálido de todo el periodo de medidas.
 
 Como las mediciones son números aleatorios, cada vez que ejecutes este programa deberías obtener unos resultados ligeramente distintos. ¿O no?
 
@@ -110,27 +114,27 @@ El juego continúa hasta que el jugador acierta el código completo o agota un n
 
 Para implemetar este juego necesitaremos estas dos clases:
 
-*1) Clase CodigoSecreto*
+**1) Clase CodigoSecreto**
 
 Atributos:
 
-* int\[\] codigo
-* int longitud
+* `int[] codigo`
+* `int longitud`
 
 Métodos:
 
-* void generarCodigo() → genera los números aleatorios y los almacena en codigo.
-* int\[\] comprobarIntento(int\[\] intento) → devuelve un array de dos posiciones: \[aciertosPosicionCorrecta, aciertosFueraDeLugar\].
-* String toString() → devuelve el código como un String imprimible.
+* `void generarCodigo()` → genera los números aleatorios y los almacena en codigo.
+* `int[] comprobarIntento(int[] intento)` → devuelve un array de dos posiciones: [aciertosPosicionCorrecta, aciertosFueraDeLugar].
+* `String toString()` → devuelve el código como un String imprimible.
 
-*2) Clase JuegoCodigoSecreto*
+**2) Clase JuegoCodigoSecreto**
 
-Método main():
+Método `main()`:
 
-* Crea un objeto de tipo CodigoSecreto.
+* Crea un objeto de tipo `CodigoSecreto`.
 * Genera el código.
 * Pide al usuario que introduzca 5 números por intento.
-* Llama a comprobarIntento() y muestra los resultados.
+* Llama a `comprobarIntento()` y muestra los resultados.
 * Termina cuando acierte o se queden sin intentos.
 
 #### Ejercicio 4.9: Parejas de baile (ejercicio de dificultad elevada)
@@ -190,7 +194,7 @@ Por último, mostrará la matriz por la consola para asegurarnos de que todo ha 
 
 Define una clase MiMatriz que tenga como atributo un array de dos dimensiones de números enteros.
 
-* private int\[\]\[\] matriz;
+* private int[][] matriz;
 * int tam;
 
 Esta clase tendrá, además, estos métodos:
@@ -290,7 +294,7 @@ Para ello necesitaremos:
 
 2) Una clase **BatallaHechizos** donde crearemos el juego propiamente dicho. Esta clase tendrá:
 
-* Un atributo Hechizo\[4\]\[5\] hechizos: se trata de una matriz (array bidimensional) de hechizos, donde cada fila representa un tipo de hechizo (0 = agua, fila 1 = fuego, fila 2 = tierra, 3 = aire) y cada columna contiene un hechizo diferente dentro de ese tipo. Es decir, habrá 5 hechizos de cada tipo, aunque puedes inventarte más si quieres.
+* Un atributo Hechizo[4][5] hechizos: se trata de una matriz (array bidimensional) de hechizos, donde cada fila representa un tipo de hechizo (0 = agua, fila 1 = fuego, fila 2 = tierra, 3 = aire) y cada columna contiene un hechizo diferente dentro de ese tipo. Es decir, habrá 5 hechizos de cada tipo, aunque puedes inventarte más si quieres.
 * Un método inicializarHechizos() que rellenará la matriz de hechizos con datos para el juego. Los nombres de los hechizos los asignará el programa, pero los valores de defensa y ataque de cada hechizo se elegirán aleatoriamente y serán distintos en cada partida. El código de este método podría ser algo así:
 
 ```java
