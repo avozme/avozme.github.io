@@ -67,6 +67,11 @@ img {
 .table-wrapper {
   border-radius: 6px;
 }
+table th,
+table td {
+  text-align: center;
+  vertical-align: middle;
+}
 
 // Sidebar
 .nav-list .nav-list-item > .nav-list-link {

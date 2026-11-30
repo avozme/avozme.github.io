@@ -1841,6 +1841,8 @@ img { display: block; margin: 0 auto; }
 
 .table-wrapper { border-radius: 6px; }
 
+table th, table td { text-align: center; vertical-align: middle; }
+
 .nav-list .nav-list-item > .nav-list-link { border-radius: 5px; }
 
 .site-logo { background-position: center; }
