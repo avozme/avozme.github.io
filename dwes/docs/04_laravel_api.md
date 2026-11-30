@@ -365,7 +365,7 @@ Al igual que en la práctica anterior, **puedes y debes usar la IA** para ayudar
 
 1. **Construye pieza a pieza**. No pidas la API completa de golpe. Pide ayuda para entidades aisladas: *"Explícame cómo crear el controlador API para el modelo Course en Laravel (y dile cómo es tu tabla Course, claro)"*, o *"¿Cómo genero un token con Sanctum al hacer login?"*.
 2. **Entiende el funcionamiento**. Recuerda que el profesor revisará el código y te hará preguntas sobre él en el examen. ¡SIN IA!
-3. **No uses herramientas que desconozcas**. Si la IA te sugiere "Resources" complejos (`JsonResource`), "FormRequests" avanzados o repositorios que no dominas, pídele que simplifique el código para usar las técnicas que conoces y hemos visto en clase, o bien que te explique qué narices está haciendo (simplificar suele ser mejor estrategia; a las IAs se les va la pinza con facilidad).
+3. **No uses herramientas que desconozcas**. Si la IA te sugiere "Resources" complejos (`JsonResource`), "FormRequests" avanzados o repositorios que no dominas, pídele que te explique qué es todo eso. Y, si no estás seguro de entenderlo, pídele que simplifique el código para usar las técnicas que conoces o que entiendas mejor.
 
 > **Defensa del código (Eliminatorio)**: Recuerda que se evaluará tu conocimiento de la aplicación mediante defensa escrita **sin IA** durante el examen. No superar esto implica suspender automáticamente la práctica porque no habrás podido probar tu autoría.
 
@@ -373,6 +373,8 @@ Al igual que en la práctica anterior, **puedes y debes usar la IA** para ayudar
 #### Especificación de requisitos
 
 La aplicación será exclusivamente backend. No desarrollarás **ninguna vista HTML ni Blade**. Toda tu comunicación con ella debes hacerla con Postman, devolviendo y recibiendo JSON.
+
+Probaremos la aplicación con **Postman**, mediante la creción de una colección cuyo volcado en `.json` también deberás aportar.
 
 #### REQUISITO R1. Tablas de la base de datos
 
@@ -429,15 +431,17 @@ En **todos los endpoints anteriores** debes hacer las **comprobaciones** y **val
 
 Por ejemplo, devolver un `200 OK` cuando todo ha ido bien es correcto, pero `201 Created` es más adecuado que 200 si acabas de crear un nuevo recurso (como un curso o una academia). 
 
+Debe evitarse el error `500` de servidor y emitir un error apropiado a la situación. Por ejemplo, un `403` al intentar modificar un recurso para el que no tienes autorización o un `404` al intentar entrar a un recurso que no existe.
+
 Utiliza tu IA preferida para informarte sobre qué códigos son los más apropiados para cada respuesta.
 
 #### Normas de entrega
 
 Revisa bien las normas de entrega. No son un capricho: en una empresa u organización, respetarlas escrupulosamente es signo de **profesionalidad**. Por eso, el incumplimiento de las normas de entrega conllevará penalización o rechazo de la práctica:
 
-1. **ARCHIVO 1: Código fuente comprimido**: Sube a Moodle Centros un archivo ZIP con tu proyecto, **excluyendo la carpeta `/vendor` y `/node_modules`**.
-2. **ARCHIVO 2: Repositorio público**: Sube un archivo de texto con un link a tu repositorio público en GitHub o GitLab. Se revisará el historial de commits y que los mensajes sean descriptivos.
-3. **ARCHIVO 3: Vídeo de test con Postman**: Graba un vídeo capturando tu pantalla, con **tu propia voz** explicando brevemente cómo haces peticiones a tu API en Postman. Debe verse cómo el servidor responde con JSON a cada petición.
+1. **ARCHIVO 1: Código fuente comprimido**: Sube a Moodle Centros un archivo ZIP con tu proyecto, **excluyendo la carpeta `/vendor` y `/node_modules`**. ***Incluye el archivo .json con la colección de Postman*** en el directorio raíz de Laravel.
+2. **ARCHIVO 2: Repositorio público**: Sube un archivo de texto con un link a tu repositorio público en GitHub o GitLab. Se revisará que el historial de commits sea continuo, con commits pequeños y atómicos, y que los mensajes sean  descriptivos. ***Incluye el archivo .json con la colección de Postman*** en el directorio raíz del repositorio.
+3. **ARCHIVO 3: Vídeo de test con Postman**: Graba un vídeo capturando tu pantalla, con **tu propia voz** explicando brevemente cómo haces peticiones a tu API en Postman. Debe verse cómo el servidor responde con JSON a cada petición. 
 4. **ARCHIVO 4: Conversación con la IA**: Sube un archivo .md, .txt, .docx, .odt o .pdf con TODA tu conversación con la IA. Necesitamos ver cómo has interactuado con la Inteligencia Artificial.
 
 Recuerda que el proyecto debería poder ejecutarse sin errores descargando el ZIP (o clonando el repositorio) y lanzando `./vendor/bin/sail up -d` + `./vendor/bin/sail artisan migrate`. 
