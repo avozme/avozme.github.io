@@ -316,12 +316,11 @@ Arranca la aplicación ejecutando la clase principal desde tu IDE (o desde un te
 
 La entrega debe cumplir **estrictamente** con estos requisitos. El incumplimiento de cualquiera de ellos conllevará penalización o rechazo de la entrega:
 
-1. **ARCHIVO 1: codigo.zip, código fuente comprimido**: Sube a Moodle Centros un archivo ZIP con tu proyecto. Incluye la colección Postman (archivo .json) con la que hayas probado el API. **NO INCLUYAS la carpeta `/target`**, es muy pesada y no aporta nada al código fuente. (Si la incluyes, serás penalizado).
-2. **ARCHIVO 2: video.mp4, vídeo demostrativo**: Graba un vídeo capturando tu pantalla y mostrando el funcionamiento de tu aplicación: el CRUD, el inicio de sesión con los tres roles, un pedido completo y las pruebas del API con Postman (incluido el error `405`). Debes explicarlo **con tu propia voz** (no valen voces sintetizadas o IA). Sube el vídeo a Moodle Centros o sube un enlace a YouTube/Drive, como prefieras.
-3. **ARCHIVO 3: repo.txt, link a repositorio público**: Incluye un enlace a tu repositorio **público** en GitHub o GitLab. *Ya sabes: se revisará el historial de commits*.
-4. **ARCHIVO 4: conversacion.pdf, conversación con la IA**: Sube un archivo (.pdf, .md, .txt, .odt, .docx) con TODA tu conversación con la IA (no un resumen ni un link). Necesitamos ver cómo has interactuado con la Inteligencia Artificial.
-5. **ARCHIVO 5: coleccion.json** en la raíz del proyecto con la colección de Postman para probar el API.
-6. **ARCHIVO 6: README.md** en la raíz del proyecto con: requisitos (versión de Java y de MySQL), cómo arrancar la aplicación, los usuarios de prueba con su contraseña y la lista de endpoints del API.
+1. **ARCHIVO 1: codigo.zip → código fuente comprimido**: Sube a Moodle Centros un archivo ZIP con tu proyecto. **NO INCLUYAS la carpeta `/target`**, es muy pesada y no aporta nada al código fuente.
+2. **ARCHIVO 2: video.mp4 (o .mkv) → vídeo demostrativo**: Graba un vídeo capturando tu pantalla y mostrando el funcionamiento de tu aplicación: el CRUD, el inicio de sesión con los tres roles, un pedido completo y las pruebas del API con Postman (incluido el error `405`). Debes explicarlo **con tu propia voz** (no valen voces sintetizadas o IA). Sube el vídeo a Moodle Centros o sube un enlace a YouTube/Drive, como prefieras.
+3. **ARCHIVO 3: repo.txt → link a repositorio público**: Incluye un enlace a tu repositorio **público** en GitHub o GitLab. *Ya sabes: se revisará el historial de commits*.
+4. **ARCHIVO 4: conversacion.pdf (o .md, .txt, etc) → conversación con la IA**: Sube un archivo (.pdf, .md, .txt, .odt, .docx) con TODA tu conversación con la IA (no un resumen ni un link). Necesitamos ver cómo has interactuado con la Inteligencia Artificial.
+5. **ARCHIVO 5: coleccion.json** → colección de Postman para probar el API.
 
 El profesor debe poder descargar tu ZIP (o clonar tu repo) y compilar todo el paquete. **La aplicación debería funcionar inmediatamente** siguiendo únicamente tu README, sin necesidad de tocar nada más.
 
