@@ -435,6 +435,8 @@ Debe evitarse el error `500` de servidor y emitir un error apropiado a la situac
 
 Utiliza tu IA preferida para informarte sobre qué códigos son los más apropiados para cada respuesta.
 
+Intenta **evitar la repetición innecesaria** de código. En esta práctica puedes encontrarte duplicando el código en la validación de los Requests (se soluciona con el uso de *FormRequests*) y en las políticas de autorización (se soluciona con el uso de *Policies*). Tendrás que investigar cómo usar estos componentes de Laravel si quieres evitar repetir código en estos puntos.
+
 #### Normas de entrega
 
 Revisa bien las normas de entrega. No son un capricho: en una empresa u organización, respetarlas escrupulosamente es signo de **profesionalidad**. Por eso, el incumplimiento de las normas de entrega conllevará penalización o rechazo de la práctica:
