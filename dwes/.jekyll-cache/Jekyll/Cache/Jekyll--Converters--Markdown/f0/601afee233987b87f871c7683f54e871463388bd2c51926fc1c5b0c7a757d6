@@ -1,4 +1,4 @@
-I"��<h2 class="no_toc" id="56-práctica-final-ssr-y-api-rest-tienda-online-con-usuarios-roles-y-pedidos">5.6. Práctica final SSR y API REST: Tienda online con usuarios, roles y pedidos</h2>
+I"T�<h2 class="no_toc" id="56-práctica-final-ssr-y-api-con-spring-boot-tienda-online-con-usuarios-roles-y-pedidos">5.6. Práctica final SSR y API con Spring Boot: Tienda online con usuarios, roles y pedidos</h2>
 
 <ul id="markdown-toc">
   <li><a href="#uso-de-la-inteligencia-artificial-en-esta-práctica" id="markdown-toc-uso-de-la-inteligencia-artificial-en-esta-práctica">Uso de la Inteligencia Artificial en esta práctica</a></li>
@@ -10,19 +10,19 @@
   <li><a href="#paso-4-controladores-ssr" id="markdown-toc-paso-4-controladores-ssr">PASO 4. Controladores SSR</a></li>
   <li><a href="#paso-5-vistas-thymeleaf" id="markdown-toc-paso-5-vistas-thymeleaf">PASO 5. Vistas Thymeleaf</a></li>
   <li><a href="#paso-6-autenticación-y-autorización" id="markdown-toc-paso-6-autenticación-y-autorización">PASO 6. Autenticación y autorización</a></li>
-  <li><a href="#paso-7-api-rest-de-solo-lectura" id="markdown-toc-paso-7-api-rest-de-solo-lectura">PASO 7. API REST de solo lectura</a></li>
+  <li><a href="#paso-7-api-de-solo-lectura" id="markdown-toc-paso-7-api-de-solo-lectura">PASO 7. API de solo lectura</a></li>
   <li><a href="#paso-8-testear" id="markdown-toc-paso-8-testear">PASO 8. Testear</a></li>
   <li><a href="#entrega" id="markdown-toc-entrega">Entrega</a></li>
   <li><a href="#rúbrica-de-calificación" id="markdown-toc-rúbrica-de-calificación">Rúbrica de calificación</a></li>
 </ul>
 
-<p>Vamos a construir una aplicación web SSR (con Thymeleaf) que gestione una tienda online con productos, categorías, marcas, etiquetas, usuarios, roles y pedidos. Además, la aplicación expondrá un <strong>API REST de solo lectura</strong> (únicamente <code class="language-plaintext highlighter-rouge">GET</code>) para consultar el catálogo.</p>
+<p>Vamos a construir una aplicación web SSR (con Thymeleaf) que gestione una tienda online con productos, categorías, marcas, etiquetas, usuarios, roles y pedidos. Además, la aplicación expondrá un <strong>API de solo lectura</strong> (únicamente <code class="language-plaintext highlighter-rouge">GET</code>) para consultar el catálogo.</p>
 
 <p>La aplicación tendrá, por tanto, dos “caras” sobre los mismos servicios:</p>
 
 <ul>
   <li><strong>Web SSR</strong> (<code class="language-plaintext highlighter-rouge">/products</code>, <code class="language-plaintext highlighter-rouge">/pedidos</code>, …): HTML generado con Thymeleaf, con autenticación y autorización <strong>obligatorias</strong>.</li>
-  <li><strong>API REST</strong> (<code class="language-plaintext highlighter-rouge">/api/...</code>): JSON, solo consulta, <strong>sin autenticación</strong>.</li>
+  <li><strong>API</strong> (<code class="language-plaintext highlighter-rouge">/api/...</code>): JSON, solo consulta, <strong>sin autenticación</strong>.</li>
 </ul>
 
 <h3 id="uso-de-la-inteligencia-artificial-en-esta-práctica">Uso de la Inteligencia Artificial en esta práctica</h3>
@@ -494,7 +494,7 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
   <li>Que un <code class="language-plaintext highlighter-rouge">CLIENTE</code> solo pueda ver sus propios pedidos <strong>no se puede resolver solo con roles</strong>. El controlador tendrá que comprobar que el pedido pertenece al usuario autenticado y, si no, denegar el acceso.</li>
 </ul>
 
-<h3 id="paso-7-api-rest-de-solo-lectura">PASO 7. API REST de solo lectura</h3>
+<h3 id="paso-7-api-de-solo-lectura">PASO 7. API de solo lectura</h3>
 
 <p>Crea los controladores del API en <code class="language-plaintext highlighter-rouge">controller/api</code> para separarlos de los controladores de la aplicación web. Recuerda anotarlos con <code class="language-plaintext highlighter-rouge">@RestController</code>.</p>
 
@@ -583,334 +583,84 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
 
 <h3 id="rúbrica-de-calificación">Rúbrica de calificación</h3>
 
-<p>La práctica se puntúa sobre <strong>100 puntos</strong> (la nota final es la puntuación dividida entre 10). La rúbrica es una <strong>lista de comprobación</strong>: cada criterio tiene unos puntos máximos y se marca así:</p>
+<p>La práctica se puntúa a partir <strong>8 criterios de evaluación</strong>. Cada uno se evalúa con 4 niveles de logro:</p>
 
 <ul>
-  <li>1 <strong>Cumple</strong>: puntos completos.</li>
-  <li>1/2 <strong>Cumple a medias</strong> (funciona con fallos o está incompleto): la mitad de los puntos.</li>
-  <li>0 <strong>No cumple o no hay evidencia</strong>: 0 puntos.</li>
+  <li><strong>0</strong>: Sin hacer o incorrecto</li>
+  <li><strong>1</strong>: Hecho, pero con fallos importantes</li>
+  <li><strong>2</strong>: Hecho, con errores leves</li>
+  <li><strong>3</strong>: Perfecto</li>
 </ul>
 
-<h4 id="condiciones-eliminatorias">Condiciones eliminatorias</h4>
+<p>Algunos criterios valen el doble que otros en la puntuación final (están marcados con <strong>×2</strong> en la siguiente tabla).</p>
 
-<p><strong>Recuerda que la defensa del proyecto sin IA es imprescindible para demostrar tu autoría</strong>. Se te citará a través de Moodle para que, en los últimos días del trimestre, y siempre en horario de clases, puedas hacer una defensa oral del proyecto ante el profesor.</p>
-
-<p><em>Si no sabes explicarlo adecuadamente o no te presentas (sin causa debidamente justificada) el día de la defensa, la práctica puede ser dada por no superada</em>.</p>
-
-<h4 id="criterios-de-puntuación">Criterios de puntuación</h4>
-
-<p><strong>PARTE A. Entrega (10 puntos)</strong></p>
+<p><strong>Recuerda:</strong> la defensa oral del proyecto sin IA es imprescindible. Si no sabes explicar tu código o no te presentas el día que se te cite (sin causa justificada), la práctica puede darse por no superada, con independencia de la puntuación.</p>
 
 <table>
   <thead>
     <tr>
-      <th style="text-align: center"> </th>
+      <th style="text-align: center">#</th>
       <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
+      <th style="text-align: center">Peso</th>
+      <th style="text-align: left">Qué se evalúa</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td style="text-align: center">A1</td>
-      <td style="text-align: left">Se entrega ZIP con <code class="language-plaintext highlighter-rouge">.json</code> de la colección Postman, sin <code class="language-plaintext highlighter-rouge">/target</code> y sin contraseñas personales</td>
-      <td style="text-align: center">2</td>
+      <td style="text-align: center">0</td>
+      <td style="text-align: left"><strong>Uso ético y eficaz de la IA</strong></td>
+      <td style="text-align: center">(eliminatorio)</td>
+      <td style="text-align: left">No cuenta para la nota pero hay que superarlo para aprobar la práctica. Se valorará con entrevistas individuales, después del examen, a las que se te citará desde Moodle.</td>
     </tr>
     <tr>
-      <td style="text-align: center">A2</td>
-      <td style="text-align: left">Se entrega <code class="language-plaintext highlighter-rouge">README.md</code> con instrucciones de arranque, usuarios de prueba y endpoints del API</td>
+      <td style="text-align: center">1</td>
+      <td style="text-align: left"><strong>Entrega y documentación</strong></td>
+      <td style="text-align: center">×1</td>
+      <td style="text-align: left">Se entregan los 6 archivos solicitados en el formato y con los nombres que se piden, todo dentro del plazo establecido.</td>
+    </tr>
+    <tr>
+      <td style="text-align: center">2</td>
+      <td style="text-align: left"><strong>Control de versiones</strong></td>
+      <td style="text-align: center">×1</td>
+      <td style="text-align: left">Repositorio público y accesible. Commits repartidos a lo largo del tiempo de desarrollo, atómicos y con mensajes descriptivos.</td>
+    </tr>
+    <tr>
       <td style="text-align: center">3</td>
+      <td style="text-align: left"><strong>Modelo de datos</strong></td>
+      <td style="text-align: center">×1</td>
+      <td style="text-align: left">Las 8 entidades y sus tablas (más 2 pivotes). Relaciones 1:N y N:N correctamente descritas con anotaciones. Tipos y restricciones adecuados. <code class="language-plaintext highlighter-rouge">DataInitializer</code> con 3 usuarios, catálogo y 2 pedidos.</td>
     </tr>
     <tr>
-      <td style="text-align: center">A3</td>
-      <td style="text-align: left">Se entrega vídeo con voz propia que muestra SSR, los tres roles, un pedido y el API</td>
-      <td style="text-align: center">3</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">A4</td>
-      <td style="text-align: left">Se entrega conversación completa con la IA (<code class="language-plaintext highlighter-rouge">.docx</code> / <code class="language-plaintext highlighter-rouge">.odt</code>)</td>
-      <td style="text-align: center">2</td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE B. Control de versiones (10 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">B1</td>
-      <td style="text-align: left">Repositorio público y accesible</td>
-      <td style="text-align: center">2</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">B2</td>
-      <td style="text-align: left">Commits repartidos a lo largo del tiempo de desarrollo (no concentrados en unos pocos días)</td>
       <td style="text-align: center">4</td>
+      <td style="text-align: left"><strong>Lógica de negocio y arquitectura por capas</strong></td>
+      <td style="text-align: center">×2</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">OrderService</code> transaccional. Al menos 4 consultas propias en repositorios. Excepciones propias con mensaje al usuario, sin error 500. Controladores que usan solo servicios, nunca repositorios. Paquetes bien organizados.</td>
     </tr>
     <tr>
-      <td style="text-align: center">B3</td>
-      <td style="text-align: left">Commits atómicos con mensajes descriptivos</td>
-      <td style="text-align: center">4</td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE C. Modelo de datos (15 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-      <th style="text-align: left">Cómo se comprueba</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">C1</td>
-      <td style="text-align: left">Las 8 entidades existen y generan sus tablas</td>
-      <td style="text-align: center">4</td>
-      <td style="text-align: left"> </td>
+      <td style="text-align: center">5</td>
+      <td style="text-align: left"><strong>CRUD SSR</strong></td>
+      <td style="text-align: center">×2</td>
+      <td style="text-align: left">CRUD completo de productos, categorías, marcas y etiquetas (con filtro y buscador en productos). Pedidos: crear, ver los propios, detalle con total, listado general y cambio de estado. Administración de usuarios. Plantilla común con fragmentos reutilizados. Validación con mensajes junto a cada campo, datos conservados y feedback tras guardar o eliminar.</td>
     </tr>
     <tr>
-      <td style="text-align: center">C2</td>
-      <td style="text-align: left">Relaciones 1:N correctas (anotaciones y FKs) (<code class="language-plaintext highlighter-rouge">Category</code>, <code class="language-plaintext highlighter-rouge">Brand</code>, <code class="language-plaintext highlighter-rouge">AppUser</code>→<code class="language-plaintext highlighter-rouge">Order</code>, <code class="language-plaintext highlighter-rouge">Order</code>→<code class="language-plaintext highlighter-rouge">OrderItem</code>, <code class="language-plaintext highlighter-rouge">Product</code>→<code class="language-plaintext highlighter-rouge">OrderItem</code>)</td>
-      <td style="text-align: center">3</td>
-      <td style="text-align: left"> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">C3</td>
-      <td style="text-align: left">Relaciones N:N correctas (tabla pivote) (<code class="language-plaintext highlighter-rouge">Product</code>–<code class="language-plaintext highlighter-rouge">Tag</code> y <code class="language-plaintext highlighter-rouge">AppUser</code>–<code class="language-plaintext highlighter-rouge">Role</code>)</td>
-      <td style="text-align: center">4</td>
-      <td style="text-align: left"> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">C4</td>
-      <td style="text-align: left">Tipos y restricciones adecuados (<code class="language-plaintext highlighter-rouge">BigDecimal</code>, <code class="language-plaintext highlighter-rouge">enum</code>, <code class="language-plaintext highlighter-rouge">unique</code>, <code class="language-plaintext highlighter-rouge">nullable</code>, validaciones, etc)</td>
-      <td style="text-align: center">2</td>
-      <td style="text-align: left"> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">C5</td>
-      <td style="text-align: left">Datos iniciales automáticos (3 usuarios, catálogo y 2 pedidos)</td>
-      <td style="text-align: center">2</td>
-      <td style="text-align: left"> </td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE D. Capas del proyecto (15 puntos)</strong></p>
-
-<table>
-  <tbody>
-    <tr>
-      <td> </td>
-      <td>Criterio</td>
-      <td>Puntos</td>
-    </tr>
-    <tr>
-      <td>D1</td>
-      <td>Repositorios con al menos 4 consultas propias que funcionan</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <td>D2</td>
-      <td><code class="language-plaintext highlighter-rouge">OrderService</code> transaccional con la lógica de negocio correcta (stock, precio guardado, total, cancelación)</td>
-      <td>5</td>
-    </tr>
-    <tr>
-      <td>D3</td>
-      <td>Controladores solo usan servicios (ningún repositorio)</td>
-      <td>3</td>
-    </tr>
-    <tr>
-      <td>D4</td>
-      <td>Errores controlados con excepciones propias (borrar una categoría con productos muestra un mensaje, no un error 500)</td>
-      <td>2</td>
-    </tr>
-    <tr>
-      <td>D5</td>
-      <td>Estructura de paquetes bien organizada</td>
-      <td>2</td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE E. Vistas y CRUD SSR (15 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-      <th>Cómo se comprueba</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">E1</td>
-      <td style="text-align: left">CRUD completo de productos</td>
-      <td style="text-align: center">1,5</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E2</td>
-      <td style="text-align: left">CRUD completo de categorías</td>
-      <td style="text-align: center">1,5</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E3</td>
-      <td style="text-align: left">CRUD completo de marcas</td>
-      <td style="text-align: center">1,5</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E4</td>
-      <td style="text-align: left">CRUD completo de etiquetas</td>
-      <td style="text-align: center">1,5</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E5</td>
-      <td style="text-align: left">Pedidos: crear, ver los propios, detalle con total, listado general y cambio de estado</td>
-      <td style="text-align: center">3</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E6</td>
-      <td style="text-align: left">Administración de usuarios completa</td>
-      <td style="text-align: center">2</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E7</td>
-      <td style="text-align: left">Template común con fragmentos reutilizados</td>
-      <td style="text-align: center">2</td>
-      <td> </td>
-    </tr>
-    <tr>
-      <td style="text-align: center">E8</td>
-      <td style="text-align: left">Validación con mensajes de error en los formularios y conservando los datos escritos</td>
-      <td style="text-align: center">2</td>
-      <td> </td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE F. Autenticación y autorización (20 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">F1</td>
-      <td style="text-align: left">Usuarios y roles en base de datos, contraseñas cifradas con BCrypt</td>
-      <td style="text-align: center">4</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">F2</td>
-      <td style="text-align: left">Login, logout y registro funcionan</td>
-      <td style="text-align: center">3</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">F3</td>
-      <td style="text-align: left">La matriz de autorizaciones de la especificación se cumple</td>
       <td style="text-align: center">6</td>
+      <td style="text-align: left"><strong>Autenticación y autorización</strong></td>
+      <td style="text-align: center">×2</td>
+      <td style="text-align: left">Usuarios y roles en BD con BCrypt, <code class="language-plaintext highlighter-rouge">UserDetailsService</code> propio. Cuentas deshabilitadas sin acceso. Login, logout y registro. Se cumple la matriz de permisos de la especificación. Un cliente no puede ver ni cancelar pedidos ajenos. Menús y botones según rol. Rutas protegidas además de ocultas. Escrituras solo con <code class="language-plaintext highlighter-rouge">POST</code> y CSRF activo fuera de <code class="language-plaintext highlighter-rouge">/api</code>.</td>
     </tr>
     <tr>
-      <td style="text-align: center">F4</td>
-      <td style="text-align: left">Menús y botones cambian según el rol</td>
-      <td style="text-align: center">2</td>
+      <td style="text-align: center">7</td>
+      <td style="text-align: left"><strong>API de solo lectura</strong></td>
+      <td style="text-align: center">×2</td>
+      <td style="text-align: left">Los 7 endpoints <code class="language-plaintext highlighter-rouge">GET</code> devuelven 200 con JSON correcto, sin iniciar sesión. <code class="language-plaintext highlighter-rouge">POST</code>/<code class="language-plaintext highlighter-rouge">PUT</code>/<code class="language-plaintext highlighter-rouge">DELETE</code> bajo <code class="language-plaintext highlighter-rouge">/api</code> devuelven 405. Recursos inexistentes devuelven 404 con cuerpo JSON. JSON sin datos sensibles ni bucles infinitos. Reutiliza los servicios del SSR. Colección <code class="language-plaintext highlighter-rouge">.json</code> de testeo del API para Postman.</td>
     </tr>
     <tr>
-      <td style="text-align: center">F5</td>
-      <td style="text-align: left">Modificar o borrar datos solo con <code class="language-plaintext highlighter-rouge">POST</code>, token CSRF activo (excepto en <code class="language-plaintext highlighter-rouge">/api</code>)</td>
-      <td style="text-align: center">2</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">F6</td>
-      <td style="text-align: left">Un cliente no puede ver los pedidos de otro (403)</td>
-      <td style="text-align: center">3</td>
+      <td style="text-align: center">8</td>
+      <td style="text-align: left"><strong>Calidad del código</strong></td>
+      <td style="text-align: center">×1</td>
+      <td style="text-align: left">Nomenclatura coherente y código legible. Sin código repetido, comentado, muerto ni imports sin usar. Sin salidas de depuración ni clases vacías.</td>
     </tr>
   </tbody>
 </table>
 
-<p><strong>PARTE G. API REST (10 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">G1</td>
-      <td style="text-align: left">Los 7 endpoints <code class="language-plaintext highlighter-rouge">GET</code> responden 200 con JSON correcto</td>
-      <td style="text-align: center">4</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">G2</td>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">POST</code>, <code class="language-plaintext highlighter-rouge">PUT</code> y <code class="language-plaintext highlighter-rouge">DELETE</code> sobre <code class="language-plaintext highlighter-rouge">/api/**</code> devuelven <strong>405</strong></td>
-      <td style="text-align: center">2</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">G3</td>
-      <td style="text-align: left">El API funciona sin iniciar sesión</td>
-      <td style="text-align: center">1</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">G4</td>
-      <td style="text-align: left">El JSON no contiene datos sensibles ni bucles infinitos</td>
-      <td style="text-align: center">2</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">G5</td>
-      <td style="text-align: left">Los recursos inexistentes devuelven 404 con cuerpo JSON</td>
-      <td style="text-align: center">1</td>
-    </tr>
-  </tbody>
-</table>
-
-<p><strong>PARTE H. Calidad del código (5 puntos)</strong></p>
-
-<table>
-  <thead>
-    <tr>
-      <th style="text-align: center"> </th>
-      <th style="text-align: left">Criterio</th>
-      <th style="text-align: center">Puntos</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td style="text-align: center">H1</td>
-      <td style="text-align: left">Nomenclatura coherente, código legible y sin código repetido ni comentado</td>
-      <td style="text-align: center">3</td>
-    </tr>
-    <tr>
-      <td style="text-align: center">H2</td>
-      <td style="text-align: left">Sin código sobrante (clases vacías, salidas de depuración, código muerto, imports sin usar…)</td>
-      <td style="text-align: center">2</td>
-    </tr>
-  </tbody>
-</table>
 :ET

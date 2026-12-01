@@ -8,19 +8,19 @@ parent: 5 SSR y API REST con Spring Boot
 grand_parent: Desarrollo Web en Entorno Servidor
 ---
 
-## 5.6. Práctica final SSR y API REST: Tienda online con usuarios, roles y pedidos
+## 5.6. Práctica final SSR y API con Spring Boot: Tienda online con usuarios, roles y pedidos
 {: .no_toc }
 
 - TOC
 {:toc}
 
 
-Vamos a construir una aplicación web SSR (con Thymeleaf) que gestione una tienda online con productos, categorías, marcas, etiquetas, usuarios, roles y pedidos. Además, la aplicación expondrá un **API REST de solo lectura** (únicamente `GET`) para consultar el catálogo.
+Vamos a construir una aplicación web SSR (con Thymeleaf) que gestione una tienda online con productos, categorías, marcas, etiquetas, usuarios, roles y pedidos. Además, la aplicación expondrá un **API de solo lectura** (únicamente `GET`) para consultar el catálogo.
 
 La aplicación tendrá, por tanto, dos "caras" sobre los mismos servicios:
 
 - **Web SSR** (`/products`, `/pedidos`, ...): HTML generado con Thymeleaf, con autenticación y autorización **obligatorias**.
-- **API REST** (`/api/...`): JSON, solo consulta, **sin autenticación**.
+- **API** (`/api/...`): JSON, solo consulta, **sin autenticación**.
 
 ### Uso de la Inteligencia Artificial en esta práctica
 
@@ -279,7 +279,7 @@ En esta tabla resumimos las reglas de autenticación que debe cumplir la aplicac
 - Un usuario **autenticado sin permiso** ve la página de acceso denegado (403).
 - Que un `CLIENTE` solo pueda ver sus propios pedidos **no se puede resolver solo con roles**. El controlador tendrá que comprobar que el pedido pertenece al usuario autenticado y, si no, denegar el acceso.
 
-### PASO 7. API REST de solo lectura
+### PASO 7. API de solo lectura
 
 Crea los controladores del API en `controller/api` para separarlos de los controladores de la aplicación web. Recuerda anotarlos con `@RestController`. 
 
@@ -326,94 +326,28 @@ La entrega debe cumplir **estrictamente** con estos requisitos. El incumplimient
 El profesor debe poder descargar tu ZIP (o clonar tu repo) y compilar todo el paquete. **La aplicación debería funcionar inmediatamente** siguiendo únicamente tu README, sin necesidad de tocar nada más.
 
 ### Rúbrica de calificación
-
-La práctica se puntúa sobre **100 puntos** (la nota final es la puntuación dividida entre 10). La rúbrica es una **lista de comprobación**: cada criterio tiene unos puntos máximos y se marca así:
-
-- 1 **Cumple**: puntos completos.
-- 1/2 **Cumple a medias** (funciona con fallos o está incompleto): la mitad de los puntos.
-- 0 **No cumple o no hay evidencia**: 0 puntos.
-
-#### Condiciones eliminatorias
-
-**Recuerda que la defensa del proyecto sin IA es imprescindible para demostrar tu autoría**. Se te citará a través de Moodle para que, en los últimos días del trimestre, y siempre en horario de clases, puedas hacer una defensa oral del proyecto ante el profesor. 
-
-*Si no sabes explicarlo adecuadamente o no te presentas (sin causa debidamente justificada) el día de la defensa, la práctica puede ser dada por no superada*.
-
-#### Criterios de puntuación
-
-**PARTE A. Entrega (10 puntos)**
-
-| | Criterio | Puntos |
-| :-: | :--- | :-: | 
-| A1 | Se entrega ZIP con `.json` de la colección Postman, sin `/target` y sin contraseñas personales | 2 | 
-| A2 | Se entrega `README.md` con instrucciones de arranque, usuarios de prueba y endpoints del API | 3 | 
-| A3 | Se entrega vídeo con voz propia que muestra SSR, los tres roles, un pedido y el API | 3 | 
-| A4 | Se entrega conversación completa con la IA (`.docx` / `.odt`) | 2 | 
-
-**PARTE B. Control de versiones (10 puntos)**
-
-| | Criterio | Puntos | 
-| :-: | :--- | :-: | 
-| B1 | Repositorio público y accesible | 2 | 
-| B2 | Commits repartidos a lo largo del tiempo de desarrollo (no concentrados en unos pocos días) | 4 | 
-| B3 | Commits atómicos con mensajes descriptivos | 4 | 
-
-**PARTE C. Modelo de datos (15 puntos)**
-
-| | Criterio | Puntos | Cómo se comprueba |
+ 
+La práctica se puntúa a partir **8 criterios de evaluación**. Cada uno se evalúa con 4 niveles de logro:
+ 
+* **0**: Sin hacer o incorrecto
+* **1**: Hecho, pero con fallos importantes
+* **2**: Hecho, con errores leves
+* **3**: Perfecto
+ 
+Algunos criterios valen el doble que otros en la puntuación final (están marcados con **×2** en la siguiente tabla).
+ 
+**Recuerda:** la defensa oral del proyecto sin IA es imprescindible. Si no sabes explicar tu código o no te presentas el día que se te cite (sin causa justificada), la práctica puede darse por no superada, con independencia de la puntuación.
+ 
+| # | Criterio | Peso | Qué se evalúa |
 | :-: | :--- | :-: | :--- |
-| C1 | Las 8 entidades existen y generan sus tablas | 4 | 
-| C2 | Relaciones 1:N correctas (anotaciones y FKs) (`Category`, `Brand`, `AppUser`→`Order`, `Order`→`OrderItem`, `Product`→`OrderItem`) | 3 | 
-| C3 | Relaciones N:N correctas (tabla pivote) (`Product`–`Tag` y `AppUser`–`Role`) | 4 | 
-| C4 | Tipos y restricciones adecuados (`BigDecimal`, `enum`, `unique`, `nullable`, validaciones, etc) | 2 | 
-| C5 | Datos iniciales automáticos (3 usuarios, catálogo y 2 pedidos) | 2 | 
-
-**PARTE D. Capas del proyecto (15 puntos)**
-
-| | Criterio | Puntos | 
-| D1 | Repositorios con al menos 4 consultas propias que funcionan | 3 | 
-| D2 | `OrderService` transaccional con la lógica de negocio correcta (stock, precio guardado, total, cancelación) | 5 | 
-| D3 | Controladores solo usan servicios (ningún repositorio) | 3 | 
-| D4 | Errores controlados con excepciones propias (borrar una categoría con productos muestra un mensaje, no un error 500) | 2 | 
-| D5 | Estructura de paquetes bien organizada | 2 | 
-
-**PARTE E. Vistas y CRUD SSR (15 puntos)**
-
-| | Criterio | Puntos | Cómo se comprueba |
-| :-: | :--- | :-: | 
-| E1 | CRUD completo de productos | 1,5 
-| E2 | CRUD completo de categorías | 1,5 
-| E3 | CRUD completo de marcas | 1,5 
-| E4 | CRUD completo de etiquetas | 1,5 
-| E5 | Pedidos: crear, ver los propios, detalle con total, listado general y cambio de estado | 3 
-| E6 | Administración de usuarios completa | 2 | 
-| E7 | Template común con fragmentos reutilizados | 2 | 
-| E8 | Validación con mensajes de error en los formularios y conservando los datos escritos | 2 |
-
-**PARTE F. Autenticación y autorización (20 puntos)**
-
-| | Criterio | Puntos | 
-| :-: | :--- | :-: | 
-| F1 | Usuarios y roles en base de datos, contraseñas cifradas con BCrypt | 4 | 
-| F2 | Login, logout y registro funcionan | 3 | 
-| F3 | La matriz de autorizaciones de la especificación se cumple | 6 | 
-| F4 | Menús y botones cambian según el rol | 2 | 
-| F5 | Modificar o borrar datos solo con `POST`, token CSRF activo (excepto en `/api`) | 2 | 
-| F6 | Un cliente no puede ver los pedidos de otro (403) | 3 |
-
-**PARTE G. API REST (10 puntos)**
-
-| | Criterio | Puntos | 
-| :-: | :--- | :-: | 
-| G1 | Los 7 endpoints `GET` responden 200 con JSON correcto | 4 | 
-| G2 | `POST`, `PUT` y `DELETE` sobre `/api/**` devuelven **405** | 2 | 
-| G3 | El API funciona sin iniciar sesión | 1 | 
-| G4 | El JSON no contiene datos sensibles ni bucles infinitos | 2 |
-| G5 | Los recursos inexistentes devuelven 404 con cuerpo JSON | 1 |
-
-**PARTE H. Calidad del código (5 puntos)**
-
-| | Criterio | Puntos | 
-| :-: | :--- | :-: | 
-| H1 | Nomenclatura coherente, código legible y sin código repetido ni comentado | 3 | 
-| H2 | Sin código sobrante (clases vacías, salidas de depuración, código muerto, imports sin usar...) | 2 | 
+| 0 | **Uso ético y eficaz de la IA** | (eliminatorio) | No cuenta para la nota pero hay que superarlo para aprobar la práctica. Se valorará con entrevistas individuales, después del examen, a las que se te citará desde Moodle. |
+| 1 | **Entrega y documentación** | ×1 | Se entregan los 6 archivos solicitados en el formato y con los nombres que se piden, todo dentro del plazo establecido. |
+| 2 | **Control de versiones** | ×1 | Repositorio público y accesible. Commits repartidos a lo largo del tiempo de desarrollo, atómicos y con mensajes descriptivos. |
+| 3 | **Modelo de datos** | ×1 | Las 8 entidades y sus tablas (más 2 pivotes). Relaciones 1:N y N:N correctamente descritas con anotaciones. Tipos y restricciones adecuados. `DataInitializer` con 3 usuarios, catálogo y 2 pedidos. |
+| 4 | **Lógica de negocio y arquitectura por capas** | ×2 | `OrderService` transaccional. Al menos 4 consultas propias en repositorios. Excepciones propias con mensaje al usuario, sin error 500. Controladores que usan solo servicios, nunca repositorios. Paquetes bien organizados. |
+| 5 | **CRUD SSR** | ×2 | CRUD completo de productos, categorías, marcas y etiquetas (con filtro y buscador en productos). Pedidos: crear, ver los propios, detalle con total, listado general y cambio de estado. Administración de usuarios. Plantilla común con fragmentos reutilizados. Validación con mensajes junto a cada campo, datos conservados y feedback tras guardar o eliminar. |
+| 6 | **Autenticación y autorización** | ×2 | Usuarios y roles en BD con BCrypt, `UserDetailsService` propio. Cuentas deshabilitadas sin acceso. Login, logout y registro. Se cumple la matriz de permisos de la especificación. Un cliente no puede ver ni cancelar pedidos ajenos. Menús y botones según rol. Rutas protegidas además de ocultas. Escrituras solo con `POST` y CSRF activo fuera de `/api`. |
+| 7 | **API de solo lectura** | ×2 | Los 7 endpoints `GET` devuelven 200 con JSON correcto, sin iniciar sesión. `POST`/`PUT`/`DELETE` bajo `/api` devuelven 405. Recursos inexistentes devuelven 404 con cuerpo JSON. JSON sin datos sensibles ni bucles infinitos. Reutiliza los servicios del SSR. Colección `.json` de testeo del API para Postman. |
+| 8 | **Calidad del código** | ×1 | Nomenclatura coherente y código legible. Sin código repetido, comentado, muerto ni imports sin usar. Sin salidas de depuración ni clases vacías. |
+ 
+ 
