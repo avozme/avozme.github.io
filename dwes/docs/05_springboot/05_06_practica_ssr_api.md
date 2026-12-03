@@ -151,11 +151,11 @@ Hibernate creará las tablas automáticamente al arrancar la aplicación. Compru
 
 Así la aplicación **funciona nada más arrancar**, sin tener que cargar datos a mano. Es el equivalente a los *seeders* de Laravel.
 
-**Problema N+1**: asegúrate de que no te encuentras con el clásico problema N+1 de las relaciones de Spring Boot. Usa la salida SQL por la consola para ello. Si el problema ocurre, resuélvelo usando alguna de las técnicas que mencionamos en el tema (u otra que encuentres por ahí, siempre que la comprendas y puedas explicarla y justificarla).
+**Problema N+1**: asegúrate de controlar el clásico problema N+1 de las relaciones de Spring Boot. Usa la salida SQL por la consola para verificar si está sucediendo. Si te encuentras con este problema, resuélvelo usando alguna de las técnicas que hemos mencionado en el tema (haciendo un '@Query("JOIN FETCH")` en la propiedad afectada o usando la anotación `@EntityGraph`) u otra que encuentres por ahí, siempre que la comprendas y puedas explicarla y justificarla.
 
-El problema N+1 te puede saltar a la cara en varios puntos de la aplicación SSR: `GET /productos`, `GET /pedidos/nuevo` y `GET /pedidos` son probablemente los requests más sensibles, pero puede haber otros. El API, previsiblemente, tampoco se librará de este problema.
+El problema N+1 te puede surgir en varios puntos de la aplicación SSR: `GET /productos`, `GET /pedidos/nuevo` y `GET /pedidos` son probablemente los requests más sensibles, pero puede haber otros. En el API, previsiblemente, tampoco te librarás de este problema.
 
-(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de él).
+*(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de él).*
 
 ### PASO 4. Controladores SSR
 
