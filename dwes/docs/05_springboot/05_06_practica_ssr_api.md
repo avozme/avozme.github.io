@@ -125,14 +125,18 @@ Hibernate creará las tablas automáticamente al arrancar la aplicación. Compru
 
 ### PASO 3. Repositorios y Servicios
 
-**Repositorios** (extienden `JpaRepository<Entidad, Long>`). Además de los métodos heredados, necesitarás al menos añadir estas consultas propias:
+#### Repositorios
+
+Recuerda que los repositorios extienden `JpaRepository<Entidad, Long>` (revisa el apartado 5.2 si no recuerdas qué es esto). 
+
+Además de los métodos heredados, necesitarás **añadir algunos métodos propios** a algunos repositorios. *Como mínimo*, estos:
 
 - En `ProductRepository`: buscar por categoría, buscar por marca y buscar por nombre que contenga un texto (ignorando mayúsculas).
 - En `AppUserRepository`: buscar por `username`; comprobar si existe un `username` o un `email`.
 - En `RoleRepository`: buscar por nombre.
 - En `OrderRepository`: pedidos de un usuario ordenados por fecha descendente.
 
-**Servicios**:
+#### Servicios
 
 - Implementa `CategoryService`, `BrandService`, `TagService` y `ProductService` con los métodos `findAll()`, `findById()`, `save()` y `delete()`.
 - En `UserService` debes registrar un usuario nuevo (con rol por defecto `CLIENTE` y contraseña cifrada con BCrypt), listar usuarios, cambiar roles y activar/desactivar.
@@ -143,7 +147,9 @@ Hibernate creará las tablas automáticamente al arrancar la aplicación. Compru
   - Al cancelar un pedido en estado `PENDING`, devolver el `stock`.
 - No se puede borrar una categoría, marca o etiqueta que tenga productos asociados. El servicio lanzará en ese caso una **excepción propia** y el controlador mostrará un mensaje de error al usuario (no una página de error genérico tipo "error 500" del servidor).
 
-**Datos iniciales**: crea una clase `DataInitializer` para que, si la base de datos está vacía, inserte:
+#### Datos iniciales
+
+Crea una clase `DataInitializer` para que, si la base de datos está vacía, inserte:
 
 - Los 3 roles y 3 usuarios de prueba (contraseñas cifradas con BCrypt): `admin` (rol `ADMIN`), `gestor` (rol `GESTOR`) y `cliente` (rol `CLIENTE`).
 - Al menos 4 categorías, 4 marcas, 6 etiquetas y 12 productos (con sus etiquetas).
@@ -151,9 +157,13 @@ Hibernate creará las tablas automáticamente al arrancar la aplicación. Compru
 
 Así la aplicación **funciona nada más arrancar**, sin tener que cargar datos a mano. Es el equivalente a los *seeders* de Laravel.
 
-**Problema N+1**: asegúrate de controlar el clásico problema N+1 de las relaciones de Spring Boot. Usa la salida SQL por la consola para verificar si está sucediendo. Si te encuentras con este problema, resuélvelo usando alguna de las técnicas que hemos mencionado en el tema (haciendo un '@Query("JOIN FETCH")` en la propiedad afectada o usando la anotación `@EntityGraph`) u otra que encuentres por ahí, siempre que la comprendas y puedas explicarla y justificarla.
+#### El problema N+1
 
-El problema N+1 te puede surgir en varios puntos de la aplicación SSR: `GET /productos`, `GET /pedidos/nuevo` y `GET /pedidos` son probablemente los requests más sensibles, pero puede haber otros. En el API, previsiblemente, tampoco te librarás de este problema.
+Asegúrate de tener bajo control el **clásico problema N+1** de las relaciones de Spring Boot, que es algo que no hemos comprobado en Laravel (aunque también puede ocurrir).
+
+Usa la salida SQL por la consola para verificar si está sucediendo. Si te encuentras con este problema, resuélvelo usando alguna de las técnicas que hemos mencionado en el apartado 5.3 (anotación `@Query` con `JOIN FETCH` en la propiedad afectada o anotación `@EntityGraph` en el repositorio). Puedes usar alternativamente otras soluciones que encuentres por ahí, siempre que las comprendas y puedas explicarlas y justificarlas.
+
+El problema N+1 te puede aparecer en varios puntos de la aplicación SSR: `GET /productos`, `GET /pedidos/nuevo` y `GET /pedidos` son probablemente los requests más sensibles, pero puede haber otros. En el API, previsiblemente, tampoco te librarás de este problema.
 
 *(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de él).*
 
