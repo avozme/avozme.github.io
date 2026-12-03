@@ -36,7 +36,7 @@ En tal caso, añadiríamos la clave ajena `alumno_id` a la tabla `emails` y lo i
 // ******** ENTIDAD ALUMNO ********
 @Entity
 public class Alumno {
-   @OneToOne(mappedBy = "alumno") //  <-- mappedBy indica que la otra entidad “manda”
+   @OneToOne(mappedBy = "alumno") //  <-- mappedBy indica que la clave ajena está al otro lado
    private Email email;
    // Aquí iría el resto de la entidad Alumno
 }
@@ -53,7 +53,7 @@ public class Email {
 
 ### 5.3.2. Relaciones 1:N
 
-En las **relaciones 1:N** siempre **"manda" la entidad del lado N** (la que tiene la clave ajena en la base de datos).
+En las **relaciones 1:N**, la clave ajena siempre está en **la entidad del lado N**.
 
 Por ejemplo, si tenemos una entidad `Alumno` y otra entidad `Curso` con una relación 1:N entre ellas, siempre es la entidad `Alumno` la propietaria de la relación (su tabla contendrá un `curso_id` como clave ajena). `Curso` es la parte inversa.
 
@@ -72,7 +72,7 @@ public class Alumno {
 // ******** ENTIDAD CURSO ********
 @Entity
 public class Curso {
-   @OneToMany(mappedBy = "curso")//  <-- mappedBy indica que la otra entidad “manda”
+   @OneToMany(mappedBy = "curso")//  <-- mappedBy indica que la clave ajena está en el otro lado
    private List<Alumno> listaAlum;
    // Aquí iría el resto de la entidad Curso
 }
@@ -86,14 +86,14 @@ A veces, se crea una entidad para esa tabla pivote (sobre todo cuando tiene much
 
 En este caso, de nuevo, tenemos una **relación “igual por los dos lados”**, es decir, donde no hay de entrada una entidad propietaria y otra inversa. Es la semántica del problema la que nos dirá **qué entidad es dominante** en la relación, y así se lo indicaremos a Spring Boot.
 
-Por ejemplo, si tenemos una entidad `Alumno` con una relación N:N con otra entidad `Asignatura`, parece razonable que sea el `Alumno` la entidad dominante. En tal caso, describiríamos así las entidades:
+Por ejemplo, si tenemos una entidad `Alumno` con una relación N:N con otra entidad `Asignatura`, parece razonable que sea el `Alumno` la entidad dominante, así que **manejaremos la tabla pivote desde ese lado**. En tal caso, describiríamos así las entidades:
 
 ```java
 // ******** ENTIDAD ALUMNO ********
 @Entity
 public class Alumno {  
     @ManyToMany
-    @JoinTable(               
+    @JoinTable(         // <-- En relaciones N:N se usa @JoinTable, no @JoinColumn         
         name = "alumno_asignatura", // <-- Nombre de la tabla pivote
         joinColumns = @JoinColumn(name = "alumno_id"),
         inverseJoinColumns = @JoinColumn(name = "asignatura_id")
@@ -105,7 +105,7 @@ public class Alumno {
 // ******** ENTIDAD ASIGNATURA ********
 @Entity
 public class Asignatura {  
-    @ManyToMany(mappedBy = "asignaturas")
+    @ManyToMany(mappedBy = "asignaturas")  // <-- mappedBy indica que el pivote está indicado en el otro lado
     private List<Alumno> alumnos;
    // Aquí iría el resto de la entidad Asignatura
 }
