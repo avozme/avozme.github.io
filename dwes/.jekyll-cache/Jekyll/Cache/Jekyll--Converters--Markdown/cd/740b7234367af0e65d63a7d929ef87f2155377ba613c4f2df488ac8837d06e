@@ -1,4 +1,4 @@
-I"ɯ<h2 class="no_toc" id="62-fundamentos-de-fastapi">6.2. Fundamentos de FastAPI</h2>
+I"�<h2 class="no_toc" id="62-fundamentos-de-fastapi">6.2. Fundamentos de FastAPI</h2>
 
 <ul id="markdown-toc">
   <li><a href="#621-qué-es-fastapi-y-por-qué-microservicios" id="markdown-toc-621-qué-es-fastapi-y-por-qué-microservicios">6.2.1. ¿Qué es FastAPI y por qué microservicios?</a></li>
@@ -8,7 +8,9 @@
 
 <p><a href="https://www.dropbox.com/scl/fi/1sm0ylqazvzdoi4zcou1y/06_02_fundamentos_fastapi.pdf?rlkey=yarj7nzynwxasiwyejalb0e1v&amp;st=sssxfs9s&amp;dl=0" class="btn btn-primary">Descargar presentación</a></p>
 
-<p>Ya sabes lo básico de Python, así que toca conocer la herramienta principal de esta unidad. En este apartado vas a ver qué es FastAPI, por qué se usa tanto para construir microservicios, qué papel juega el servidor que lo ejecuta (Uvicorn) y, sobre todo, cómo funciona su modelo de <strong>concurrencia</strong> basado en <code class="language-plaintext highlighter-rouge">async</code> / <code class="language-plaintext highlighter-rouge">await</code>. Esto último es lo que más lo diferencia de lo que has hecho hasta ahora con Laravel y Spring Boot, así que merece que le dediques tiempo.</p>
+<p>Ya sabes lo básico de Python, así que toca conocer la herramienta principal de esta unidad. En este apartado vas a ver qué es FastAPI, por qué se usa tanto para construir microservicios, qué papel juega el servidor que lo ejecuta (Uvicorn) y, sobre todo, cómo funciona su modelo de <strong>concurrencia</strong> basado en <code class="language-plaintext highlighter-rouge">async</code> / <code class="language-plaintext highlighter-rouge">await</code>.</p>
+
+<p>Esto último es lo que más lo diferencia de lo que has hecho hasta ahora con Laravel y Spring Boot, así que merece que le dediquemos un  tiempo.</p>
 
 <hr />
 
@@ -16,9 +18,9 @@
 
 <h4 id="qué-es-un-microservicio">Qué es un microservicio</h4>
 
-<p>Hasta ahora has trabajado con aplicaciones <strong>monolíticas</strong>, es decir, con un único gran proyecto Laravel (o Spring Boot) que contiene todo, desde las rutas hasta la lógica de negocio y el acceso a datos, y que se despliega como una sola pieza.</p>
+<p>Hasta ahora hemos trabajado con aplicaciones <strong>monolíticas</strong>, es decir, con un único gran proyecto Laravel (o Spring Boot) que contiene todo, desde las rutas hasta la lógica de negocio y el acceso a datos, y que se despliega como una sola pieza.</p>
 
-<p>Una arquitectura de <strong>microservicios</strong> propone lo contrario: dividir la aplicación en varios servicios pequeños, cada uno responsable de <strong>una capacidad concreta del negocio</strong>, que se desarrollan, despliegan y escalan de forma independiente y se comunican entre sí por red (normalmente mediante HTTP con JSON, es decir, APIs REST como las que ya conoces).</p>
+<p>Una arquitectura de <strong>microservicios</strong> propone lo contrario: dividir la aplicación en varios servicios pequeños, como “miniaplicaciones web”, cada uno responsable de <strong>una capacidad concreta del negocio</strong>, que se desarrollan, despliegan y escalan de forma independiente y se comunican entre sí por red (normalmente mediante HTTP con JSON, es decir, APIs REST como las que ya conoces).</p>
 
 <p>Imaginemos, por ejemplo, una tienda online dividida en 4 servicios:</p>
 
@@ -39,11 +41,13 @@
 <p>Hay dos ideas clave del esquema:</p>
 
 <ul>
-  <li><strong>Cada servicio es autónomo</strong>: tiene su propio código, su propia base de datos y su propio despliegue (casi siempre en un contenedor Docker). Incluso su propio equipo de desarrollo independiente.</li>
+  <li><strong>Cada servicio es autónomo</strong>: tiene su propio código, su propia base de datos y su propio despliegue (casi siempre en un contenedor Docker). Incluso su propio equipo de desarrollo independiente. Y pueden correr en distintos servidores.</li>
   <li><strong>Pueden estar construidos con tecnologías distintas</strong>, porque se comunican en JSON a través de sus endpoints. Un equipo puede programar el <em>Catálogo</em> en FastAPI y otro encargarse de <em>Pedidos</em> en Spring Boot.</li>
 </ul>
 
-<p>Pero usar microservicios también tiene <strong>inconvenientes</strong> que no se deben dejar de lado al valorar qué solución conviene adoptar para montar un servidor:</p>
+<h4 id="ventajas-e-inconvenientes-de-los-microservicios">Ventajas e inconvenientes de los microservicios</h4>
+
+<p>Como todas las tecnologías, los microservicios tienens ventajas e inconvenientes que hay que valorar cuidadosamente para decidir qué solución conviene adoptar a la hora de montar una aplicación o un servicio web.</p>
 
 <table>
   <thead>
@@ -72,35 +76,41 @@
   </tbody>
 </table>
 
-<p>La conclusión realista: <strong>los microservicios no son mejores que un monolito por defecto</strong>:</p>
+<h4 id="entonces-los-microservicios-son-mejores-que-los-monolitos-o-no">Entonces, ¿los microservicios son mejores que los monolitos o no?</h4>
+
+<p>La respuesta realista y honesta a esa pregunta es: <strong>DEPENDE</strong>.</p>
 
 <ul>
-  <li>Para una aplicación pequeña, un monolito bien organizado suele ser la mejor opción.</li>
+  <li>Para una aplicación pequeña o mediana, un monolito bien organizado suele ser la mejor opción.</li>
   <li>Los microservicios compensan cuando el sistema, o el equipo, crece lo suficiente como para necesitar esa independencia.</li>
 </ul>
+
+<h4 id="errores-típicos-al-usar-microservicios">Errores típicos al usar microservicios</h4>
 
 <p>Por último, te menciono algunos de los <strong>errores típicos</strong> que se cometen al usar microservicios:</p>
 
 <ul>
-  <li><strong>Monolitos distribuidos</strong>: si tienes microservicios que no pueden desplegarse ni funcionar el uno sin el otro, en el fondo no son independientes. Si los montas como microservicios tienes todos los inconvenientes de los microservicios y ninguna ventaja. Mejor un monolito grande y bien hecho que diez microservicios pequeños y mal hechos.</li>
+  <li><strong>Crear monolitos distribuidos (la pesadilla del programador)</strong>: si tienes microservicios que no pueden desplegarse ni funcionar el uno sin el otro, en el fondo no son independientes. Si los montas como microservicios tienes todos los inconvenientes de los microservicios y de los monolitos y ninguna de sus ventajas. Mejor un monolito grande y bien hecho que diez microservicios pequeños y mal hechos.</li>
   <li><strong>Base de datos compartida</strong>: dos microservicios leyendo y escribiendo las mismas tablas es un error clásico. Rompe la independencia de los microservicios porque cualquier cambio en una tabla afecta a ambos. <strong>Cada microservicio debe ser dueño de sus datos</strong> y el resto accede a esos datos a través del API del propio microservicio.</li>
-  <li><strong>Cadenas largas de llamadas síncronas</strong>: el microservicio A llama a B, que llama a C, que llama a D. Si todas las llamadas son síncronas, la latencia se va sumando suma y la probabilidad de fallo también. Los mecanismos de asincronía de los microservicios los hacen más complicados de programar pero también más eficientes.</li>
-  <li><strong>Servicios demasiado pequeños</strong>: si para crear un pedido hay que coordinar diez microservicios, algo está mal en el diseño de la arquitectura de la aplicación.</li>
+  <li><strong>Cadenas largas de llamadas síncronas</strong>: el microservicio A llama a B, que llama a C, que llama a D. Si todas las llamadas son síncronas, la latencia se va sumando y la probabilidad de fallo también. Los mecanismos de asincronía de los microservicios los hacen más complicados de programar pero también más eficientes.</li>
+  <li><strong>Servicios demasiado pequeños</strong>: si para crear algo simple (como, por ejemplo, un pedido) hay que coordinar diez microservicios, algo está mal en el diseño de la arquitectura de la aplicación.</li>
 </ul>
 
 <h4 id="qué-es-fastapi">Qué es FastAPI</h4>
 
-<p><strong>FastAPI</strong> es un framework de Python para construir APIs. Lo creó Sebastián Ramírez y se publicó en 2018.</p>
+<p><strong>FastAPI</strong> es un framework de Python para construir APIs. Lo creó en 2018 Sebastián Ramírez, un desarrollador colombiano, y desde entonces su uso se ha extendido vertiginosamente por su alto rendimiento y rapidez de desarrollo y despliegue.</p>
 
-<p>Aunque FastAPI puede usarse para montar una aplicación tipo monolito, como Laravel o Spring Boot, no suele ser así. Los microservicios deben ser pequeños, arrancar rápido, consumir pocos recursos y dejar claro al resto de servicios cuál es su interfaz (qué endpoints expone y qué respuestas produce). <strong>FastAPI es perfecto para todo eso</strong>:</p>
+<p>Aunque FastAPI puede usarse para montar una aplicación tipo monolito, como Laravel o Spring Boot, no suele usarse así. Los microservicios deben ser pequeños, arrancar rápido, consumir pocos recursos y dejar claro al resto de servicios cuál es su interfaz (qué endpoints expone y qué respuestas produce). <strong>FastAPI es perfecto para todo eso</strong> porque:</p>
 
 <ul>
-  <li><strong>Poco código</strong>: un endpoint se monta con tres o cuatro líneas, sin configuración previa.</li>
-  <li><strong>Arranque rápido y poco consumo de memoria</strong>, lo que lo hace muy cómodo de empaquetar en imágenes Docker ligeras desplegables en cualquier sitio.</li>
-  <li><strong>Autodocumentación</strong>: la documentación se genera sola a partir del código y eso facilita mucho que otros equipos sepan cómo usar el microservicio.</li>
-  <li><strong>Validación integrada</strong>: cada servicio se protege de datos mal formados sin escribir reglas a mano.</li>
-  <li><strong>Asincronía nativa</strong>: esto, que aún no hemos visto, es perfecto para servicios que pasan mucho tiempo esperando (bases de datos, por ejemplo), que es justo el caso de muchos microservicios.</li>
+  <li><strong>Necesita poco código</strong>: un endpoint se monta con tres o cuatro líneas, sin configuración previa.</li>
+  <li><strong>Arranca rápido y consume poca memoria</strong>, lo que lo hace muy cómodo de empaquetar en imágenes Docker ligeras desplegables en cualquier sitio.</li>
+  <li><strong>Genera automáticamente su documentación</strong>: la documentación se genera sola a partir del código y eso facilita mucho que otros equipos sepan cómo usar el microservicio.</li>
+  <li><strong>Tiene validación integrada</strong>: cada servicio se protege de datos mal formados sin necesidad de escribir complejas reglas a mano.</li>
+  <li><strong>Tiene asincronía nativa</strong>: esto, que aún no hemos visto, es perfecto para servicios que pasan mucho tiempo esperando (bases de datos, por ejemplo), que es justo el caso de muchos microservicios.</li>
 </ul>
+
+<h4 id="starlette-y-pydantic">Starlette y Pydantic</h4>
 
 <p>FastAPI se apoya en dos librerías principalmente:</p>
 
@@ -109,15 +119,17 @@
   <li><strong>Pydantic</strong>: se encarga de la validación y conversión de datos a partir de los type hints que ya hemos visto.</li>
 </ul>
 
+<p>Aprender a usar FastAPI consiste, básicamente, en aprender a usar estas dos librerías y hacerlas colaborar.</p>
+
 <h4 id="primeros-pasos-con-fastapi">Primeros pasos con FastAPI</h4>
 
-<p>Lo primero es crear un entorno virtual (venv) para nuestro proyecto FastAPI y activarlo:</p>
+<p>Lo primero es crear un <strong>entorno virtual (venv)</strong> para nuestro proyecto FastAPI y activarlo:</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>python <span class="nt">-m</span> venv .venv
 <span class="nv">$ </span><span class="nb">source</span> .venv/bin/activate    <span class="c"># .venv\Scripts\Activate.ps1 en Windows</span>
 </code></pre></div></div>
 
-<p>Ahora vamos a instalar las dependencias necesarias para FastAPI:</p>
+<p>Ahora vamos a <strong>instalar las dependencias</strong> necesarias para FastAPI (siempre dentro del entorno virtual):</p>
 
 <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$ </span>python <span class="nt">-m</span> pip <span class="nb">install</span> <span class="nt">--upgrade</span> pip  <span class="c"># Optativo: actualiza pip antes de instalar nada</span>
 <span class="nv">$ </span>pip <span class="nb">install</span> <span class="s2">"fastapi[standard]"</span>      <span class="c"># Instala versión actual de FastAPI y sus dependencias estándar</span>
@@ -152,18 +164,18 @@
 <ul>
   <li><code class="language-plaintext highlighter-rouge">nombre: str</code> es un <strong>parámetro de ruta</strong> y <code class="language-plaintext highlighter-rouge">mayusculas: bool = False</code> un <strong>parámetro de consulta</strong> (<em>query param</em>) opcional. 
   FastAPI sabe cuál es cuál por cómo aparecen en la ruta (<code class="language-plaintext highlighter-rouge">@app.get("/saludo/{nombre}")</code>) y valida y convierte los tipos por ti.</li>
-  <li>Devolver un <code class="language-plaintext highlighter-rouge">dict</code> es suficiente: FastAPI lo convierte a JSON automáticamente.</li>
-  <li>Si pruebas <code class="language-plaintext highlighter-rouge">/saludo/Ana?mayusculas=quizás</code>, recibirás un error <code class="language-plaintext highlighter-rouge">422</code> con un JSON explicando qué ha fallado. ¡Sin que hayas escrito ninguna validación!</li>
+  <li>Al devolver un <code class="language-plaintext highlighter-rouge">dict</code>, FastAPI lo convierte a JSON automáticamente. Lo mismo ocurre con otras colecciones.</li>
+  <li>Si pruebas <code class="language-plaintext highlighter-rouge">/saludo/Ana?mayusculas=quizás</code>, recibirás un error <code class="language-plaintext highlighter-rouge">422</code> con un JSON explicando qué ha fallado. ¡Sin que hayas escrito ninguna validación! Todo gracias a que hemos dicho en la definición del método que <code class="language-plaintext highlighter-rouge">mayusculas</code> debe ser de tipo <code class="language-plaintext highlighter-rouge">bool</code>.</li>
   <li><strong>Documentación automática</strong>: abre <code class="language-plaintext highlighter-rouge">http://127.0.0.1:8000/docs</code> y verás una interfaz interactiva (llamada <strong>Swagger UI</strong>) con todos tus endpoints. Puedes incluso probarlos desde ahí. También existe <code class="language-plaintext highlighter-rouge">/redoc</code> y <code class="language-plaintext highlighter-rouge">/openapi.json</code>.</li>
 </ul>
 
 <blockquote>
-  <p><strong>Nota</strong>: las versiones recientes de FastAPI incluyen también un comando propio, <code class="language-plaintext highlighter-rouge">fastapi dev main.py</code>, que se instala con <code class="language-plaintext highlighter-rouge">pip install "fastapi[standard]"</code> y por debajo usa Uvicorn con el mismo resultado que hemos visto aquí.</p>
+  <p><strong>Nota</strong>: las versiones recientes de FastAPI incluyen también un comando propio, <code class="language-plaintext highlighter-rouge">fastapi dev main.py</code>, que se instala con <code class="language-plaintext highlighter-rouge">pip install "fastapi[standard]"</code>, que lanza Uvicorn en modo <em>dev</em>, con el mismo resultado que hemos visto aquí.</p>
 </blockquote>
 
 <h4 id="fastapi-frente-a-spring-boot-y-laravel">FastAPI frente a Spring Boot y Laravel</h4>
 
-<p>Vamos a comparar los tres frameworks en términos de <strong>simplicidad</strong> y <strong>rendimiento</strong>, con matices, porque aquí es fácil caer en tópicos.</p>
+<p>En lugar de entrar en teorías sobre FastAPI, vamos a compararlo con los otros dos frameworks que ya conoces en términos de <strong>simplicidad</strong> y <strong>rendimiento</strong>. Así te familiarizarás más rápido con él.</p>
 
 <p><strong>SIMPLICIDAD.</strong> Observa el mismo endpoint (<code class="language-plaintext highlighter-rouge">GET /saludo/{nombre}</code>), que solo devuelve un JSON con un saludo, montado en los tres frameworks:</p>
 
@@ -195,9 +207,9 @@
 <p><strong>RENDIMIENTO.</strong> Aquí hay que hablar con precaución, porque depende de qué se mida:</p>
 
 <ul>
-  <li><strong>Laravel (con PHP-FPM)</strong> arranca el framework en cada petición, y cada petición ocupa un proceso mientras se atiende. Es muy productivo, pero por petición es el que más recursos consume. Existen alternativas como Laravel Octane (Swoole, RoadRunner…) que mantienen la aplicación en memoria y mejoran mucho esos números.</li>
-  <li><strong>Spring Boot</strong> es excelente en rendimiento porque la JVM optimiza el código mientras se ejecuta y, para trabajo intensivo de CPU, suele ser el mejor de los tres con diferencia. Su contrapartida es un <strong>arranque más lento y un mayor consumo de memoria</strong>, algo que pesa cuando tienes muchos microservicios pequeños.</li>
-  <li><strong>FastAPI</strong> ofrece un rendimiento muy bueno <strong>gracias a su modelo asíncrono</strong>, comparable al de otros frameworks asíncronos como los de <strong>Node.js</strong>. En un servicio que pasa la mayor parte del tiempo esperando entradas/salida (consultas a base de datos, llamadas a otros servicios), es capaz de manejar muchas peticiones simultáneas con menos recursos que los otros dos.</li>
+  <li><strong>Laravel (con PHP-FPM)</strong> arranca el framework entero en cada petición. Es muy productivo, pero por petición es el que más recursos consume. Existen alternativas como Laravel Octane que mantienen la aplicación en memoria y mejoran mucho esos números, aunque a costa de presentar problemas nuevos de seguridad.</li>
+  <li><strong>Spring Boot</strong> es excelente en rendimiento porque la JVM optimiza el código mientras se ejecuta y, para trabajo intensivo de CPU, suele ser el mejor de los tres. Su contrapartida es un <strong>arranque más lento y un mayor consumo de memoria</strong>, algo que pesa cuando tienes muchos microservicios pequeños.</li>
+  <li><strong>FastAPI</strong> ofrece un rendimiento muy bueno gracias, entre otras cosas, <strong>a su modelo asíncrono</strong>, comparable al de otros frameworks asíncronos como los de <strong>Node.js</strong>. En un servicio que pasa la mayor parte del tiempo esperando entradas/salida (consultas a base de datos, llamadas a otros servicios), es capaz de manejar muchas peticiones simultáneas con menos recursos que los otros dos.</li>
 </ul>
 
 <p>Pero ten en cuenta que, en la mayoría de aplicaciones reales, <strong>el cuello de botella no es el framework</strong>, sino la base de datos, la red o la forma de escribir el código.</p>
@@ -300,7 +312,7 @@
 
 <p>Su modelo es <strong>síncrono</strong>: un trabajador (proceso o hilo) atiende una petición de principio a fin y, mientras espera algo (una consulta SQL, por ejemplo), <strong>permanece ocupado sin hacer nada</strong>.</p>
 
-<p>Es un modelo que ya conoces: es el mismo planteamiento de Laravel o de Spring Boot. Funciona bien, pero para atender más peticiones simultáneas necesitas más trabajadores (que a veces pasan mucho rato sin hacer nada, solo esperando), y cada uno necesita su memoria y su cuota de CPU.</p>
+<p>Es un modelo que ya conoces: es el mismo planteamiento de Laravel o de Spring Boot. Funciona bien, pero para atender más peticiones simultáneas necesitas más trabajadores (que a veces pasan mucho rato sin hacer nada, solo esperando), y cada uno necesita su cuota de memoria RAM y de CPU.</p>
 
 <h4 id="asgi-el-estándar-moderno-asíncrono">ASGI: el estándar moderno (asíncrono)</h4>
 
@@ -312,7 +324,7 @@
 
 <h4 id="el-servidor-uvicorn">El servidor Uvicorn</h4>
 
-<p>Uvicorn es un <strong>servidor ASGI rápido y ligero</strong>. Al instalarlo con <code class="language-plaintext highlighter-rouge">pip install uvicorn[standard]</code> o con <code class="language-plaintext highlighter-rouge">pip install fastapi[standard]</code>, incluye todos los componentes necesarios para funcionar.</p>
+<p>XXX Uvicorn es un <strong>servidor ASGI rápido y ligero</strong>. Al instalarlo con <code class="language-plaintext highlighter-rouge">pip install uvicorn[standard]</code> o con <code class="language-plaintext highlighter-rouge">pip install fastapi[standard]</code>, incluye todos los componentes necesarios para funcionar.</p>
 
 <p>Para lanzar una aplicación Python con este servidor, solo teclea:</p>
 

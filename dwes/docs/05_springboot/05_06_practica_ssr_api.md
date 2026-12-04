@@ -41,14 +41,14 @@ La aplicación de tienda online tendrá estas 8 entidades:
 
 | Entidad | Campos principales | Relaciones |
 | :--- | :--- | :--- |
-| `Category` (categorías de productos) | `id`, `name` (único), `description` | 1:N con `Product` |
-| `Brand` (marcas) | `id`, `name` (único), `country` | 1:N con `Product` |
-| `Tag` (etiquetas) | `id`, `name` (único) | N:N con `Product` |
-| `Product` (productos) | `id`, `name`, `description` (puede ser nulo), `price`, `stock` | N:1 con `Category` y `Brand`; N:N con `Tag`; 1:N con `OrderItem` |
-| `Role` (roles de usuario) | `id`, `name` (`ADMIN`, `GESTOR`, `CLIENTE`) | N:N con `AppUser` |
-| `AppUser` (usuarios registrados) | `id`, `username` (único), `email` (único), `password` (hash BCrypt), `enabled` | N:N con `Role`; 1:N con `Order` |
-| `Order` (pedidos) | `id`, `createdAt`, `status` (enum) | N:1 con `AppUser`; 1:N con `OrderItem` |
-| `OrderItem` (líneas de pedido) | `id`, `quantity`, `unitPrice` | N:1 con `Order` y con `Product` |
+| `Category` <br>(categorías de productos) | `id`, `name` (único), `description` (puede ser nulo) | 1:N con `Product` |
+| `Brand` <br>(marcas) | `id`, `name` (único), `country` | 1:N con `Product` |
+| `Tag` <br>(etiquetas) | `id`, `name` (único) | N:N con `Product` |
+| `Product` <br>(productos) | `id`, `name`, `description` (puede ser nulo), `price`, `stock` | N:1 con `Category` y `Brand`; N:N con `Tag`; 1:N con `OrderItem` |
+| `Role` <br>(roles de usuario) | `id`, `name` (`ADMIN`, `GESTOR`, `CLIENTE`) | N:N con `AppUser` |
+| `AppUser` <br>(usuarios registrados) | `id`, `username` (único), `email` (único), `password` (hash BCrypt), `enabled` | N:N con `Role`; 1:N con `Order` |
+| `Order` <br>(pedidos) | `id`, `createdAt`, `status` (enum) | N:1 con `AppUser`; 1:N con `OrderItem` |
+| `OrderItem` <br>(líneas de pedido) | `id`, `quantity`, `unitPrice` | N:1 con `Order` y con `Product` |
 
 Notas importantes:
 
@@ -56,7 +56,7 @@ Notas importantes:
 - `status` será un `enum` (`PENDING`, `CONFIRMED`, `SHIPPED`, `CANCELLED`). Investiga sobre la anotación `@Enumerated`.
 - Ojo, porque `Order` es una palabra reservada de SQL y puede darte problemas como nombre de tabla.
 - Usaremos `unitPrice` para guardar el precio del producto **en el momento de la compra**. Esto suele hacerse así en las tiendas online para que, si el producto cambia de precio después, el pedido ya hecho no cambie, porque eso cabrearía mucho a los clientes.
-- Todas las entidades deben llevar las restricciones adecuadas (`@NotBlank`, `@NotNull`, `@Min`, `@Positive`, `@Email`, `unique = true`, ...).
+- Todas las entidades deben llevar las restricciones adecuadas (`@NotBlank`, `@NotNull`, `@Min`, `@Positive`, `@Email`, `unique = true`, ...). Todos los campos son obligatorios (NOT NULL) excepto aquellos en los que se indique que "puede ser nulo" expresamente.
 
 ### PASO 0. Crear el proyecto
 
@@ -67,7 +67,7 @@ Crea un proyecto nuevo con Spring Initializr (desde VS Code o desde [start.sprin
 - Thymeleaf
 - Spring Security
 - Validation (no la hemos visto en clase, pero te será útil para validación)
-- Lombok (opcional, evita escribir getters, setters y cosas así)
+- Lombok (opcional, evita escribir getters, setters y cosas así, principalmente en las Entities)
 
 Después, añade a mano en el `pom.xml` la dependencia que permite usar `sec:authorize` en las plantillas Thymeleaf:
 
@@ -165,7 +165,7 @@ Usa la salida SQL por la consola para verificar si está sucediendo. Si te encue
 
 El problema N+1 te puede aparecer en varios puntos de la aplicación SSR: `GET /productos`, `GET /pedidos/nuevo` y `GET /pedidos` son probablemente los requests más sensibles, pero puede haber otros. En el API, previsiblemente, tampoco te librarás de este problema.
 
-*(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de él).*
+*(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de ello).*
 
 ### PASO 4. Controladores SSR
 

@@ -1,4 +1,4 @@
-I"��<h2 class="no_toc" id="56-práctica-final-ssr-y-api-con-spring-boot-tienda-online-con-usuarios-roles-y-pedidos">5.6. Práctica final SSR y API con Spring Boot: Tienda online con usuarios, roles y pedidos</h2>
+I"e�<h2 class="no_toc" id="56-práctica-final-ssr-y-api-con-spring-boot-tienda-online-con-usuarios-roles-y-pedidos">5.6. Práctica final SSR y API con Spring Boot: Tienda online con usuarios, roles y pedidos</h2>
 
 <ul id="markdown-toc">
   <li><a href="#uso-de-la-inteligencia-artificial-en-esta-práctica" id="markdown-toc-uso-de-la-inteligencia-artificial-en-esta-práctica">Uso de la Inteligencia Artificial en esta práctica</a></li>
@@ -56,42 +56,42 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
   </thead>
   <tbody>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Category</code> (categorías de productos)</td>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code> (único), <code class="language-plaintext highlighter-rouge">description</code></td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Category</code> <br />(categorías de productos)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code> (único), <code class="language-plaintext highlighter-rouge">description</code> (puede ser nulo)</td>
       <td style="text-align: left">1:N con <code class="language-plaintext highlighter-rouge">Product</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Brand</code> (marcas)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Brand</code> <br />(marcas)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code> (único), <code class="language-plaintext highlighter-rouge">country</code></td>
       <td style="text-align: left">1:N con <code class="language-plaintext highlighter-rouge">Product</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Tag</code> (etiquetas)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Tag</code> <br />(etiquetas)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code> (único)</td>
       <td style="text-align: left">N:N con <code class="language-plaintext highlighter-rouge">Product</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Product</code> (productos)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Product</code> <br />(productos)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code>, <code class="language-plaintext highlighter-rouge">description</code> (puede ser nulo), <code class="language-plaintext highlighter-rouge">price</code>, <code class="language-plaintext highlighter-rouge">stock</code></td>
       <td style="text-align: left">N:1 con <code class="language-plaintext highlighter-rouge">Category</code> y <code class="language-plaintext highlighter-rouge">Brand</code>; N:N con <code class="language-plaintext highlighter-rouge">Tag</code>; 1:N con <code class="language-plaintext highlighter-rouge">OrderItem</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Role</code> (roles de usuario)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Role</code> <br />(roles de usuario)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">name</code> (<code class="language-plaintext highlighter-rouge">ADMIN</code>, <code class="language-plaintext highlighter-rouge">GESTOR</code>, <code class="language-plaintext highlighter-rouge">CLIENTE</code>)</td>
       <td style="text-align: left">N:N con <code class="language-plaintext highlighter-rouge">AppUser</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">AppUser</code> (usuarios registrados)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">AppUser</code> <br />(usuarios registrados)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">username</code> (único), <code class="language-plaintext highlighter-rouge">email</code> (único), <code class="language-plaintext highlighter-rouge">password</code> (hash BCrypt), <code class="language-plaintext highlighter-rouge">enabled</code></td>
       <td style="text-align: left">N:N con <code class="language-plaintext highlighter-rouge">Role</code>; 1:N con <code class="language-plaintext highlighter-rouge">Order</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Order</code> (pedidos)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Order</code> <br />(pedidos)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">createdAt</code>, <code class="language-plaintext highlighter-rouge">status</code> (enum)</td>
       <td style="text-align: left">N:1 con <code class="language-plaintext highlighter-rouge">AppUser</code>; 1:N con <code class="language-plaintext highlighter-rouge">OrderItem</code></td>
     </tr>
     <tr>
-      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">OrderItem</code> (líneas de pedido)</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">OrderItem</code> <br />(líneas de pedido)</td>
       <td style="text-align: left"><code class="language-plaintext highlighter-rouge">id</code>, <code class="language-plaintext highlighter-rouge">quantity</code>, <code class="language-plaintext highlighter-rouge">unitPrice</code></td>
       <td style="text-align: left">N:1 con <code class="language-plaintext highlighter-rouge">Order</code> y con <code class="language-plaintext highlighter-rouge">Product</code></td>
     </tr>
@@ -105,7 +105,7 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
   <li><code class="language-plaintext highlighter-rouge">status</code> será un <code class="language-plaintext highlighter-rouge">enum</code> (<code class="language-plaintext highlighter-rouge">PENDING</code>, <code class="language-plaintext highlighter-rouge">CONFIRMED</code>, <code class="language-plaintext highlighter-rouge">SHIPPED</code>, <code class="language-plaintext highlighter-rouge">CANCELLED</code>). Investiga sobre la anotación <code class="language-plaintext highlighter-rouge">@Enumerated</code>.</li>
   <li>Ojo, porque <code class="language-plaintext highlighter-rouge">Order</code> es una palabra reservada de SQL y puede darte problemas como nombre de tabla.</li>
   <li>Usaremos <code class="language-plaintext highlighter-rouge">unitPrice</code> para guardar el precio del producto <strong>en el momento de la compra</strong>. Esto suele hacerse así en las tiendas online para que, si el producto cambia de precio después, el pedido ya hecho no cambie, porque eso cabrearía mucho a los clientes.</li>
-  <li>Todas las entidades deben llevar las restricciones adecuadas (<code class="language-plaintext highlighter-rouge">@NotBlank</code>, <code class="language-plaintext highlighter-rouge">@NotNull</code>, <code class="language-plaintext highlighter-rouge">@Min</code>, <code class="language-plaintext highlighter-rouge">@Positive</code>, <code class="language-plaintext highlighter-rouge">@Email</code>, <code class="language-plaintext highlighter-rouge">unique = true</code>, …).</li>
+  <li>Todas las entidades deben llevar las restricciones adecuadas (<code class="language-plaintext highlighter-rouge">@NotBlank</code>, <code class="language-plaintext highlighter-rouge">@NotNull</code>, <code class="language-plaintext highlighter-rouge">@Min</code>, <code class="language-plaintext highlighter-rouge">@Positive</code>, <code class="language-plaintext highlighter-rouge">@Email</code>, <code class="language-plaintext highlighter-rouge">unique = true</code>, …). Todos los campos son obligatorios (NOT NULL) excepto aquellos en los que se indique que “puede ser nulo” expresamente.</li>
 </ul>
 
 <h3 id="paso-0-crear-el-proyecto">PASO 0. Crear el proyecto</h3>
@@ -118,7 +118,7 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
   <li>Thymeleaf</li>
   <li>Spring Security</li>
   <li>Validation (no la hemos visto en clase, pero te será útil para validación)</li>
-  <li>Lombok (opcional, evita escribir getters, setters y cosas así)</li>
+  <li>Lombok (opcional, evita escribir getters, setters y cosas así, principalmente en las Entities)</li>
 </ul>
 
 <p>Después, añade a mano en el <code class="language-plaintext highlighter-rouge">pom.xml</code> la dependencia que permite usar <code class="language-plaintext highlighter-rouge">sec:authorize</code> en las plantillas Thymeleaf:</p>
@@ -227,7 +227,7 @@ Recuerda que se realizarán preguntas sobre el código entregado en encuentros c
 
 <p>El problema N+1 te puede aparecer en varios puntos de la aplicación SSR: <code class="language-plaintext highlighter-rouge">GET /productos</code>, <code class="language-plaintext highlighter-rouge">GET /pedidos/nuevo</code> y <code class="language-plaintext highlighter-rouge">GET /pedidos</code> son probablemente los requests más sensibles, pero puede haber otros. En el API, previsiblemente, tampoco te librarás de este problema.</p>
 
-<p><em>(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de él).</em></p>
+<p><em>(Recuerda que esto también sucede con Eloquent en Laravel, solo que allí no nos ocupamos de ello).</em></p>
 
 <h3 id="paso-4-controladores-ssr">PASO 4. Controladores SSR</h3>
 

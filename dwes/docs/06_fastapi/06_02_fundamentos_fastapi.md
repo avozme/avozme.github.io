@@ -16,7 +16,9 @@ grand_parent: Desarrollo Web en Entorno Servidor
 
 [Descargar presentación](https://www.dropbox.com/scl/fi/1sm0ylqazvzdoi4zcou1y/06_02_fundamentos_fastapi.pdf?rlkey=yarj7nzynwxasiwyejalb0e1v&st=sssxfs9s&dl=0){: .btn .btn-primary }
 
-Ya sabes lo básico de Python, así que toca conocer la herramienta principal de esta unidad. En este apartado vas a ver qué es FastAPI, por qué se usa tanto para construir microservicios, qué papel juega el servidor que lo ejecuta (Uvicorn) y, sobre todo, cómo funciona su modelo de **concurrencia** basado en `async` / `await`. Esto último es lo que más lo diferencia de lo que has hecho hasta ahora con Laravel y Spring Boot, así que merece que le dediques tiempo.
+Ya sabes lo básico de Python, así que toca conocer la herramienta principal de esta unidad. En este apartado vas a ver qué es FastAPI, por qué se usa tanto para construir microservicios, qué papel juega el servidor que lo ejecuta (Uvicorn) y, sobre todo, cómo funciona su modelo de **concurrencia** basado en `async` / `await`. 
+
+Esto último es lo que más lo diferencia de lo que has hecho hasta ahora con Laravel y Spring Boot, así que merece que le dediquemos un  tiempo.
 
 ---
 
@@ -24,9 +26,9 @@ Ya sabes lo básico de Python, así que toca conocer la herramienta principal de
 
 #### Qué es un microservicio
 
-Hasta ahora has trabajado con aplicaciones **monolíticas**, es decir, con un único gran proyecto Laravel (o Spring Boot) que contiene todo, desde las rutas hasta la lógica de negocio y el acceso a datos, y que se despliega como una sola pieza.
+Hasta ahora hemos trabajado con aplicaciones **monolíticas**, es decir, con un único gran proyecto Laravel (o Spring Boot) que contiene todo, desde las rutas hasta la lógica de negocio y el acceso a datos, y que se despliega como una sola pieza.
 
-Una arquitectura de **microservicios** propone lo contrario: dividir la aplicación en varios servicios pequeños, cada uno responsable de **una capacidad concreta del negocio**, que se desarrollan, despliegan y escalan de forma independiente y se comunican entre sí por red (normalmente mediante HTTP con JSON, es decir, APIs REST como las que ya conoces).
+Una arquitectura de **microservicios** propone lo contrario: dividir la aplicación en varios servicios pequeños, como "miniaplicaciones web", cada uno responsable de **una capacidad concreta del negocio**, que se desarrollan, despliegan y escalan de forma independiente y se comunican entre sí por red (normalmente mediante HTTP con JSON, es decir, APIs REST como las que ya conoces).
 
 Imaginemos, por ejemplo, una tienda online dividida en 4 servicios:
 
@@ -47,10 +49,12 @@ Imaginemos, por ejemplo, una tienda online dividida en 4 servicios:
 
 Hay dos ideas clave del esquema:
 
-- **Cada servicio es autónomo**: tiene su propio código, su propia base de datos y su propio despliegue (casi siempre en un contenedor Docker). Incluso su propio equipo de desarrollo independiente.
+- **Cada servicio es autónomo**: tiene su propio código, su propia base de datos y su propio despliegue (casi siempre en un contenedor Docker). Incluso su propio equipo de desarrollo independiente. Y pueden correr en distintos servidores.
 - **Pueden estar construidos con tecnologías distintas**, porque se comunican en JSON a través de sus endpoints. Un equipo puede programar el *Catálogo* en FastAPI y otro encargarse de *Pedidos* en Spring Boot.
 
-Pero usar microservicios también tiene **inconvenientes** que no se deben dejar de lado al valorar qué solución conviene adoptar para montar un servidor:
+#### Ventajas e inconvenientes de los microservicios
+
+Como todas las tecnologías, los microservicios tienens ventajas e inconvenientes que hay que valorar cuidadosamente para decidir qué solución conviene adoptar a la hora de montar una aplicación o un servicio web.
 
 | Ventajas de los microservicios | Inconvenientes de los microservicios |
 |---|---|
@@ -59,45 +63,53 @@ Pero usar microservicios también tiene **inconvenientes** que no se deben dejar
 | Equipos y tecnologías independientes | Mantener la consistencia de los datos entre servicios puede ser difícil |
 | Despliegues pequeños y frecuentes | Depurar una petición que atraviesa varios servicios es más costoso |
 
-La conclusión realista: **los microservicios no son mejores que un monolito por defecto**:
+#### Entonces, ¿los microservicios son mejores que los monolitos o no?
 
-- Para una aplicación pequeña, un monolito bien organizado suele ser la mejor opción.
+La respuesta realista y honesta a esa pregunta es: **DEPENDE**. 
+
+- Para una aplicación pequeña o mediana, un monolito bien organizado suele ser la mejor opción.
 - Los microservicios compensan cuando el sistema, o el equipo, crece lo suficiente como para necesitar esa independencia. 
+
+#### Errores típicos al usar microservicios
 
 Por último, te menciono algunos de los **errores típicos** que se cometen al usar microservicios:
 
-- **Monolitos distribuidos**: si tienes microservicios que no pueden desplegarse ni funcionar el uno sin el otro, en el fondo no son independientes. Si los montas como microservicios tienes todos los inconvenientes de los microservicios y ninguna ventaja. Mejor un monolito grande y bien hecho que diez microservicios pequeños y mal hechos.
+- **Crear monolitos distribuidos (la pesadilla del programador)**: si tienes microservicios que no pueden desplegarse ni funcionar el uno sin el otro, en el fondo no son independientes. Si los montas como microservicios tienes todos los inconvenientes de los microservicios y de los monolitos y ninguna de sus ventajas. Mejor un monolito grande y bien hecho que diez microservicios pequeños y mal hechos.
 - **Base de datos compartida**: dos microservicios leyendo y escribiendo las mismas tablas es un error clásico. Rompe la independencia de los microservicios porque cualquier cambio en una tabla afecta a ambos. **Cada microservicio debe ser dueño de sus datos** y el resto accede a esos datos a través del API del propio microservicio.
-- **Cadenas largas de llamadas síncronas**: el microservicio A llama a B, que llama a C, que llama a D. Si todas las llamadas son síncronas, la latencia se va sumando suma y la probabilidad de fallo también. Los mecanismos de asincronía de los microservicios los hacen más complicados de programar pero también más eficientes.
-- **Servicios demasiado pequeños**: si para crear un pedido hay que coordinar diez microservicios, algo está mal en el diseño de la arquitectura de la aplicación.
+- **Cadenas largas de llamadas síncronas**: el microservicio A llama a B, que llama a C, que llama a D. Si todas las llamadas son síncronas, la latencia se va sumando y la probabilidad de fallo también. Los mecanismos de asincronía de los microservicios los hacen más complicados de programar pero también más eficientes.
+- **Servicios demasiado pequeños**: si para crear algo simple (como, por ejemplo, un pedido) hay que coordinar diez microservicios, algo está mal en el diseño de la arquitectura de la aplicación.
 
 #### Qué es FastAPI
 
-**FastAPI** es un framework de Python para construir APIs. Lo creó Sebastián Ramírez y se publicó en 2018. 
+**FastAPI** es un framework de Python para construir APIs. Lo creó en 2018 Sebastián Ramírez, un desarrollador colombiano, y desde entonces su uso se ha extendido vertiginosamente por su alto rendimiento y rapidez de desarrollo y despliegue. 
 
-Aunque FastAPI puede usarse para montar una aplicación tipo monolito, como Laravel o Spring Boot, no suele ser así. Los microservicios deben ser pequeños, arrancar rápido, consumir pocos recursos y dejar claro al resto de servicios cuál es su interfaz (qué endpoints expone y qué respuestas produce). **FastAPI es perfecto para todo eso**:
+Aunque FastAPI puede usarse para montar una aplicación tipo monolito, como Laravel o Spring Boot, no suele usarse así. Los microservicios deben ser pequeños, arrancar rápido, consumir pocos recursos y dejar claro al resto de servicios cuál es su interfaz (qué endpoints expone y qué respuestas produce). **FastAPI es perfecto para todo eso** porque:
 
-- **Poco código**: un endpoint se monta con tres o cuatro líneas, sin configuración previa.
-- **Arranque rápido y poco consumo de memoria**, lo que lo hace muy cómodo de empaquetar en imágenes Docker ligeras desplegables en cualquier sitio.
-- **Autodocumentación**: la documentación se genera sola a partir del código y eso facilita mucho que otros equipos sepan cómo usar el microservicio.
-- **Validación integrada**: cada servicio se protege de datos mal formados sin escribir reglas a mano.
-- **Asincronía nativa**: esto, que aún no hemos visto, es perfecto para servicios que pasan mucho tiempo esperando (bases de datos, por ejemplo), que es justo el caso de muchos microservicios.
+- **Necesita poco código**: un endpoint se monta con tres o cuatro líneas, sin configuración previa.
+- **Arranca rápido y consume poca memoria**, lo que lo hace muy cómodo de empaquetar en imágenes Docker ligeras desplegables en cualquier sitio.
+- **Genera automáticamente su documentación**: la documentación se genera sola a partir del código y eso facilita mucho que otros equipos sepan cómo usar el microservicio.
+- **Tiene validación integrada**: cada servicio se protege de datos mal formados sin necesidad de escribir complejas reglas a mano.
+- **Tiene asincronía nativa**: esto, que aún no hemos visto, es perfecto para servicios que pasan mucho tiempo esperando (bases de datos, por ejemplo), que es justo el caso de muchos microservicios.
+
+#### Starlette y Pydantic
 
 FastAPI se apoya en dos librerías principalmente:
 
 - **Starlette**: se encarga de la parte web (rutas, peticiones, respuestas, WebSockets).
 - **Pydantic**: se encarga de la validación y conversión de datos a partir de los type hints que ya hemos visto.
 
+Aprender a usar FastAPI consiste, básicamente, en aprender a usar estas dos librerías y hacerlas colaborar.
+
 #### Primeros pasos con FastAPI
 
-Lo primero es crear un entorno virtual (venv) para nuestro proyecto FastAPI y activarlo:
+Lo primero es crear un **entorno virtual (venv)** para nuestro proyecto FastAPI y activarlo:
 
 ```bash
 $ python -m venv .venv
 $ source .venv/bin/activate    # .venv\Scripts\Activate.ps1 en Windows
 ```
 
-Ahora vamos a instalar las dependencias necesarias para FastAPI:
+Ahora vamos a **instalar las dependencias** necesarias para FastAPI (siempre dentro del entorno virtual):
 
 ```bash
 $ python -m pip install --upgrade pip  # Optativo: actualiza pip antes de instalar nada
@@ -134,15 +146,15 @@ Hay varias cosas que ocurren aquí y que conviene que identifiques antes de entr
 
 - `nombre: str` es un **parámetro de ruta** y `mayusculas: bool = False` un **parámetro de consulta** (*query param*) opcional. 
     FastAPI sabe cuál es cuál por cómo aparecen en la ruta (`@app.get("/saludo/{nombre}")`) y valida y convierte los tipos por ti.
-- Devolver un `dict` es suficiente: FastAPI lo convierte a JSON automáticamente.
-- Si pruebas `/saludo/Ana?mayusculas=quizás`, recibirás un error `422` con un JSON explicando qué ha fallado. ¡Sin que hayas escrito ninguna validación!
+- Al devolver un `dict`, FastAPI lo convierte a JSON automáticamente. Lo mismo ocurre con otras colecciones.
+- Si pruebas `/saludo/Ana?mayusculas=quizás`, recibirás un error `422` con un JSON explicando qué ha fallado. ¡Sin que hayas escrito ninguna validación! Todo gracias a que hemos dicho en la definición del método que `mayusculas` debe ser de tipo `bool`.
 - **Documentación automática**: abre `http://127.0.0.1:8000/docs` y verás una interfaz interactiva (llamada **Swagger UI**) con todos tus endpoints. Puedes incluso probarlos desde ahí. También existe `/redoc` y `/openapi.json`.
 
-> **Nota**: las versiones recientes de FastAPI incluyen también un comando propio, `fastapi dev main.py`, que se instala con `pip install "fastapi[standard]"` y por debajo usa Uvicorn con el mismo resultado que hemos visto aquí.
+> **Nota**: las versiones recientes de FastAPI incluyen también un comando propio, `fastapi dev main.py`, que se instala con `pip install "fastapi[standard]"`, que lanza Uvicorn en modo *dev*, con el mismo resultado que hemos visto aquí.
 
 #### FastAPI frente a Spring Boot y Laravel
 
-Vamos a comparar los tres frameworks en términos de **simplicidad** y **rendimiento**, con matices, porque aquí es fácil caer en tópicos.
+En lugar de entrar en teorías sobre FastAPI, vamos a compararlo con los otros dos frameworks que ya conoces en términos de **simplicidad** y **rendimiento**. Así te familiarizarás más rápido con él.
 
 **SIMPLICIDAD.** Observa el mismo endpoint (`GET /saludo/{nombre}`), que solo devuelve un JSON con un saludo, montado en los tres frameworks:
 
@@ -176,9 +188,9 @@ Laravel y FastAPI son claramente más simples y Spring Boot exige el típico "ce
 
 **RENDIMIENTO.** Aquí hay que hablar con precaución, porque depende de qué se mida:
 
-- **Laravel (con PHP-FPM)** arranca el framework en cada petición, y cada petición ocupa un proceso mientras se atiende. Es muy productivo, pero por petición es el que más recursos consume. Existen alternativas como Laravel Octane (Swoole, RoadRunner...) que mantienen la aplicación en memoria y mejoran mucho esos números.
-- **Spring Boot** es excelente en rendimiento porque la JVM optimiza el código mientras se ejecuta y, para trabajo intensivo de CPU, suele ser el mejor de los tres con diferencia. Su contrapartida es un **arranque más lento y un mayor consumo de memoria**, algo que pesa cuando tienes muchos microservicios pequeños.
-- **FastAPI** ofrece un rendimiento muy bueno **gracias a su modelo asíncrono**, comparable al de otros frameworks asíncronos como los de **Node.js**. En un servicio que pasa la mayor parte del tiempo esperando entradas/salida (consultas a base de datos, llamadas a otros servicios), es capaz de manejar muchas peticiones simultáneas con menos recursos que los otros dos.
+- **Laravel (con PHP-FPM)** arranca el framework entero en cada petición. Es muy productivo, pero por petición es el que más recursos consume. Existen alternativas como Laravel Octane que mantienen la aplicación en memoria y mejoran mucho esos números, aunque a costa de presentar problemas nuevos de seguridad.
+- **Spring Boot** es excelente en rendimiento porque la JVM optimiza el código mientras se ejecuta y, para trabajo intensivo de CPU, suele ser el mejor de los tres. Su contrapartida es un **arranque más lento y un mayor consumo de memoria**, algo que pesa cuando tienes muchos microservicios pequeños.
+- **FastAPI** ofrece un rendimiento muy bueno gracias, entre otras cosas, **a su modelo asíncrono**, comparable al de otros frameworks asíncronos como los de **Node.js**. En un servicio que pasa la mayor parte del tiempo esperando entradas/salida (consultas a base de datos, llamadas a otros servicios), es capaz de manejar muchas peticiones simultáneas con menos recursos que los otros dos.
 
 Pero ten en cuenta que, en la mayoría de aplicaciones reales, **el cuello de botella no es el framework**, sino la base de datos, la red o la forma de escribir el código. 
 
@@ -223,7 +235,7 @@ Para que ambos se entiendan, Python usa un **protocolo de comunicación** entre 
 
 Su modelo es **síncrono**: un trabajador (proceso o hilo) atiende una petición de principio a fin y, mientras espera algo (una consulta SQL, por ejemplo), **permanece ocupado sin hacer nada**.
 
-Es un modelo que ya conoces: es el mismo planteamiento de Laravel o de Spring Boot. Funciona bien, pero para atender más peticiones simultáneas necesitas más trabajadores (que a veces pasan mucho rato sin hacer nada, solo esperando), y cada uno necesita su memoria y su cuota de CPU.
+Es un modelo que ya conoces: es el mismo planteamiento de Laravel o de Spring Boot. Funciona bien, pero para atender más peticiones simultáneas necesitas más trabajadores (que a veces pasan mucho rato sin hacer nada, solo esperando), y cada uno necesita su cuota de memoria RAM y de CPU.
 
 #### ASGI: el estándar moderno (asíncrono)
 
@@ -235,7 +247,7 @@ Además, soporta conexiones de larga duración como los **WebSockets**, algo que
 
 #### El servidor Uvicorn
 
-Uvicorn es un **servidor ASGI rápido y ligero**. Al instalarlo con `pip install uvicorn[standard]` o con `pip install fastapi[standard]`, incluye todos los componentes necesarios para funcionar.
+XXX Uvicorn es un **servidor ASGI rápido y ligero**. Al instalarlo con `pip install uvicorn[standard]` o con `pip install fastapi[standard]`, incluye todos los componentes necesarios para funcionar.
 
 Para lanzar una aplicación Python con este servidor, solo teclea:
 
