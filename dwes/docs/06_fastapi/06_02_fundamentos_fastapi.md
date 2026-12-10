@@ -100,7 +100,7 @@ FastAPI se apoya en dos librerías principalmente:
 
 Aprender a usar FastAPI consiste, básicamente, en aprender a usar estas dos librerías y hacerlas colaborar.
 
-#### Primeros pasos con FastAPI
+### 6.2.2. Primeros pasos con FastAPI
 
 Lo primero es crear un **entorno virtual (venv)** para nuestro proyecto FastAPI y activarlo:
 
@@ -152,7 +152,7 @@ Hay varias cosas que ocurren aquí y que conviene que identifiques antes de entr
 
 > **Nota**: las versiones recientes de FastAPI incluyen también un comando propio, `fastapi dev main.py`, que se instala con `pip install "fastapi[standard]"`, que lanza Uvicorn en modo *dev*, con el mismo resultado que hemos visto aquí.
 
-#### FastAPI frente a Spring Boot y Laravel
+### 6.2.3. FastAPI frente a Spring Boot y Laravel
 
 En lugar de entrar en teorías sobre FastAPI, vamos a compararlo con los otros dos frameworks que ya conoces en términos de **simplicidad** y **rendimiento**. Así te familiarizarás más rápido con él.
 
@@ -212,7 +212,7 @@ Es decir, que elegir FastAPI no te hace automáticamente más rápido que Spring
 
 ---
 
-### 6.2.2. Servidores ASGI y WSGI: introducción a Uvicorn
+### 6.2.4. Servidores ASGI y WSGI: introducción a Uvicorn
 
 #### Un framework no atiende peticiones por sí solo
 
@@ -247,7 +247,7 @@ Además, soporta conexiones de larga duración como los **WebSockets**, algo que
 
 #### El servidor Uvicorn
 
-XXX Uvicorn es un **servidor ASGI rápido y ligero**. Al instalarlo con `pip install uvicorn[standard]` o con `pip install fastapi[standard]`, incluye todos los componentes necesarios para funcionar.
+Uvicorn es un **servidor ASGI rápido y ligero**. Al instalarlo con `pip install uvicorn[standard]` o con `pip install fastapi[standard]`, incluye todos los componentes necesarios para funcionar.
 
 Para lanzar una aplicación Python con este servidor, solo teclea:
 
@@ -273,7 +273,7 @@ En cuanto a `--workers`, debes saber que un solo proceso de Uvicorn ya puede ate
 
 ---
 
-### 6.2.3. Asincronía en servidor
+### 6.2.5. Asincronía en servidor
 
 #### async / await en Python
 
@@ -301,11 +301,15 @@ async def main():
 asyncio.run(main())               # arranca el bucle de eventos y ejecuta main()
 ```
 
-Fíjate en `asyncio.sleep()`: es la versión **asíncrona** de `sleep()`. Mientras este proceso duerme, el bucle de eventos puede dedicarse a otra cosa, como ejecutar otros programas asíncronos. En cambio, con la versión síncrona (`time.sleep()`), el programa se quedaría "colgado" y consumiendo recursos mientras espera.
+`asyncio.sleep()` es la versión **asíncrona** de la función síncrona `time.sleep()`, que detiene la ejecución un número de segundos. 
+
+* En la versión síncrona `time.sleep()`, la ejecución del programa se detiene completamente durante el tiempo establecido.
+* En la versión asíncrona `asyncio.sleep()`, solo se duerme la co-rutina, es decir, la función `esperar()` que está ejecutando este `await`. Mientras tanto, el bucle de eventos principal puede dedicarse a hacer otras cosa, lo que significa que el programa no está detenido.
+* En este ejemplo, no hay ninguna tarea adicional que pueda ejecutarse mientras dura la espera, pero podría haberla. La función `main()` queda a la espera de que termine la función `espera(2)`, que a su vez queda a la espera de que termine `asyncio.sleep()`, por lo que el resultado final es que el `print(resultado)` se demora 2 segundos antes de ejecutarse. Pero, **si hubiera otras tareas en el programa, se hubieran seguido ejecutando durante esos 2 segundos**.
 
 #### asyncio.gather
 
-El verdadero beneficio de `async` aparece cuando lanzas varias cosas a la vez con `asyncio.gather`:
+El verdadero beneficio de `async` en un microservicio aparece cuando lanzas varias cosas a la vez con `asyncio.gather`:
 
 ```python
 import asyncio
@@ -351,23 +355,23 @@ Si hubiéramos hecho tres `await consultar(...)` seguidos, uno tras otro, sí ha
 
 #### Comparación de async entre Python y JavaScript
 
-| Concepto | JavaScript | Python |
+| | JavaScript | Python |
 |---|---|---|
-| Función asíncrona | `async function f()` | `async def f()` |
-| Esperar un resultado | `await` | `await` |
-| Qué devuelve al llamarla | Una `Promise` | Una co-rutina (*coroutine*) |
-| ¿Se ejecuta al llamarla? | Sí, de inmediato | **No**: hay que esperarla con `await` o planificarla |
-| Bucle de eventos | Incluido en el motor | Módulo `asyncio` (lo gestiona Uvicorn en FastAPI) |
-| Varias a la vez | `Promise.all([...])` | `asyncio.gather(...)` |
+| 1. Función asíncrona | `async function f()` | `async def f()` |
+| 2. Esperar un resultado | `await` | `await` |
+| 3. Qué devuelve al llamarla | Una `Promise` | Una co-rutina (*coroutine*) |
+| 4. ¿Se ejecuta al llamarla? | Sí, de inmediato | **No**: hay que esperarla con `await` o planificarla |
+| 5. Bucle de eventos | Incluido en el motor | Módulo `asyncio` (lo gestiona Uvicorn en FastAPI) |
+| 6. Varias a la vez | `Promise.all([...])` | `asyncio.gather(...)` |
 
-La diferencia que más despista es la cuarta. En Python, llamar a una función `async` **sin** `await` no ejecuta nada, solo crea el objeto co-rutina:
+La diferencia que más despista es la 4. **En Python, llamar a una función `async` sin `await` no ejecuta nada**, solo crea el objeto co-rutina:
 
 ```python
 async def saludar():
     return "hola"
 
-saludar()          # ¡No hace nada! Devuelve <coroutine object ...> y un aviso
-await saludar()    # Esto sí la ejecuta (dentro de otra función async)
+saludar()          # ¡¡OJO!! ¡Esto no hace nada! Devuelve <coroutine object ...> y un aviso
+await saludar()    # Esto sí ejecuta la co-rutina
 ```
 
 Si ves el aviso *"coroutine was never awaited"*, casi seguro que se te ha olvidado un `await`.
@@ -378,7 +382,7 @@ En FastAPI puedes declarar tus endpoints de dos formas y las dos funcionan:
 
 ```python
 @app.get("/a")
-async def endpoint_async():     # se ejecuta directamente en el bucle de eventos
+async def endpoint_async():     # se ejecuta en el bucle de eventos
     ...
 
 @app.get("/b")
@@ -408,30 +412,30 @@ async def ping():
 
 @app.get("/espera-correcta")
 async def espera_correcta():
-    await asyncio.sleep(10)          # cede el control: el servidor sigue atendiendo
+    await asyncio.sleep(10)          # Bien. Cede el control para que el servidor siga ejecutando tareas del bucle de eventos
     return {"mensaje": "terminé sin bloquear"}
 
 @app.get("/espera-mala")
 async def espera_mala():
-    time.sleep(10)                   # ¡MAL! bloquea todo el servidor
+    time.sleep(10)                   # ¡MAL! Operación bloqueante que bloquea todo el bucle de eventos
     return {"mensaje": "terminé bloqueando"}
 
-@app.get("/espera-en-hilo")
-def espera_en_hilo():
-    time.sleep(10)                   # Bien: al ser def, va a un hilo aparte
+@app.get("/espera-en-otro-hilo")
+def espera_en_otro_hilo():
+    time.sleep(10)                   # Bien. Al ser def, va a un hilo aparte. El hilo se bloquea, pero no bloquea el bucle de eventos
     return {"mensaje": "terminé en un hilo"}
 ```
 
 Puedes probar este sencillo código con Postman o con tu navegador web:
 
-1. Lanza una petición a `/espera-correcta` y, sin esperar, otra a `/ping`. `/ping` responderá al instante aunque la otra petición aún no haya finalizado.
-2. Lanza ahora la petición `/espera-mala` y, sin esperar, lanza `/ping`. Esta vez **`/ping` tarda unos 10 segundos** en responder, porque el servidor entero estaba bloqueado por `/espera-mala`.
-3. Lanza `/espera-en-hilo` y `/ping`. `/ping` volverá a responder al instante.
+1. Lanza una petición a `/espera-correcta` y, sin esperar, otra a `/ping`. `/ping` responderá al instante aunque la otra petición aún no haya finalizado. ¡Y eso que la espera detiene la ejecución durante 10 segundos! Pero el bucle de eventos sigue respondiendo a otras peticiones.
+2. Lanza ahora la petición `/espera-mala` y, sin esperar, lanza `/ping`. Esta vez **`/ping` tarda unos 10 segundos** en responder, porque el servidor tenía bloqueado el bucle de eventos por `/espera-mala`.
+3. Lanza `/espera-en-otro-hilo` y `/ping`. `/ping` volverá a responder al instante porque ahora la operación bloqueando se ha lanzado en su propio hilo. Lo ha bloqueado 10 segundos, pero solo ese hilo. El problema es que lanzar otro hilo para dejarlo bloqueado consume más recursos tontamente, sin hacer nada útil durante la espera.
 
 #### Qué cosas no resuelve la asincronía
 
-La asincronía está muy bien para aprovechar mejor los recursos del servidor, pero no hace magia:
+La asincronía está muy bien para aprovechar mejor los recursos del servidor, puesto que no tienes procesos consumiendo recursos sin hacer nada, pero eso no significa que sea una solución mágica para todo.
 
-- **No acelera el trabajo de CPU** (cálculos pesados, procesar imágenes...). Esa carga sigue ocupando el único hilo del bucle de eventos. Para eso hacen falta varios procesos (`--workers`) u otras estrategias.
-- **No hace que cada petición individual sea más rápida**: una consulta que tarda 2 segundos seguirá tardando 2 segundos. Lo que mejora es cuántas peticiones puede gestionar el servidor **a la vez** con los mismos recursos.
-- **Tiene un coste de complejidad**: el código asíncrono es más difícil de depurar y exige usar librerías compatibles. Si tu servicio es simple y poco concurrente, un `def` normal es perfectamente válido.
+- **La asincronía no acelera el trabajo de CPU** (cálculos pesados, procesar imágenes...). Esa carga sigue ocupando el único hilo del bucle de eventos. Para eso hacen falta varios procesos (`--workers`) u otras estrategias.
+- **La asincronía no hace que cada petición individual sea más rápida**: una consulta que tarda 2 segundos seguirá tardando 2 segundos. Lo que mejora es cuántas peticiones puede gestionar el servidor **a la vez** con los mismos recursos.
+- **La asincronía tiene un coste de complejidad**: el código asíncrono es más difícil de depurar y exige usar librerías compatibles. Si tu servicio es simple y poco concurrente, un `def` normal es perfectamente válido.

@@ -67,6 +67,12 @@ h6 {
   border-radius: 5px;
 }
 
+// Logo del sitio
 .site-logo {
     background-position: center;
+}
+
+// Interlineado del texto plano
+.language-text pre {
+  line-height: 1.1;
 }

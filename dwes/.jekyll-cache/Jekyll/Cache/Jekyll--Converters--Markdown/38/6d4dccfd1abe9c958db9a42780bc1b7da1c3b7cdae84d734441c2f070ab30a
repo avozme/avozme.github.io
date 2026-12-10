@@ -1,9 +1,11 @@
-I"�<h2 class="no_toc" id="62-fundamentos-de-fastapi">6.2. Fundamentos de FastAPI</h2>
+I"w�<h2 class="no_toc" id="62-fundamentos-de-fastapi">6.2. Fundamentos de FastAPI</h2>
 
 <ul id="markdown-toc">
   <li><a href="#621-qué-es-fastapi-y-por-qué-microservicios" id="markdown-toc-621-qué-es-fastapi-y-por-qué-microservicios">6.2.1. ¿Qué es FastAPI y por qué microservicios?</a></li>
-  <li><a href="#622-servidores-asgi-y-wsgi-introducción-a-uvicorn" id="markdown-toc-622-servidores-asgi-y-wsgi-introducción-a-uvicorn">6.2.2. Servidores ASGI y WSGI: introducción a Uvicorn</a></li>
-  <li><a href="#623-asincronía-en-servidor" id="markdown-toc-623-asincronía-en-servidor">6.2.3. Asincronía en servidor</a></li>
+  <li><a href="#622-primeros-pasos-con-fastapi" id="markdown-toc-622-primeros-pasos-con-fastapi">6.2.2. Primeros pasos con FastAPI</a></li>
+  <li><a href="#623-fastapi-frente-a-spring-boot-y-laravel" id="markdown-toc-623-fastapi-frente-a-spring-boot-y-laravel">6.2.3. FastAPI frente a Spring Boot y Laravel</a></li>
+  <li><a href="#624-servidores-asgi-y-wsgi-introducción-a-uvicorn" id="markdown-toc-624-servidores-asgi-y-wsgi-introducción-a-uvicorn">6.2.4. Servidores ASGI y WSGI: introducción a Uvicorn</a></li>
+  <li><a href="#625-asincronía-en-servidor" id="markdown-toc-625-asincronía-en-servidor">6.2.5. Asincronía en servidor</a></li>
 </ul>
 
 <p><a href="https://www.dropbox.com/scl/fi/1sm0ylqazvzdoi4zcou1y/06_02_fundamentos_fastapi.pdf?rlkey=yarj7nzynwxasiwyejalb0e1v&amp;st=sssxfs9s&amp;dl=0" class="btn btn-primary">Descargar presentación</a></p>
@@ -121,7 +123,7 @@
 
 <p>Aprender a usar FastAPI consiste, básicamente, en aprender a usar estas dos librerías y hacerlas colaborar.</p>
 
-<h4 id="primeros-pasos-con-fastapi">Primeros pasos con FastAPI</h4>
+<h3 id="622-primeros-pasos-con-fastapi">6.2.2. Primeros pasos con FastAPI</h3>
 
 <p>Lo primero es crear un <strong>entorno virtual (venv)</strong> para nuestro proyecto FastAPI y activarlo:</p>
 
@@ -173,7 +175,7 @@
   <p><strong>Nota</strong>: las versiones recientes de FastAPI incluyen también un comando propio, <code class="language-plaintext highlighter-rouge">fastapi dev main.py</code>, que se instala con <code class="language-plaintext highlighter-rouge">pip install "fastapi[standard]"</code>, que lanza Uvicorn en modo <em>dev</em>, con el mismo resultado que hemos visto aquí.</p>
 </blockquote>
 
-<h4 id="fastapi-frente-a-spring-boot-y-laravel">FastAPI frente a Spring Boot y Laravel</h4>
+<h3 id="623-fastapi-frente-a-spring-boot-y-laravel">6.2.3. FastAPI frente a Spring Boot y Laravel</h3>
 
 <p>En lugar de entrar en teorías sobre FastAPI, vamos a compararlo con los otros dos frameworks que ya conoces en términos de <strong>simplicidad</strong> y <strong>rendimiento</strong>. Así te familiarizarás más rápido con él.</p>
 
@@ -287,7 +289,7 @@
 
 <hr />
 
-<h3 id="622-servidores-asgi-y-wsgi-introducción-a-uvicorn">6.2.2. Servidores ASGI y WSGI: introducción a Uvicorn</h3>
+<h3 id="624-servidores-asgi-y-wsgi-introducción-a-uvicorn">6.2.4. Servidores ASGI y WSGI: introducción a Uvicorn</h3>
 
 <h4 id="un-framework-no-atiende-peticiones-por-sí-solo">Un framework no atiende peticiones por sí solo</h4>
 
@@ -324,7 +326,7 @@
 
 <h4 id="el-servidor-uvicorn">El servidor Uvicorn</h4>
 
-<p>XXX Uvicorn es un <strong>servidor ASGI rápido y ligero</strong>. Al instalarlo con <code class="language-plaintext highlighter-rouge">pip install uvicorn[standard]</code> o con <code class="language-plaintext highlighter-rouge">pip install fastapi[standard]</code>, incluye todos los componentes necesarios para funcionar.</p>
+<p>Uvicorn es un <strong>servidor ASGI rápido y ligero</strong>. Al instalarlo con <code class="language-plaintext highlighter-rouge">pip install uvicorn[standard]</code> o con <code class="language-plaintext highlighter-rouge">pip install fastapi[standard]</code>, incluye todos los componentes necesarios para funcionar.</p>
 
 <p>Para lanzar una aplicación Python con este servidor, solo teclea:</p>
 
@@ -350,7 +352,7 @@ uvicorn main:app <span class="nt">--workers</span> 4            <span class="c">
 
 <hr />
 
-<h3 id="623-asincronía-en-servidor">6.2.3. Asincronía en servidor</h3>
+<h3 id="625-asincronía-en-servidor">6.2.5. Asincronía en servidor</h3>
 
 <h4 id="async--await-en-python">async / await en Python</h4>
 
@@ -379,11 +381,17 @@ uvicorn main:app <span class="nt">--workers</span> 4            <span class="c">
 <span class="n">asyncio</span><span class="p">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>               <span class="c1"># arranca el bucle de eventos y ejecuta main()
 </span></code></pre></div></div>
 
-<p>Fíjate en <code class="language-plaintext highlighter-rouge">asyncio.sleep()</code>: es la versión <strong>asíncrona</strong> de <code class="language-plaintext highlighter-rouge">sleep()</code>. Mientras este proceso duerme, el bucle de eventos puede dedicarse a otra cosa, como ejecutar otros programas asíncronos. En cambio, con la versión síncrona (<code class="language-plaintext highlighter-rouge">time.sleep()</code>), el programa se quedaría “colgado” y consumiendo recursos mientras espera.</p>
+<p><code class="language-plaintext highlighter-rouge">asyncio.sleep()</code> es la versión <strong>asíncrona</strong> de la función síncrona <code class="language-plaintext highlighter-rouge">time.sleep()</code>, que detiene la ejecución un número de segundos.</p>
+
+<ul>
+  <li>En la versión síncrona <code class="language-plaintext highlighter-rouge">time.sleep()</code>, la ejecución del programa se detiene completamente durante el tiempo establecido.</li>
+  <li>En la versión asíncrona <code class="language-plaintext highlighter-rouge">asyncio.sleep()</code>, solo se duerme la co-rutina, es decir, la función <code class="language-plaintext highlighter-rouge">esperar()</code> que está ejecutando este <code class="language-plaintext highlighter-rouge">await</code>. Mientras tanto, el bucle de eventos principal puede dedicarse a hacer otras cosa, lo que significa que el programa no está detenido.</li>
+  <li>En este ejemplo, no hay ninguna tarea adicional que pueda ejecutarse mientras dura la espera, pero podría haberla. La función <code class="language-plaintext highlighter-rouge">main()</code> queda a la espera de que termine la función <code class="language-plaintext highlighter-rouge">espera(2)</code>, que a su vez queda a la espera de que termine <code class="language-plaintext highlighter-rouge">asyncio.sleep()</code>, por lo que el resultado final es que el <code class="language-plaintext highlighter-rouge">print(resultado)</code> se demora 2 segundos antes de ejecutarse. Pero, <strong>si hubiera otras tareas en el programa, se hubieran seguido ejecutando durante esos 2 segundos</strong>.</li>
+</ul>
 
 <h4 id="asynciogather">asyncio.gather</h4>
 
-<p>El verdadero beneficio de <code class="language-plaintext highlighter-rouge">async</code> aparece cuando lanzas varias cosas a la vez con <code class="language-plaintext highlighter-rouge">asyncio.gather</code>:</p>
+<p>El verdadero beneficio de <code class="language-plaintext highlighter-rouge">async</code> en un microservicio aparece cuando lanzas varias cosas a la vez con <code class="language-plaintext highlighter-rouge">asyncio.gather</code>:</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">asyncio</span>
 <span class="kn">import</span> <span class="nn">time</span>
@@ -430,52 +438,52 @@ Tiempo total: 2.0 s
 <table>
   <thead>
     <tr>
-      <th>Concepto</th>
+      <th> </th>
       <th>JavaScript</th>
       <th>Python</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Función asíncrona</td>
+      <td>1. Función asíncrona</td>
       <td><code class="language-plaintext highlighter-rouge">async function f()</code></td>
       <td><code class="language-plaintext highlighter-rouge">async def f()</code></td>
     </tr>
     <tr>
-      <td>Esperar un resultado</td>
+      <td>2. Esperar un resultado</td>
       <td><code class="language-plaintext highlighter-rouge">await</code></td>
       <td><code class="language-plaintext highlighter-rouge">await</code></td>
     </tr>
     <tr>
-      <td>Qué devuelve al llamarla</td>
+      <td>3. Qué devuelve al llamarla</td>
       <td>Una <code class="language-plaintext highlighter-rouge">Promise</code></td>
       <td>Una co-rutina (<em>coroutine</em>)</td>
     </tr>
     <tr>
-      <td>¿Se ejecuta al llamarla?</td>
+      <td>4. ¿Se ejecuta al llamarla?</td>
       <td>Sí, de inmediato</td>
       <td><strong>No</strong>: hay que esperarla con <code class="language-plaintext highlighter-rouge">await</code> o planificarla</td>
     </tr>
     <tr>
-      <td>Bucle de eventos</td>
+      <td>5. Bucle de eventos</td>
       <td>Incluido en el motor</td>
       <td>Módulo <code class="language-plaintext highlighter-rouge">asyncio</code> (lo gestiona Uvicorn en FastAPI)</td>
     </tr>
     <tr>
-      <td>Varias a la vez</td>
+      <td>6. Varias a la vez</td>
       <td><code class="language-plaintext highlighter-rouge">Promise.all([...])</code></td>
       <td><code class="language-plaintext highlighter-rouge">asyncio.gather(...)</code></td>
     </tr>
   </tbody>
 </table>
 
-<p>La diferencia que más despista es la cuarta. En Python, llamar a una función <code class="language-plaintext highlighter-rouge">async</code> <strong>sin</strong> <code class="language-plaintext highlighter-rouge">await</code> no ejecuta nada, solo crea el objeto co-rutina:</p>
+<p>La diferencia que más despista es la 4. <strong>En Python, llamar a una función <code class="language-plaintext highlighter-rouge">async</code> sin <code class="language-plaintext highlighter-rouge">await</code> no ejecuta nada</strong>, solo crea el objeto co-rutina:</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">async</span> <span class="k">def</span> <span class="nf">saludar</span><span class="p">():</span>
     <span class="k">return</span> <span class="s">"hola"</span>
 
-<span class="n">saludar</span><span class="p">()</span>          <span class="c1"># ¡No hace nada! Devuelve &lt;coroutine object ...&gt; y un aviso
-</span><span class="k">await</span> <span class="n">saludar</span><span class="p">()</span>    <span class="c1"># Esto sí la ejecuta (dentro de otra función async)
+<span class="n">saludar</span><span class="p">()</span>          <span class="c1"># ¡¡OJO!! ¡Esto no hace nada! Devuelve &lt;coroutine object ...&gt; y un aviso
+</span><span class="k">await</span> <span class="n">saludar</span><span class="p">()</span>    <span class="c1"># Esto sí ejecuta la co-rutina
 </span></code></pre></div></div>
 
 <p>Si ves el aviso <em>“coroutine was never awaited”</em>, casi seguro que se te ha olvidado un <code class="language-plaintext highlighter-rouge">await</code>.</p>
@@ -485,7 +493,7 @@ Tiempo total: 2.0 s
 <p>En FastAPI puedes declarar tus endpoints de dos formas y las dos funcionan:</p>
 
 <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/a"</span><span class="p">)</span>
-<span class="k">async</span> <span class="k">def</span> <span class="nf">endpoint_async</span><span class="p">():</span>     <span class="c1"># se ejecuta directamente en el bucle de eventos
+<span class="k">async</span> <span class="k">def</span> <span class="nf">endpoint_async</span><span class="p">():</span>     <span class="c1"># se ejecuta en el bucle de eventos
 </span>    <span class="p">...</span>
 
 <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/b"</span><span class="p">)</span>
@@ -516,35 +524,35 @@ Tiempo total: 2.0 s
 
 <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/espera-correcta"</span><span class="p">)</span>
 <span class="k">async</span> <span class="k">def</span> <span class="nf">espera_correcta</span><span class="p">():</span>
-    <span class="k">await</span> <span class="n">asyncio</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>          <span class="c1"># cede el control: el servidor sigue atendiendo
+    <span class="k">await</span> <span class="n">asyncio</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>          <span class="c1"># Bien. Cede el control para que el servidor siga ejecutando tareas del bucle de eventos
 </span>    <span class="k">return</span> <span class="p">{</span><span class="s">"mensaje"</span><span class="p">:</span> <span class="s">"terminé sin bloquear"</span><span class="p">}</span>
 
 <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/espera-mala"</span><span class="p">)</span>
 <span class="k">async</span> <span class="k">def</span> <span class="nf">espera_mala</span><span class="p">():</span>
-    <span class="n">time</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                   <span class="c1"># ¡MAL! bloquea todo el servidor
+    <span class="n">time</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                   <span class="c1"># ¡MAL! Operación bloqueante que bloquea todo el bucle de eventos
 </span>    <span class="k">return</span> <span class="p">{</span><span class="s">"mensaje"</span><span class="p">:</span> <span class="s">"terminé bloqueando"</span><span class="p">}</span>
 
-<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/espera-en-hilo"</span><span class="p">)</span>
-<span class="k">def</span> <span class="nf">espera_en_hilo</span><span class="p">():</span>
-    <span class="n">time</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                   <span class="c1"># Bien: al ser def, va a un hilo aparte
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/espera-en-otro-hilo"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">espera_en_otro_hilo</span><span class="p">():</span>
+    <span class="n">time</span><span class="p">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>                   <span class="c1"># Bien. Al ser def, va a un hilo aparte. El hilo se bloquea, pero no bloquea el bucle de eventos
 </span>    <span class="k">return</span> <span class="p">{</span><span class="s">"mensaje"</span><span class="p">:</span> <span class="s">"terminé en un hilo"</span><span class="p">}</span>
 </code></pre></div></div>
 
 <p>Puedes probar este sencillo código con Postman o con tu navegador web:</p>
 
 <ol>
-  <li>Lanza una petición a <code class="language-plaintext highlighter-rouge">/espera-correcta</code> y, sin esperar, otra a <code class="language-plaintext highlighter-rouge">/ping</code>. <code class="language-plaintext highlighter-rouge">/ping</code> responderá al instante aunque la otra petición aún no haya finalizado.</li>
-  <li>Lanza ahora la petición <code class="language-plaintext highlighter-rouge">/espera-mala</code> y, sin esperar, lanza <code class="language-plaintext highlighter-rouge">/ping</code>. Esta vez <strong><code class="language-plaintext highlighter-rouge">/ping</code> tarda unos 10 segundos</strong> en responder, porque el servidor entero estaba bloqueado por <code class="language-plaintext highlighter-rouge">/espera-mala</code>.</li>
-  <li>Lanza <code class="language-plaintext highlighter-rouge">/espera-en-hilo</code> y <code class="language-plaintext highlighter-rouge">/ping</code>. <code class="language-plaintext highlighter-rouge">/ping</code> volverá a responder al instante.</li>
+  <li>Lanza una petición a <code class="language-plaintext highlighter-rouge">/espera-correcta</code> y, sin esperar, otra a <code class="language-plaintext highlighter-rouge">/ping</code>. <code class="language-plaintext highlighter-rouge">/ping</code> responderá al instante aunque la otra petición aún no haya finalizado. ¡Y eso que la espera detiene la ejecución durante 10 segundos! Pero el bucle de eventos sigue respondiendo a otras peticiones.</li>
+  <li>Lanza ahora la petición <code class="language-plaintext highlighter-rouge">/espera-mala</code> y, sin esperar, lanza <code class="language-plaintext highlighter-rouge">/ping</code>. Esta vez <strong><code class="language-plaintext highlighter-rouge">/ping</code> tarda unos 10 segundos</strong> en responder, porque el servidor tenía bloqueado el bucle de eventos por <code class="language-plaintext highlighter-rouge">/espera-mala</code>.</li>
+  <li>Lanza <code class="language-plaintext highlighter-rouge">/espera-en-otro-hilo</code> y <code class="language-plaintext highlighter-rouge">/ping</code>. <code class="language-plaintext highlighter-rouge">/ping</code> volverá a responder al instante porque ahora la operación bloqueando se ha lanzado en su propio hilo. Lo ha bloqueado 10 segundos, pero solo ese hilo. El problema es que lanzar otro hilo para dejarlo bloqueado consume más recursos tontamente, sin hacer nada útil durante la espera.</li>
 </ol>
 
 <h4 id="qué-cosas-no-resuelve-la-asincronía">Qué cosas no resuelve la asincronía</h4>
 
-<p>La asincronía está muy bien para aprovechar mejor los recursos del servidor, pero no hace magia:</p>
+<p>La asincronía está muy bien para aprovechar mejor los recursos del servidor, puesto que no tienes procesos consumiendo recursos sin hacer nada, pero eso no significa que sea una solución mágica para todo.</p>
 
 <ul>
-  <li><strong>No acelera el trabajo de CPU</strong> (cálculos pesados, procesar imágenes…). Esa carga sigue ocupando el único hilo del bucle de eventos. Para eso hacen falta varios procesos (<code class="language-plaintext highlighter-rouge">--workers</code>) u otras estrategias.</li>
-  <li><strong>No hace que cada petición individual sea más rápida</strong>: una consulta que tarda 2 segundos seguirá tardando 2 segundos. Lo que mejora es cuántas peticiones puede gestionar el servidor <strong>a la vez</strong> con los mismos recursos.</li>
-  <li><strong>Tiene un coste de complejidad</strong>: el código asíncrono es más difícil de depurar y exige usar librerías compatibles. Si tu servicio es simple y poco concurrente, un <code class="language-plaintext highlighter-rouge">def</code> normal es perfectamente válido.</li>
+  <li><strong>La asincronía no acelera el trabajo de CPU</strong> (cálculos pesados, procesar imágenes…). Esa carga sigue ocupando el único hilo del bucle de eventos. Para eso hacen falta varios procesos (<code class="language-plaintext highlighter-rouge">--workers</code>) u otras estrategias.</li>
+  <li><strong>La asincronía no hace que cada petición individual sea más rápida</strong>: una consulta que tarda 2 segundos seguirá tardando 2 segundos. Lo que mejora es cuántas peticiones puede gestionar el servidor <strong>a la vez</strong> con los mismos recursos.</li>
+  <li><strong>La asincronía tiene un coste de complejidad</strong>: el código asíncrono es más difícil de depurar y exige usar librerías compatibles. Si tu servicio es simple y poco concurrente, un <code class="language-plaintext highlighter-rouge">def</code> normal es perfectamente válido.</li>
 </ul>
 :ET
