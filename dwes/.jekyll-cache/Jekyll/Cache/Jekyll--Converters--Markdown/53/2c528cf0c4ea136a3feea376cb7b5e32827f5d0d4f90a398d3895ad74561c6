@@ -1,0 +1,479 @@
+I"�<h2 class="no_toc" id="63-creación-de-endpoints-rest-y-validación-con-pydantic">6.3. Creación de endpoints REST y validación con Pydantic</h2>
+
+<ul id="markdown-toc">
+  <li><a href="#631-operaciones-crud-básicas-con-decoradores" id="markdown-toc-631-operaciones-crud-básicas-con-decoradores">6.3.1. Operaciones CRUD básicas con decoradores</a></li>
+  <li><a href="#632-parámetros-de-entrada" id="markdown-toc-632-parámetros-de-entrada">6.3.2. Parámetros de entrada</a></li>
+  <li><a href="#633-modelado-y-validación-de-datos-con-pydantic" id="markdown-toc-633-modelado-y-validación-de-datos-con-pydantic">6.3.3. Modelado y validación de datos con Pydantic</a></li>
+  <li><a href="#634-documentación-automática-openapi-swagger-ui-y-redoc" id="markdown-toc-634-documentación-automática-openapi-swagger-ui-y-redoc">6.3.4. Documentación automática OpenAPI: Swagger UI y ReDoc</a></li>
+</ul>
+
+<p><a href="https://www.dropbox.com/scl/fi/yvh5n9lda0ivzp98yv3pw/06_03_endpoints_REST_validacion_Pydantic.pdf?rlkey=rr0sufv4imz654rys2mt9n96x&amp;st=k5e0bgd7&amp;dl=0" class="btn btn-primary">Descargar presentación</a></p>
+
+<p>Ya sabemos qué es FastAPI, cómo se ejecuta con Uvicorn y cómo funciona su modelo asíncrono. Ahora toca aprender a <strong>crear endpoints</strong> para <strong>montar un servicio web</strong>.</p>
+
+<p>A lo largo del apartado trabajaremos con un ejemplo: vamos a montar una pequeña <strong>API de productos</strong>. Por ahora los datos residirán en memoria RAM (en una estructura de Python), pero más adelante nos conectaremos a una base de datos real para obtenerlos de una tabla.</p>
+
+<h3 id="631-operaciones-crud-básicas-con-decoradores">6.3.1. Operaciones CRUD básicas con decoradores</h3>
+
+<h4 id="qué-es-un-decorador">Qué es un decorador</h4>
+
+<p>En FastAPI las rutas se declaran con <strong>decoradores</strong>, que son como las <strong>anotaciones</strong> de Spring Boot. Es decir, líneas que empiezan por <code class="language-plaintext highlighter-rouge">@</code> y se colocan justo encima de una función.</p>
+
+<p>Un decorador es, a grandes rasgos, algo que “envuelve” a una función para añadirle comportamiento. Podemos crear nuestros propios decoradores, pero eso excede el propósito de esta introducción. Con los que ya trae FastAPI tenemos suficiente.</p>
+
+<p>Observa este ejemplo:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">list_products</span><span class="p">():</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<p>Esto significa: “cuando llegue una Request <code class="language-plaintext highlighter-rouge">GET /products</code>, ejecuta esta función”. Más fácil, imposible, ¿no crees?</p>
+
+<h4 id="los-cinco-decoradores-del-crud">Los cinco decoradores del CRUD</h4>
+
+<p>En Laravel, <code class="language-plaintext highlighter-rouge">Route::apiResource</code> genera de golpe las rutas CRUD de un recurso. En FastAPI no hay un atajo equivalente. Tienes que declarar cada operación de forma explícita.</p>
+
+<p>Cada operación CRUD tiene su método HTTP, su decorador y su código de estado habitual:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Operación</th>
+      <th>Método HTTP</th>
+      <th>Decorador</th>
+      <th>Ruta típica</th>
+      <th>Respuesta de éxito habitual</th>
+      <th>Respuestas de error habituales</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Obtener todos</td>
+      <td>GET</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.get()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products</code></td>
+      <td>200 + lista de productos</td>
+      <td>403</td>
+    </tr>
+    <tr>
+      <td>Obtener uno</td>
+      <td>GET</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.get()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products/{id}</code></td>
+      <td>200 + datos del producto</td>
+      <td>403 o 404</td>
+    </tr>
+    <tr>
+      <td>Crear</td>
+      <td>POST</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.post()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products</code></td>
+      <td>201 + datos del producto y/o mensaje</td>
+      <td>403, 409 o 422</td>
+    </tr>
+    <tr>
+      <td>Actualizar (total)</td>
+      <td>PUT</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.put()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products/{id}</code></td>
+      <td>200 + datos del producto y/o mensaje</td>
+      <td>403, 404, 409 o 422</td>
+    </tr>
+    <tr>
+      <td>Actualizar (parcial)</td>
+      <td>PATCH</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.patch()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products/{id}</code></td>
+      <td>200 + datos del producto y/o mensaje</td>
+      <td>403, 404, 409 o 422</td>
+    </tr>
+    <tr>
+      <td>Eliminar</td>
+      <td>DELETE</td>
+      <td><code class="language-plaintext highlighter-rouge">@app.delete()</code></td>
+      <td><code class="language-plaintext highlighter-rouge">/products/{id}</code></td>
+      <td>204 (sin cuerpo)</td>
+      <td>403 o 404</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Lógicamente, los códigos de error HTTP habituales también se pueden (y deben) usar como respuesta en caso de error. Esos no cambian con respecto a Laravel o Spring Boot:</p>
+
+<ul>
+  <li><strong>400 Bad Request</strong>. La petición es incorrecta o no cumple alguna condición de negocio.</li>
+  <li><strong>401 Unauthorized</strong>. El usuario no está autenticado.</li>
+  <li><strong>403 Forbidden</strong>. El usuario está autenticado, pero no tiene permisos para realizar la operación.</li>
+  <li><strong>404 Not Found</strong>. El recurso solicitado no existe.</li>
+  <li><strong>405 Method Not Allowed</strong>. Se utiliza un método HTTP no permitido para esa ruta.</li>
+  <li><strong>409 Conflict</strong>. Existe un conflicto con el estado actual del recurso (por ejemplo, intentar crear un producto con un código que ya existe).</li>
+  <li><strong>422 Unprocessable Entity</strong>. Los datos enviados no superan la validación de FastAPI (por ejemplo, un precio que debería ser numérico y no lo es).</li>
+  <li><strong>500 Internal Server Error</strong>. Se ha producido un error inesperado en el servidor. <strong><em>ESTE ERROR NUNCA DEBERÍA OCURRIR EN UN SERVICIO BIEN PROGRAMADO</em></strong>.</li>
+  <li><strong>503 Service Unavailable</strong>. El servicio no está disponible temporalmente (por ejemplo, porque la base de datos no responde).</li>
+</ul>
+
+<h4 id="un-crud-completo-en-memoria">Un CRUD completo en memoria</h4>
+
+<p>Este es el archivo <code class="language-plaintext highlighter-rouge">main.py</code> completo para implementar un CRUD de productos (solo falta el acceso a BD, los datos van a estar de momento en un diccionario creado directamente en el código).</p>
+
+<p>Léelo con calma. Casi todo te sonará y los detalles nuevos los explicamos justo debajo.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">fastapi</span> <span class="kn">import</span> <span class="n">FastAPI</span><span class="p">,</span> <span class="n">HTTPException</span>
+<span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">FastAPI</span><span class="p">()</span>
+
+<span class="c1"># Declaración de atributos del modelo Pydantic
+</span><span class="k">class</span> <span class="nc">Product</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">price</span><span class="p">:</span> <span class="nb">float</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="c1"># "Base de datos" provisional en memoria, que será un diccionario con pares id -&gt; producto
+</span><span class="n">products</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">list_products</span><span class="p">():</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">products</span><span class="p">.</span><span class="n">values</span><span class="p">())</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">get_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">product_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">products</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s">"Producto no encontrado"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">products</span><span class="p">[</span><span class="n">product_id</span><span class="p">]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/products"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">create_product</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">):</span>
+    <span class="n">new_id</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">products</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>   <span class="c1"># el mayor id actual + 1
+</span>    <span class="n">products</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s">"id"</span><span class="p">:</span> <span class="n">new_id</span><span class="p">,</span> <span class="o">**</span><span class="n">product</span><span class="p">.</span><span class="n">model_dump</span><span class="p">()}</span>
+    <span class="k">return</span> <span class="n">products</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">put</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">update_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">product_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">products</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s">"Producto no encontrado"</span><span class="p">)</span>
+    <span class="n">products</span><span class="p">[</span><span class="n">product_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s">"id"</span><span class="p">:</span> <span class="n">product_id</span><span class="p">,</span> <span class="o">**</span><span class="n">product</span><span class="p">.</span><span class="n">model_dump</span><span class="p">()}</span>
+    <span class="k">return</span> <span class="n">products</span><span class="p">[</span><span class="n">product_id</span><span class="p">]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">delete</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">204</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">delete_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">product_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">products</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s">"Producto no encontrado"</span><span class="p">)</span>
+    <span class="k">del</span> <span class="n">products</span><span class="p">[</span><span class="n">product_id</span><span class="p">]</span>
+</code></pre></div></div>
+
+<p>Algunas aclaraciones sobre el código anterior:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Product</code> es el <strong>modelo</strong>: describe la forma del JSON que esperamos recibir. Hablamos más de los modelos Pydantic en el apartado 6.3.3.</li>
+  <li><code class="language-plaintext highlighter-rouge">status_code=201</code>. Por defecto FastAPI responde con <code class="language-plaintext highlighter-rouge">200</code> al return de la función. Si quieres otro código HTTP de éxito, lo debes indicar en el decorador.</li>
+  <li><code class="language-plaintext highlighter-rouge">HTTPException</code>: las excepciones en Python se lanzan con <code class="language-plaintext highlighter-rouge">raise</code> (como un <code class="language-plaintext highlighter-rouge">throw</code> en Java o PHP) y FastAPI las convierte en una respuesta HTTP con ese código de error y un JSON con los detalles.</li>
+  <li><code class="language-plaintext highlighter-rouge">{"id": new_id, **product.model_dump()}</code>: <code class="language-plaintext highlighter-rouge">model_dump()</code> convierte el modelo Pydantic en un <code class="language-plaintext highlighter-rouge">dict</code>, y <code class="language-plaintext highlighter-rouge">**</code> lo “desempaqueta” dentro del nuevo diccionario.</li>
+  <li><code class="language-plaintext highlighter-rouge">max(products, default=0)</code>: recorre las claves del diccionario y devuelve la mayor; si está vacío, devuelve <code class="language-plaintext highlighter-rouge">0</code> (solo es un truco para generar identificadores mientras no tengamos una base de datos que lo haga por nosotros).</li>
+</ul>
+
+<p><strong>Puedes probarlo con Postman</strong>. Arranca el servidor (<code class="language-plaintext highlighter-rouge">uvicorn main:app --reload</code>) y prueba esta secuencia:</p>
+
+<ol>
+  <li>Crea un producto nuevo:
+    <ul>
+      <li>Crea el request <code class="language-plaintext highlighter-rouge">POST http://127.0.0.1:8000/products</code></li>
+      <li>Añade un cuerpo como: <code class="language-plaintext highlighter-rouge">{ "name": "Teclado mecánico", "price": 59.9, "stock": 12 }</code></li>
+      <li>Lanza el request.</li>
+      <li>Recibirás un <code class="language-plaintext highlighter-rouge">201</code> como respuesta con los datos del producto creado y su <code class="language-plaintext highlighter-rouge">id</code>.</li>
+    </ul>
+  </li>
+  <li>Comprueba que el producto existe:
+    <ul>
+      <li>Lanza <code class="language-plaintext highlighter-rouge">GET /products</code> y <code class="language-plaintext highlighter-rouge">GET /products/1</code> con Postman o con un navegador web.</li>
+    </ul>
+  </li>
+  <li>Modifica el producto con el request <code class="language-plaintext highlighter-rouge">PUT /products/1</code> y un JSON modificado.</li>
+  <li>Borra el producto con <code class="language-plaintext highlighter-rouge">DELETE /products/1</code> (recibirás <code class="language-plaintext highlighter-rouge">204</code> sin cuerpo)</li>
+  <li>Comprueba que el producto ya no existe: vuelve a pedir <code class="language-plaintext highlighter-rouge">GET /products/1</code> para obtener un <code class="language-plaintext highlighter-rouge">404</code>.</li>
+</ol>
+
+<h3 id="632-parámetros-de-entrada">6.3.2. Parámetros de entrada</h3>
+
+<p>Una petición HTTP, como sabemos, puede llevar al servidor datos por tres vías:</p>
+
+<ol>
+  <li>Dentro de la <strong>ruta</strong>, en forma de <strong>parámetros de ruta o segmentos</strong>.
+    <ul>
+      <li>Ejemplo: <code class="language-plaintext highlighter-rouge">GET /products/38</code></li>
+    </ul>
+  </li>
+  <li>En la <strong>cadena de consulta</strong> o <strong>query string</strong>, del estilo <code class="language-plaintext highlighter-rouge">?clave=valor</code>.
+    <ul>
+      <li>Ejemplo: <code class="language-plaintext highlighter-rouge">GET /products?action=show&amp;id=38</code></li>
+    </ul>
+  </li>
+  <li>En el <strong>cuerpo</strong> de la propia petición http. En este caso los datos no son visibles en la ruta.
+    <ul>
+      <li>Ejemplo: <code class="language-plaintext highlighter-rouge">POST /products</code></li>
+    </ul>
+  </li>
+</ol>
+
+<p>FastAPI distingue estos tres modos de enviar datos a partir de cómo declares tu decorador y los parámetros de la función que trabaja con el decorador. No son necesarias anotaciones especiales en los casos habituales:</p>
+
+<ol>
+  <li><strong>Los parámetros de ruta o segmentos</strong> como en <code class="language-plaintext highlighter-rouge">GET /products/38</code> se colocan entre llaves {…} en el decorador y deben coincidir con los parámetros de la función:
+    <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">show_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)...</span>
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Los query strings</strong> como en <code class="language-plaintext highlighter-rouge">GET /products?action=show&amp;id=38</code> se colocan como parámetros de la función:
+    <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products"</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">show_product</span><span class="p">(</span><span class="n">action</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span><span class="p">)...</span>
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Los datos ocultos en el cuerpo del request</strong> como en <code class="language-plaintext highlighter-rouge">POST /products</code> se colocan como un modelo Pydantic en los parámetros de la función:
+    <div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code>  <span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/products"</span><span class="p">)</span>
+  <span class="k">def</span> <span class="nf">store_product</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">)...</span>
+</code></pre></div>    </div>
+  </li>
+</ol>
+
+<p>Vamos a ver con más detalle cómo construir funciones que trabajen con cada uno de estos tipos de request.</p>
+
+<h4 id="a-parámetros-de-ruta-path-parameters-o-segmentos">A) Parámetros de ruta (path parameters) o segmentos</h4>
+
+<p>Estos datos aparecen integrados en la propia URL en forma de segmentos, como en <code class="language-plaintext highlighter-rouge">GET /products/38</code>.</p>
+
+<p>Los datos se representan <strong>entre llaves</strong> en el decorador. El <strong>nombre</strong> entre llaves <em>debe coincidir con el de un parámetro de la función</em>, y su <strong>tipo</strong> determina la conversión y la validación:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">show_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<p>En este ejemplo:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">GET /products/3</code> → <code class="language-plaintext highlighter-rouge">product_id</code> vale <code class="language-plaintext highlighter-rouge">3</code> (ya convertido a <code class="language-plaintext highlighter-rouge">int</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">GET /products/abc</code> → FastAPI responde automáticamente un error <code class="language-plaintext highlighter-rouge">422</code> y no ejecuta la función, porque <code class="language-plaintext highlighter-rouge">abc</code> no es un entero, sin necesidad de escribir ninguna validación.</li>
+</ul>
+
+<p><strong>Cuidado con el orden de las rutas.</strong> FastAPI las evalúa en el orden en que las declaras. Si tienes una ruta fija y otra con parámetro que podrían coincidir, la fija debe ir <strong>antes</strong>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/summary"</span><span class="p">)</span>        <span class="c1"># va primero
+</span><span class="k">def</span> <span class="nf">summary</span><span class="p">():</span> <span class="p">...</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>   <span class="c1"># si fuera primero, "summary" se interpretaría como un id
+</span><span class="k">def</span> <span class="nf">show_product</span><span class="p">(</span><span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span> <span class="p">...</span>
+</code></pre></div></div>
+
+<h4 id="b-cadenas-de-consulta-query-strings">B) Cadenas de consulta (query strings)</h4>
+
+<p>Estos datos son los que aparecen tras el <code class="language-plaintext highlighter-rouge">?</code> en la URL, como en <code class="language-plaintext highlighter-rouge">GET /products/search?product_name=mouse&amp;max_price=100&amp;limit=8</code></p>
+
+<p>En este caso, los parámetros que vienen por la URL no se indican en el decorador, sino en los parámetros de la función.</p>
+
+<p>Cualquier parámetro de tipo simple que aparezca en la URL y no esté en la ruta del decorador, se considera parte de la query consulta.</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/search"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">search_products</span><span class="p">(</span>
+    <span class="n">product_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">max_price</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Query</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">100</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<p>Aquí estamos diciendo que la ruta es <code class="language-plaintext highlighter-rouge">GET /products/search</code> y que a continuación podría llevar 3 variables en forma de query string:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">product_name</code> → un string obligatorio (porque no tiene valor por defecto)</li>
+  <li><code class="language-plaintext highlighter-rouge">max_price</code> → un float optativo (valor por defecto <code class="language-plaintext highlighter-rouge">None</code>)</li>
+  <li><code class="language-plaintext highlighter-rouge">limit</code> → un int optativo (valor por defecto <code class="language-plaintext highlighter-rouge">10</code>). Este, además, tiene más restricciones: tiene que ser mayor o igual que 1 y menor o igual que 100.</li>
+</ul>
+
+<p>Así que todas estas rutas son válidas y ejecutarán <code class="language-plaintext highlighter-rouge">search_products()</code>:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>GET /products/search?product_name=mouse
+GET /products/search?product_name=mouse&amp;max_price=50
+GET /products/search?product_name=mouse&amp;max_price=50&amp;limit=10
+</code></pre></div></div>
+
+<p>En cambio, algo como <code class="language-plaintext highlighter-rouge">GET /products/search?limit=500</code> devolverá un <code class="language-plaintext highlighter-rouge">422</code>, porque no hemos incluido <code class="language-plaintext highlighter-rouge">product_name</code>, que es obligatorio, y hemos infringido la restricción de <code class="language-plaintext highlighter-rouge">limit</code>, que debe estar entre 1 y 100.</p>
+
+<p>Podemos escribir una versión completa (aunque aún con datos en memoria) de la función. Recuerda declararla <strong>antes</strong> de <code class="language-plaintext highlighter-rouge">/products/{product_id}</code>, como vimos en el apartado anterior, para que <code class="language-plaintext highlighter-rouge">search</code> no se interprete como un id:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">typing</span> <span class="kn">import</span> <span class="n">Annotated</span>
+<span class="kn">from</span> <span class="nn">fastapi</span> <span class="kn">import</span> <span class="n">Query</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products/search"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">search_products</span><span class="p">(</span>
+    <span class="n">product_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">max_price</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span><span class="p">,</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Query</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mi">100</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>
+<span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">products</span><span class="p">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">result</span> <span class="k">if</span> <span class="n">product_name</span><span class="p">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s">"name"</span><span class="p">].</span><span class="n">lower</span><span class="p">()]</span>
+    <span class="k">if</span> <span class="n">max_price</span> <span class="ow">is</span> <span class="ow">not</span> <span class="bp">None</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">result</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s">"price"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">max_price</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">result</span><span class="p">[:</span><span class="n">limit</span><span class="p">]</span>
+</code></pre></div></div>
+
+<h4 id="c-cuerpo-de-la-petición-request-body">C) Cuerpo de la petición (request body)</h4>
+
+<p>En este caso, en la URL no se ven los datos, sino que van empaquetados en la petición http (puedes verlos analizando el paquete http con las herramientas de desarrollador de tu navegador web o con Postman)</p>
+
+<p>La URL sería algo como <code class="language-plaintext highlighter-rouge">/products</code>. Parece que no lleva datos, pero sí los lleva, escondidos en el cuerpo de la request.</p>
+
+<p>FastAPI esperará que los datos lleguen de esta manera cuando un parámetro de la función es un <strong>modelo Pydantic</strong>, es decir, una clase que hereda de <code class="language-plaintext highlighter-rouge">BaseModel</code>.</p>
+
+<p>Esto solo puede usarse con <code class="language-plaintext highlighter-rouge">POST</code>, <code class="language-plaintext highlighter-rouge">PUT</code> y <code class="language-plaintext highlighter-rouge">PATCH</code> (con <code class="language-plaintext highlighter-rouge">GET</code> se podría hacer, pero está desaconsejado).</p>
+
+<p>Observa este ejemplo, donde el parámetro de la función <code class="language-plaintext highlighter-rouge">create_product</code> es un objeto de tipo <code class="language-plaintext highlighter-rouge">Product</code>:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/products"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">create_product</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">):</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<p>Con ese único parámetro, FastAPI hace por ti todo esto:</p>
+
+<ol>
+  <li>Lee el cuerpo de la request.</li>
+  <li>Comprueba que contiene los campos requeridos para el objeto de tipo <code class="language-plaintext highlighter-rouge">Product</code> y que los tipos son correctos.</li>
+  <li>Te entrega una instancia de <code class="language-plaintext highlighter-rouge">Product</code> lista para usar (con todos sus datos en su sitio: <code class="language-plaintext highlighter-rouge">product.name</code>, <code class="language-plaintext highlighter-rouge">product.price</code>…).</li>
+  <li>Y, si algo falla, responde un error <code class="language-plaintext highlighter-rouge">422</code> sin llegar a ejecutar la función y sin necesidad de escribir validaciones explícitas.</li>
+</ol>
+
+<p>Por ejemplo, si envías en el cuerpo de una request POST algo como <code class="language-plaintext highlighter-rouge">{"name": "Keyboard"}</code> (sin <code class="language-plaintext highlighter-rouge">price</code>), recibirás de FastAPI una respuesta parecida a esta:</p>
+
+<div class="language-json highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="p">{</span><span class="w">
+  </span><span class="nl">"detail"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">
+    </span><span class="p">{</span><span class="w">
+      </span><span class="nl">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"missing"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"loc"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"body"</span><span class="p">,</span><span class="w"> </span><span class="s2">"price"</span><span class="p">],</span><span class="w">
+      </span><span class="nl">"msg"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Field required"</span><span class="p">,</span><span class="w">
+      </span><span class="nl">"input"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nl">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Keyboard"</span><span class="w"> </span><span class="p">}</span><span class="w">
+    </span><span class="p">}</span><span class="w">
+  </span><span class="p">]</span><span class="w">
+</span><span class="p">}</span><span class="w">
+</span></code></pre></div></div>
+
+<p>Observa que <code class="language-plaintext highlighter-rouge">loc</code> incluso te indica <strong>dónde</strong> está el problema.</p>
+
+<h4 id="combinar-los-3-métodos-en-la-misma-función">Combinar los 3 métodos en la misma función</h4>
+
+<p>También se pueden combinar los tres tipos de parámetro (parámetro de ruta, cadena de consulta y cuerpo del request) en una misma función, y FastAPI sabrá distinguir dónde viene cada dato.</p>
+
+<p>Por ejemplo:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">put</span><span class="p">(</span><span class="s">"/products/{product_id}"</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">update_product</span><span class="p">(</span>
+    <span class="n">product_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>          <span class="c1"># parámetro de ruta (es parte de la ruta indicada en el decorador)
+</span>    <span class="n">product</span><span class="p">:</span> <span class="n">Product</span><span class="p">,</span>         <span class="c1"># cuerpo del request (es un modelo Pydantic)
+</span>    <span class="n">notify</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="bp">False</span><span class="p">,</span>     <span class="c1"># cadena de consulta (es un tipo simple fuera de la ruta)
+</span><span class="p">):</span>
+    <span class="p">...</span>
+</code></pre></div></div>
+
+<h3 id="633-modelado-y-validación-de-datos-con-pydantic">6.3.3. Modelado y validación de datos con Pydantic</h3>
+
+<h4 id="definir-esquemas-heredando-de-basemodel">Definir esquemas heredando de BaseModel</h4>
+
+<p>Ya hemos visto que un <strong>esquema</strong> (o modelo) en Pydantic es una clase que hereda de <code class="language-plaintext highlighter-rouge">BaseModel</code> cuyos atributos son los campos del objeto, anotados con su tipo:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">BaseModel</span>
+
+<span class="k">class</span> <span class="nc">Product</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>                        <span class="c1"># obligatorio
+</span>    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span>   <span class="c1"># opcional (puede ser None)
+</span>    <span class="n">price</span><span class="p">:</span> <span class="nb">float</span>                     <span class="c1"># obligatorio
+</span>    <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>                   <span class="c1"># opcional, con valor por defecto
+</span></code></pre></div></div>
+
+<p>Las reglas son muy sencillas:</p>
+
+<ul>
+  <li><strong>Sin valor por defecto</strong> → el campo es <strong>obligatorio</strong>.</li>
+  <li><strong>Con valor por defecto</strong> → el campo es opcional y toma ese valor si no llega.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">tipo | None = None</code></strong> → el campo es opcional y además admite <code class="language-plaintext highlighter-rouge">None</code> (como null) explícito.</li>
+</ul>
+
+<p>Por tanto:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="n">p</span> <span class="o">=</span> <span class="n">Product</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s">"Mouse"</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="mf">19.9</span><span class="p">)</span>
+<span class="k">print</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">stock</span><span class="p">)</span>         <span class="c1"># 0 (valor por defecto)
+</span><span class="k">print</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">model_dump</span><span class="p">())</span>  <span class="c1"># {'name': 'Mouse', 'description': None, 'price': 19.9, 'stock': 0}
+</span></code></pre></div></div>
+
+<h4 id="validación-automática">Validación automática</h4>
+
+<p>Pydantic valida el modelo <strong>al crear la instancia</strong>. Y no solo comprueba los tipos, sino que también los <strong>convierte</strong> cuando es seguro hacerlo:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">{"price": "19.99"}</code> → se convierte a <code class="language-plaintext highlighter-rouge">19.99</code> (un <code class="language-plaintext highlighter-rouge">str</code> que representa un número es válido para un <code class="language-plaintext highlighter-rouge">float</code>).</li>
+  <li><code class="language-plaintext highlighter-rouge">{"stock": "5"}</code> → se convierte al entero <code class="language-plaintext highlighter-rouge">5</code>.</li>
+  <li><code class="language-plaintext highlighter-rouge">{"stock": "many"}</code> o <code class="language-plaintext highlighter-rouge">{"stock": 3.5}</code> → esto da un <strong>error</strong> (no se puede convertir a <code class="language-plaintext highlighter-rouge">int</code> sin perder información).</li>
+  <li>Los <strong>campos que no están en el modelo se ignoran</strong>, lo que evita que un cliente te “cuele” datos que no esperabas.</li>
+</ul>
+
+<p>Para <strong>otras restricciones</strong> más finas puede usarse <code class="language-plaintext highlighter-rouge">Field()</code>, como en este ejemplo:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">from</span> <span class="nn">pydantic</span> <span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">Field</span>
+
+<span class="k">class</span> <span class="nc">Product</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">description</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="bp">None</span> <span class="o">=</span> <span class="bp">None</span>
+    <span class="n">price</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</code></pre></div></div>
+
+<p>Aquí estamos exigiendo que el nombre tenga entre 3 y 50 caracteres, el precio sea mayor que cero y el stock no puede ser negativo.</p>
+
+<h4 id="esquemas-distintos-para-entrada-y-salida">Esquemas distintos para entrada y salida</h4>
+
+<p>Hay un detalle del CRUD de ejemplo anterior que no es del todo correcto: al crear un producto, el cliente <strong>no</strong> debería enviar el <code class="language-plaintext highlighter-rouge">id</code> (lo genera el servidor), pero en la respuesta <strong>sí</strong> queremos devolverlo.</p>
+
+<p>Para eso es necesario usar <strong>dos esquemas</strong> ligeramente distintos (uno con <code class="language-plaintext highlighter-rouge">id</code> y otro sin él). La herencia de clases resuelve el problema sin repetir código:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># Esta clase es lo que se espera recibir al crear un producto
+</span><span class="k">class</span> <span class="nc">ProductCreate</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">min_length</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">max_length</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+    <span class="n">price</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">stock</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># Esta clase es lo que se devolverá al crear un producto
+# Es idéntica a la anterior, pero añade el id
+</span><span class="k">class</span> <span class="nc">ProductResponse</span><span class="p">(</span><span class="n">ProductCreate</span><span class="p">):</span>
+    <span class="nb">id</span><span class="p">:</span> <span class="nb">int</span>
+</code></pre></div></div>
+
+<p>Ahora solo quedaría <strong>indicarlo en los endpoints</strong>, usando <code class="language-plaintext highlighter-rouge">response_model</code> para decirle a FastAPI cómo debe ser la respuesta:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">post</span><span class="p">(</span><span class="s">"/products"</span><span class="p">,</span> <span class="n">status_code</span><span class="o">=</span><span class="mi">201</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="n">ProductResponse</span><span class="p">)</span>
+<span class="k">def</span> <span class="nf">create_product</span><span class="p">(</span><span class="n">product</span><span class="p">:</span> <span class="n">ProductCreate</span><span class="p">):</span>
+    <span class="n">new_id</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">products</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="n">products</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s">"id"</span><span class="p">:</span> <span class="n">new_id</span><span class="p">,</span> <span class="o">**</span><span class="n">product</span><span class="p">.</span><span class="n">model_dump</span><span class="p">()}</span>
+    <span class="k">return</span> <span class="n">products</span><span class="p">[</span><span class="n">new_id</span><span class="p">]</span>
+
+<span class="o">@</span><span class="n">app</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="s">"/products"</span><span class="p">,</span> <span class="n">response_model</span><span class="o">=</span><span class="nb">list</span><span class="p">[</span><span class="n">ProductResponse</span><span class="p">])</span>
+<span class="k">def</span> <span class="nf">list_products</span><span class="p">():</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">products</span><span class="p">.</span><span class="n">values</span><span class="p">())</span>
+</code></pre></div></div>
+
+<p>Con <code class="language-plaintext highlighter-rouge">response_model</code>, FastAPI <strong>filtra y valida lo que devuelves</strong>: si tu función devolviera campos de más (por ejemplo, una contraseña en un modelo de usuario), no saldrían en el JSON.</p>
+
+<h3 id="634-documentación-automática-openapi-swagger-ui-y-redoc">6.3.4. Documentación automática OpenAPI: Swagger UI y ReDoc</h3>
+
+<p><strong>OpenAPI</strong> es un estándar para <strong>describir</strong> APIs REST en un archivo JSON</p>
+
+<p>La descripción incluye cosas como qué endpoints existen, qué parámetros aceptan, qué cuerpo esperan y qué respuestas devuelven. Antes se conocía como <em>especificación <strong>Swagger</strong></em>, y por eso en algunos sitios se sigue llamando así.</p>
+
+<p><strong>No tienes que escribir ese archivo</strong>. FastAPI lo genera automáticamente leyendo tus rutas, tus <em>type hints</em> y tus modelos Pydantic.</p>
+
+<p>Con el servidor en marcha, la documentación se autogenera en tres endpoints:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">/docs</code> - Aquí está <strong>Swagger UI</strong>, es decir, una interfaz de usuario donde un humano puede leer la documentación de forma interactiva. ¡E incluso probar la API!</li>
+  <li><code class="language-plaintext highlighter-rouge">/redoc</code> - Aquí está la misma documentación en un formato más pensado para lectura tradicional.</li>
+  <li><code class="language-plaintext highlighter-rouge">/openapi.json</code> - Aquí está el “contrato” OpenAPI en bruto, en formato JSON.</li>
+</ul>
+:ET

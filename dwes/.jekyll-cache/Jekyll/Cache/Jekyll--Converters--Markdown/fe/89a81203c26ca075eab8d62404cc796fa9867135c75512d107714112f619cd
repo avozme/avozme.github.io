@@ -1,4 +1,4 @@
-I"��<h2 class="no_toc" id="65-introducción-a-la-arquitectura-de-microservicios">6.5. Introducción a la arquitectura de microservicios</h2>
+I"��<h2 class="no_toc" id="65-introducción-a-la-arquitectura-de-microservicios">6.5. Introducción a la arquitectura de microservicios</h2>
 
 <ul id="markdown-toc">
   <li><a href="#651-creación-de-dos-microservicios-independientes" id="markdown-toc-651-creación-de-dos-microservicios-independientes">6.5.1. Creación de dos microservicios independientes</a></li>
@@ -8,7 +8,7 @@
 
 <p><a href="https://www.dropbox.com/scl/fi/xemg6hf7l8armzlnobb0v/06_05_arquitectura_microservicios.pdf?rlkey=cs2abynmsm5cqrx9xav30th06&amp;st=89xo1udg&amp;dl=0" class="btn btn-primary">Descargar presentación</a></p>
 
-<p>A lo largo de este curso has hecho muchas cosas y montado muchas aplicaciones de servidor. Unas estaban diseñadas para ser usadas directamente por personas (aplicaciones tipo SSR, que generan vistas) y otras para ser consumidas por un frontend.</p>
+<p>A lo largo de este curso has hecho muchas cosas y montado muchas aplicaciones de servidor. Unas estaban diseñadas para ser usadas directamente por personas (aplicaciones tipo SSR, que generan vistas) y otras eran APIs pensadas para ser consumidas por un frontend.</p>
 
 <p>Lo que todavía no has hecho es crear un backend diseñado para <em>ser consumido por otro backend</em>. Es decir, crear <strong>dos servicios diferentes que colaboren entre sí</strong>.</p>
 
@@ -279,7 +279,7 @@ pip freeze <span class="o">&gt;</span> requirements.txt
 
 <p>Ofrece una API muy sencilla y <strong>funciona tanto en modo síncrono como asíncrono</strong>.</p>
 
-<p>Ten en cuenta que Laravel y Spring Boot también tienen clientes como httpx, solo que en esos frameworks se usan menos, porque los empleamos más para construir grandes monolitos y no pequeños microservicios que, por su naturaleza, necesitan a menuda “hablar” con otros microservicios.</p>
+<p>Ten en cuenta que Laravel y Spring Boot también tienen clientes como httpx, solo que en esos frameworks se usan menos, porque los empleamos más para construir grandes monolitos y no pequeños microservicios que, por su naturaleza, necesitan a menudo “hablar” con otros microservicios.</p>
 
 <p><strong>Instala httpx</strong> en el entorno del servicio de <strong>pedidos</strong>:</p>
 

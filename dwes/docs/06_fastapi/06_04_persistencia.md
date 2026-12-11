@@ -35,13 +35,12 @@ El ORM más utilizado en Python es **SQLAlchemy**. Si vienes de Eloquent o de Hi
 |---|---|---|---|
 | Clase que representa una tabla | Clase que extiende `Model` | Clase con `@Entity` | Clase que hereda de `Base` |
 | Configuración de la conexión | `config/database.php` y `.env` | `application.properties` | `create_engine(url)` |
-| Fábrica de sesiones | (no existe) | `EntityManagerFactory` | `sessionmaker` |
-| Buscar por clave | `Producto::find(1)` | `em.find(Producto.class, 1L)` | `db.get(Producto, 1)` |
+| Buscar por clave | `Producto::find(1)` | `em.find(Producto.class, 1)` | `db.get(Producto, 1)` |
 | Migraciones | Migraciones de Artisan | Flyway o Liquibase | **Alembic** |
 
 Hay, sin embargo, una **diferencia importante de enfoque**:
 
-- Eloquent sigue **el patrón *Active Record***, según el cual el propio modelo sabe guardarse (`$producto->save()`)
+- Eloquent sigue **el patrón *Active Record***, según el cual el propio modelo sabe guardarse a sí mismo en la base de datos (`$producto->save()`)
 - SQLAlchemy, como JPA, sigue el patrón *Data Mapper*, según el cual el modelo es un objeto "tonto" y es la **sesión** quien lo guarda (`db.add(producto)`, `db.commit()`).
 
 > **Una alternativa a SQLAlchemy.** Existe una librería llamada **SQLModel**, creada por el mismo autor de FastAPI, que combina SQLAlchemy y Pydantic en una sola clase (el mismo modelo sirve para la tabla y para el esquema de la API). Reduce código repetido, pero oculta justo la separación de responsabilidades que nos interesa comprender.
@@ -73,7 +72,7 @@ connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite")
 # Conexión con la base de datos
 engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
-# Fábrica de sesiones: cada vez que la llames obtienes una sesión nueva
+# Fábrica de sesiones. Cada vez que la llames obtienes una sesión nueva
 SessionLocal = sessionmaker(bind=engine)
 
 class Base(DeclarativeBase):
@@ -84,12 +83,12 @@ class Base(DeclarativeBase):
 Te comento algunos elementos clave del código anterior:
 
 - **`engine`**: representa la conexión con la base de datos (con su gestión interna de conexiones). Se crea **una sola vez** para toda la aplicación.
-- **`SessionLocal`**: es una *factoría* de sesiones. Es el equivalente de la `EntityManagerFactory` de JPA.
+- **`SessionLocal`**: es una *factoría* de sesiones. Es el equivalente de la `EntityManagerFactory` de JPA. Laravel no tiene nada parecido (y, si lo tiene, lo oculta y los desarrolladores no lo ven).
 - **`Base`**: la clase de la que heredan tus modelos para que SQLAlchemy los reconozca.
 - **`check_same_thread`**: por defecto, SQLite no permite usar una conexión desde un hilo distinto al que la creó. La documentación de FastAPI recomienda desactivar esa comprobación (con las versiones recientes de SQLAlchemy, suele funcionar sin ella, pero conviene dejarla).
 - **La URL de conexión** tiene la forma `dialecto://usuario:contraseña@host:puerto/basededatos`. Para SQLite, `sqlite:///./catalogo.db` crea un archivo `catalogo.db` en la carpeta actual.
 
-**Leer la URL desde una variable de entorno** es una práctica profesional importante. Así, el mismo código funciona en tu portátil con SQLite y en un contenedor con PostgreSQL o MySQL, sin tocar nada. Y las credenciales no quedan escritas en el repositorio.
+**Leer la URL desde una variable de entorno** es una práctica profesional importante. Así, el mismo código funciona en tu portátil con SQLite y en un contenedor con PostgreSQL o MySQL, sin tocar nada más que esa variable de entorno. Y las credenciales no quedan escritas en el repositorio.
 
 #### Definir los modelos
 

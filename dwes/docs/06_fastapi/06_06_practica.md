@@ -30,16 +30,7 @@ Podemos enfrentarnos a esta práctica gracias a que existe la IA para ayudarnos 
    Es decir, tienes que **comprender lo que le estás pidiendo**, y para eso tienes que **saber cómo funciona FastAPI**.
 3. **Comprende cada línea de código**. Eres el responsable final de tu aplicación. Si hay un bloque de código que no entiendes, pídele a la IA que te lo explique línea por línea o pregúntale al profesor.
 
-> **RECUERDA QUE** parte de la evaluación consistirá en una defensa oral o preguntas escritas sin acceso a IA, y que esas preguntas pueden aparecerte en el examen. Si no sabes explicar cómo funciona tu propia aplicación, la práctica completa estará **suspensa**, independientemente de que funcione o de que sea muy elegante, porque no habrás podido demostrar *tu autoría*.
-
-A modo de ejemplo, estas son el tipo de preguntas que te podrán hacer en la defensa:
-
-* ¿Por qué `usuario_id` en la tabla de reservas no es una clave foránea?
-* ¿Qué ocurre exactamente si el servicio de recursos está apagado y alguien crea una reserva? ¿Y si está encendido pero tarda 10 segundos en responder?
-* ¿Por qué esta función es `async def` y esta otra es `def`? ¿Qué pasaría si cambiaras una por la otra?
-* ¿Qué ocurre si quitas el *timeout* de la llamada con `httpx`?
-* ¿Por qué el servicio de reservas no necesita CORS para hablar con el de usuarios, pero sí lo necesitaría un frontend?
-* ¿Cómo detectas que dos reservas se solapan? ¿Y si dos peticiones idénticas llegan exactamente a la vez?
+> **RECUERDA QUE** parte de la evaluación de la práctica consistirá en preguntas sobre ella en un examen escrito sin IA ni ordenador. Si no sabes explicar cómo funciona tu propia aplicación, la práctica completa estará **suspensa**, independientemente de que funcione o de que sea muy elegante, porque no habrás podido demostrar *tu autoría*.
 
 ### Especificación de requisitos
 
@@ -59,22 +50,36 @@ Tienen que cumplir estas reglas:
 * **Prohibido usar claves foráneas entre servicios**. La integridad de los datos entre servicios se garantiza consultando a la API del servicio correspondiente.
 * El servicio de **reservas** es el único que llama a los otros dos. Los servicios de usuarios y recursos **no se conocen entre sí** ni conocen a reservas.
 
-Estas serán las **entidades** de cada servicio (te facilitamos los campos mínimos, pero puedes añadir los que consideres oportunos):
+Estas serán las **entidades** de cada servicio (te muestro los campos mínimos, pero puedes añadir los que consideres oportunos):
 
-* **Servicio `usuarios`**: 
-    `Usuario` → `id`, `nombre`, `email` (único), `rol` (solo admite `profesor`, `alumno` o `conserje`), `activo` (booleano).
-* **Servicio `recursos`**: 
-    `Recurso` → `id`, `nombre` (único), `tipo` (solo admite `aula`, `portatiles`, `proyector` o `sala`), `capacidad` (entero mayor que 0), `ubicacion` (opcional), `activo` (booleano).
-* **Servicio `reservas`**: 
-    `Reserva` → `id`, `usuario_id`, `recurso_id`, `inicio` (fecha y hora), `fin` (fecha y hora), `motivo`, `estado` (`confirmada` o `cancelada`) y `creada_en` (generada por el servidor).
+* **Servicio usuarios**: Cada usuario tiene:
+    - `id`
+    - `nombre`
+    - `email` (único)
+    - `rol` (solo admite `profesor`, `alumno` o `conserje`)
+    - `activo` (booleano).
+* **Servicio recursos**: Cada recurso tiene:
+    - `id`
+    - `nombre` (único)
+    - `tipo` (solo admite `aula`, `portatiles`, `proyector` o `sala`)
+    - `capacidad` (entero mayor que 0), `ubicacion` (opcional), `activo` (booleano).
+* **Servicio reservas**: cada reserva tiene:
+    - `id`
+    - `usuario_id`
+    - `recurso_id`
+    - `inicio` (fecha y hora)
+    - `fin` (fecha y hora)
+    - `motivo`
+    - `estado` (`confirmada` o `cancelada`)
+    - `creada_en` (timestamp generado por el servidor).
 
 > *Nota importante*: en los servicios de usuarios y recursos **no se borrarán registros, solo se desactivarán** (`activo = false`). Tendrás que ser capaz de explicar por qué esta decisión es necesaria en una arquitectura de microservicios, así que piénsalo.
 
 #### 2. Funcionalidades
 
-Debes implementar los siguientes endpoints (rutas orientativas, puedes mejorarlas si tienes una buena razón para ello).
+Debes implementar los siguientes endpoints. Considera estas rutas como un mínimo. Puedes mejorarlo si tienes una buena razón para ello.
 
-**Servicio `usuarios` (puerto 8001)**
+**Servicio usuarios (puerto 8001)**
 
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
@@ -84,7 +89,7 @@ Debes implementar los siguientes endpoints (rutas orientativas, puedes mejorarla
 | PUT | `/usuarios/{id}` | Actualizar un usuario. |
 | PATCH | `/usuarios/{id}/desactivar` | Desactivar un usuario. |
 
-**Servicio `recursos` (puerto 8002)**
+**Servicio recursos (puerto 8002)**
 
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
@@ -94,7 +99,7 @@ Debes implementar los siguientes endpoints (rutas orientativas, puedes mejorarla
 | PUT | `/recursos/{id}` | Actualizar un recurso. |
 | PATCH | `/recursos/{id}/desactivar` | Desactivar un recurso. |
 
-**Servicio `reservas` (puerto 8003)**
+**Servicio reservas (puerto 8003)**
 
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
@@ -105,15 +110,21 @@ Debes implementar los siguientes endpoints (rutas orientativas, puedes mejorarla
 | PATCH | `/reservas/{id}/cancelar` | Cancelar una reserva. |
 | GET | `/recursos/{recurso_id}/agenda` | Reservas confirmadas de un recurso en un día (parámetro `fecha`), ordenadas por hora de inicio. |
 
-**Reglas de negocio de las reservas:**
+Estas serían las **reglas de negocio mínimas** del sistema de reservas:
 
-* **Validación de los datos de entrada** (con Pydantic, devolviendo `422` si fallan): la fecha de `fin` debe ser posterior a la de `inicio`; `inicio` no puede estar en el pasado; la duración máxima de una reserva es de **4 horas**; el `motivo` no puede estar vacío.
-* **Validación contra otros servicios**: antes de guardar la reserva hay que comprobar que el **usuario existe y está activo** y que el **recurso existe y está activo**. Estas dos comprobaciones son independientes entre sí, así que deben lanzarse **a la vez** (de forma concurrente), no una detrás de otra.
-* **No se pueden solapar dos reservas confirmadas del mismo recurso.** Dos reservas se solapan si el inicio de una es anterior al fin de la otra y viceversa. Las reservas **consecutivas** (una termina justo cuando empieza la siguiente) son válidas.
-* Una reserva **cancelada** no bloquea el recurso. Solo se puede cancelar una reserva que esté `confirmada`.
-* El endpoint `/reservas/{id}/detalle` debe consultar también a los dos servicios **de forma concurrente**.
+* **Validación de los datos de entrada**. 
+   - Haz la validación con Pydantic y comprueba que se devuelve un `422` si falla. 
+   - La fecha de `fin` debe ser posterior a la de `inicio`. 
+   - La fecha `inicio` no puede estar en el pasado. 
+   - La duración máxima de una reserva es de **4 horas**. El `motivo` no puede estar vacío.
+* **Validación contra otros servicios**: antes de guardar la reserva hay que comprobar que el **usuario existe y está activo** y que el **recurso existe y está activo**. 
+    
+    Estas dos comprobaciones son independientes entre sí, así que deben lanzarse **a la vez** (de forma concurrente), no una detrás de otra.
+* **No se pueden solapar dos reservas confirmadas del mismo recurso.** Dos reservas se solapan si el inicio de una es anterior al fin de la otra y viceversa. Las reservas **consecutivas** (una termina justo cuando empieza la siguiente) sí son válidas.
+* Una reserva **cancelada** no bloquea el recurso. Solo se puede cancelar una reserva que esté confirmada.
+* El endpoint `/reservas/{id}/detalle` debe consultar también a los dos servicios relacionados (usuarios y recursos) **de forma concurrente**.
 
-**Códigos de estado esperados.** Debes devolver el código adecuado en cada situación (creo que están todos, pero, si falta alguno, añádelo):
+**Códigos de error.** Debes devolver el código adecuado en cada situación (creo que están todos, pero, si falta alguno, añádelo):
 
 | Situación | Código |
 | :--- | :---: |
@@ -127,35 +138,42 @@ Debes implementar los siguientes endpoints (rutas orientativas, puedes mejorarla
 | El servicio consultado tarda demasiado en responder | `504` |
 | El servicio consultado responde algo inesperado (error `500`...) | `502` |
 
+Por supuesto, en caso de éxito también debes devolver el código más adecuado a cada situación: `200`, `201` o `204`.
+
 #### 3. Requisitos técnicos
 
-* **Python moderno y *type hints*** en todas las funciones, parámetros y atributos.
+Se valorará que la solución propuesta cumpla todos estos requisitos técnicos. Algunos son obvios, otros no tanto, así que revísalos todos y pregunta lo que no sepas:
+
+* Uso de **Python moderno y *type hints*** (tipado) en todas las funciones, parámetros y atributos.
 * **Pydantic**: esquemas separados para entrada y salida (`response_model`), con validaciones mediante `Field()` y, para las reglas que afectan a varios campos a la vez (como las fechas), validadores propios (investiga `model_validator`). Para restringir `rol` y `tipo` a valores válidos, investiga `Enum` o `Literal`.
-* **SQLAlchemy** como ORM, con la separación **modelo – esquema – ruta** (`models.py`, `schemas.py`, `database.py`, `main.py`, como hemos visto en los apuntes). S
+* **SQLAlchemy** como ORM, con la separación **modelo – esquema – ruta** (`models.py`, `schemas.py`, `database.py`, `main.py`, como hemos visto en los apuntes).
 * **Inyección de dependencias** con `Depends`: `get_db` para la sesión de base de datos, y dependencias reutilizables para evitar repetir código.
-* **Asincronía correcta**: las llamadas a otros servicios con `httpx` serán asíncronas, y con un **timeout explícito**. La base de datos usa SQLAlchemy síncrono, así que *no debes bloquear el bucle de eventos*.
+* **Asincronía correcta**: las llamadas a otros servicios con `httpx` serán asíncronas, y con un **timeout explícito**. ¡OJO! La base de datos usa SQLAlchemy síncrono, así que *no debes bloquear el bucle de eventos*.
 * **Configuración mediante variables de entorno**: URL de la base de datos, URLs de los otros servicios y orígenes permitidos para CORS. *No debe haber ninguna credencial ni URL fija en el código.*
 * **Middleware**: cada servicio debe registrar por consola, por cada petición, el método, la ruta, el código de estado y el tiempo de respuesta, y añadir la cabecera `X-Process-Time` a la respuesta.
-* **CORS** configurado en los tres servicios, con los orígenes permitidos leídos de una variable de entorno (prepara el terreno para el frontend con Vue.js, que se servirá desde otro origen). Debes demostrar que funciona con una petición de *preflight* (`OPTIONS`).
-* **Docker**: un `docker-compose.yml` en la raíz que levante los tres servicios. Es posible que necesites un `Dockerfile` para configurar bien los servicios. Los servicios se comunican entre sí por el **nombre del servicio** de Compose. Los datos deben **persistir** al reiniciar los contenedores (volúmenes). ¡Ah, y usa solo imágenes oficiales!
-* **Datos de prueba**: un script `seed.py` en la raíz que **cargue datos de ejemplo a través de la API** (usuarios, recursos y varias reservas). No debe acceder directamente a las bases de datos: debe respetar las fronteras de los servicios.
+* **CORS** configurado en los tres servicios, con los orígenes permitidos leídos de una variable de entorno (prepara el terreno para el frontend con Vue.js, que se servirá desde otro origen).
+* **Datos de prueba**: crea un script `seed.py` en la raíz que **cargue datos de ejemplo a través de la API** (usuarios, recursos y varias reservas). No debe acceder directamente a las bases de datos: debe respetar las fronteras de los servicios.
 
 #### 4. Calidad de la API y documentación
 
-* La documentación **OpenAPI** generada (`/docs`) debe ser clara: `title` y `description` en cada servicio, `tags`, `summary` en cada endpoint y `description` en los campos más relevantes de los esquemas.
+* La documentación **OpenAPI** generada (`/docs`) debe ser clara, con un `title` y `description` en cada servicio, `tags`, `summary` en cada endpoint y `description` en los campos más relevantes de los esquemas.
 * Nombres de rutas, campos y mensajes de error **coherentes** entre los tres servicios.
-* Un **`README.md`** en la raíz con: descripción del proyecto, esquema de la arquitectura, instrucciones de arranque, ejemplos de peticiones y, al menos, **tres decisiones de diseño** explicadas (por ejemplo: por qué no hay claves foráneas entre servicios, por qué se desactiva en lugar de borrar, qué ocurre si un servicio se cae).
-* Un archivo `.gitignore` adecuado (entornos virtuales, `__pycache__`, bases de datos `.db`...).
+* Acostúmbrate a crear siempre un **`README.md`** en la raíz de tus prouyectos. Este archivo debe incluir, como mínimo: 
+   - descripción del proyecto
+   - esquema de la arquitectura
+   - instrucciones de arranque y, si procede, de instalación
+   - ejemplos de peticiones
+* Un archivo `.gitignore` adecuado al proyecto.
 
 ### Fases de desarrollo recomendadas
 
 Para no saturarte, te recomiendo que sigas este orden:
 
-1. **Fase 1: Preparación**. Crea el repositorio en Git con las tres carpetas. En cada una, crea el entorno virtual, instala FastAPI y haz un "hola mundo" que arranque en su puerto. Haz tu primer *commit*.
-2. **Fase 2: Servicios `usuarios` y `recursos`**. Son los más sencillos y los más parecidos a lo que ya has hecho: modelos, esquemas, endpoints, validaciones, filtros y paginación. Pruébalos a fondo desde Swagger antes de seguir.
-3. **Fase 3: Servicio `reservas` sin comunicación**. Haz primero el servicio funcionando "a ciegas", confiando en que los identificadores son correctos: validación de fechas, detección de solapamientos y cancelación. Esta es la parte con más lógica de negocio, y conviene aislarla.
-4. **Fase 4: Comunicación entre servicios**. Añade las llamadas con `httpx`: las comprobaciones concurrentes con `asyncio.gather`, los timeouts y la traducción de errores (`503`, `504`, `502`...). Después haz el endpoint de detalle. Prueba apagando servicios a propósito.
-5. **Fase 5: Cuestiones transversales**. Middleware, CORS, variables de entorno, `docker-compose.yml`, Dockerfiles (si las necesitas), `seed.py`, colección de Postman y `README.md`. Graba el vídeo al final.
+1. **Fase 1: Preparación**. Crea el repositorio en Git con las tres carpetas. En cada una, crea el entorno virtual de Python diferenciado, instala FastAPI y haz un "hola mundo" que arranque en su puerto para comprobar que todo va bien. Tras esto, haz tu primer *commit*.
+2. **Fase 2: Servicios `usuarios` y `recursos`**. Son los más sencillos y los más parecidos a lo que ya has hecho: modelos, esquemas, endpoints, validaciones, filtros y paginación. Pruébalos a fondo con Swagger o con Postman antes de seguir. Recuerda hacer commits frecuentes y atómicos.
+3. **Fase 3: Servicio `reservas` sin comunicación**. Haz primero el servicio funcionando "a ciegas", confiando en que los identificadores son correctos. Céntrate en la validación de fechas, detección de solapamientos y cancelación. Esta es la parte con más lógica de negocio y conviene aislarla del resto.
+4. **Fase 4: Comunicación entre servicios**. Añade las llamadas con `httpx`, las comprobaciones concurrentes con `asyncio.gather`, los timeouts y la gestión de posibles errores de comunicación (`503`, `504`, `502`...). Prueba el gestor de errores apagando servicios a propósito.
+5. **Fase 5: Rematar el proyecto**. En esta última fase desarrolla los middlewares, el CORS, afina las variables de entorno, `docker-compose.yml` o Dockerfiles (si los necesitas), `seed.py`, la colección de Postman y el `README.md`.
 
 ### Entrega de la práctica
 

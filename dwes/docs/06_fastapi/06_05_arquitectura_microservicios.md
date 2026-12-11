@@ -16,7 +16,7 @@ grand_parent: Desarrollo Web en Entorno Servidor
 
 [Descargar presentación](https://www.dropbox.com/scl/fi/xemg6hf7l8armzlnobb0v/06_05_arquitectura_microservicios.pdf?rlkey=cs2abynmsm5cqrx9xav30th06&st=89xo1udg&dl=0){: .btn .btn-primary }
 
-A lo largo de este curso has hecho muchas cosas y montado muchas aplicaciones de servidor. Unas estaban diseñadas para ser usadas directamente por personas (aplicaciones tipo SSR, que generan vistas) y otras para ser consumidas por un frontend. 
+A lo largo de este curso has hecho muchas cosas y montado muchas aplicaciones de servidor. Unas estaban diseñadas para ser usadas directamente por personas (aplicaciones tipo SSR, que generan vistas) y otras eran APIs pensadas para ser consumidas por un frontend. 
 
 Lo que todavía no has hecho es crear un backend diseñado para *ser consumido por otro backend*. Es decir, crear **dos servicios diferentes que colaboren entre sí**.
 
@@ -295,7 +295,7 @@ Ya tenemos dos microservicios corriendo a la vez, cada uno con su documentación
 
 Ofrece una API muy sencilla y **funciona tanto en modo síncrono como asíncrono**. 
 
-Ten en cuenta que Laravel y Spring Boot también tienen clientes como httpx, solo que en esos frameworks se usan menos, porque los empleamos más para construir grandes monolitos y no pequeños microservicios que, por su naturaleza, necesitan a menuda "hablar" con otros microservicios.
+Ten en cuenta que Laravel y Spring Boot también tienen clientes como httpx, solo que en esos frameworks se usan menos, porque los empleamos más para construir grandes monolitos y no pequeños microservicios que, por su naturaleza, necesitan a menudo "hablar" con otros microservicios.
 
 **Instala httpx** en el entorno del servicio de **pedidos**:
 

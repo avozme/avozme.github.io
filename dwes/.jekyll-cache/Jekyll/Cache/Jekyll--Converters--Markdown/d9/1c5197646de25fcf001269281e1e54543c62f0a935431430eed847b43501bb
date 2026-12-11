@@ -1,4 +1,4 @@
-I"��<h2 class="no_toc" id="64-persistencia-de-datos">6.4. Persistencia de datos</h2>
+I"��<h2 class="no_toc" id="64-persistencia-de-datos">6.4. Persistencia de datos</h2>
 
 <ul id="markdown-toc">
   <li><a href="#641-conexión-a-una-base-de-datos-relacional" id="markdown-toc-641-conexión-a-una-base-de-datos-relacional">6.4.1. Conexión a una base de datos relacional</a></li>
@@ -49,15 +49,9 @@
       <td><code class="language-plaintext highlighter-rouge">create_engine(url)</code></td>
     </tr>
     <tr>
-      <td>Fábrica de sesiones</td>
-      <td>(no existe)</td>
-      <td><code class="language-plaintext highlighter-rouge">EntityManagerFactory</code></td>
-      <td><code class="language-plaintext highlighter-rouge">sessionmaker</code></td>
-    </tr>
-    <tr>
       <td>Buscar por clave</td>
       <td><code class="language-plaintext highlighter-rouge">Producto::find(1)</code></td>
-      <td><code class="language-plaintext highlighter-rouge">em.find(Producto.class, 1L)</code></td>
+      <td><code class="language-plaintext highlighter-rouge">em.find(Producto.class, 1)</code></td>
       <td><code class="language-plaintext highlighter-rouge">db.get(Producto, 1)</code></td>
     </tr>
     <tr>
@@ -72,7 +66,7 @@
 <p>Hay, sin embargo, una <strong>diferencia importante de enfoque</strong>:</p>
 
 <ul>
-  <li>Eloquent sigue <strong>el patrón <em>Active Record</em></strong>, según el cual el propio modelo sabe guardarse (<code class="language-plaintext highlighter-rouge">$producto-&gt;save()</code>)</li>
+  <li>Eloquent sigue <strong>el patrón <em>Active Record</em></strong>, según el cual el propio modelo sabe guardarse a sí mismo en la base de datos (<code class="language-plaintext highlighter-rouge">$producto-&gt;save()</code>)</li>
   <li>SQLAlchemy, como JPA, sigue el patrón <em>Data Mapper</em>, según el cual el modelo es un objeto “tonto” y es la <strong>sesión</strong> quien lo guarda (<code class="language-plaintext highlighter-rouge">db.add(producto)</code>, <code class="language-plaintext highlighter-rouge">db.commit()</code>).</li>
 </ul>
 
@@ -105,7 +99,7 @@
 <span class="c1"># Conexión con la base de datos
 </span><span class="n">engine</span> <span class="o">=</span> <span class="n">create_engine</span><span class="p">(</span><span class="n">DATABASE_URL</span><span class="p">,</span> <span class="n">connect_args</span><span class="o">=</span><span class="n">connect_args</span><span class="p">)</span>
 
-<span class="c1"># Fábrica de sesiones: cada vez que la llames obtienes una sesión nueva
+<span class="c1"># Fábrica de sesiones. Cada vez que la llames obtienes una sesión nueva
 </span><span class="n">SessionLocal</span> <span class="o">=</span> <span class="n">sessionmaker</span><span class="p">(</span><span class="n">bind</span><span class="o">=</span><span class="n">engine</span><span class="p">)</span>
 
 <span class="k">class</span> <span class="nc">Base</span><span class="p">(</span><span class="n">DeclarativeBase</span><span class="p">):</span>
@@ -117,13 +111,13 @@
 
 <ul>
   <li><strong><code class="language-plaintext highlighter-rouge">engine</code></strong>: representa la conexión con la base de datos (con su gestión interna de conexiones). Se crea <strong>una sola vez</strong> para toda la aplicación.</li>
-  <li><strong><code class="language-plaintext highlighter-rouge">SessionLocal</code></strong>: es una <em>factoría</em> de sesiones. Es el equivalente de la <code class="language-plaintext highlighter-rouge">EntityManagerFactory</code> de JPA.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">SessionLocal</code></strong>: es una <em>factoría</em> de sesiones. Es el equivalente de la <code class="language-plaintext highlighter-rouge">EntityManagerFactory</code> de JPA. Laravel no tiene nada parecido (y, si lo tiene, lo oculta y los desarrolladores no lo ven).</li>
   <li><strong><code class="language-plaintext highlighter-rouge">Base</code></strong>: la clase de la que heredan tus modelos para que SQLAlchemy los reconozca.</li>
   <li><strong><code class="language-plaintext highlighter-rouge">check_same_thread</code></strong>: por defecto, SQLite no permite usar una conexión desde un hilo distinto al que la creó. La documentación de FastAPI recomienda desactivar esa comprobación (con las versiones recientes de SQLAlchemy, suele funcionar sin ella, pero conviene dejarla).</li>
   <li><strong>La URL de conexión</strong> tiene la forma <code class="language-plaintext highlighter-rouge">dialecto://usuario:contraseña@host:puerto/basededatos</code>. Para SQLite, <code class="language-plaintext highlighter-rouge">sqlite:///./catalogo.db</code> crea un archivo <code class="language-plaintext highlighter-rouge">catalogo.db</code> en la carpeta actual.</li>
 </ul>
 
-<p><strong>Leer la URL desde una variable de entorno</strong> es una práctica profesional importante. Así, el mismo código funciona en tu portátil con SQLite y en un contenedor con PostgreSQL o MySQL, sin tocar nada. Y las credenciales no quedan escritas en el repositorio.</p>
+<p><strong>Leer la URL desde una variable de entorno</strong> es una práctica profesional importante. Así, el mismo código funciona en tu portátil con SQLite y en un contenedor con PostgreSQL o MySQL, sin tocar nada más que esa variable de entorno. Y las credenciales no quedan escritas en el repositorio.</p>
 
 <h4 id="definir-los-modelos">Definir los modelos</h4>
 
