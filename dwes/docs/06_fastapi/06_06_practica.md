@@ -1,7 +1,7 @@
 ---
 layout: page
 title: 6.6 Práctica final
-permalink: /fast-api/practica-final
+permalink: /fast-api/practica-final/
 nav_order: 6
 has_children: true
 parent: 6 Microservicios con Python y FastAPI
