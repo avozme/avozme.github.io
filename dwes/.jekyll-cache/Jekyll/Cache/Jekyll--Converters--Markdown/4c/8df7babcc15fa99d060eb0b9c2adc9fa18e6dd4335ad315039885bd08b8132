@@ -1,4 +1,4 @@
-I"֐<h2 class="no_toc" id="66-práctica-final-sistema-de-reservas-de-recursos-del-centro-mediante-microservicios">6.6. Práctica final: Sistema de reservas de recursos del centro mediante microservicios</h2>
+I"Z�<h2 class="no_toc" id="66-práctica-final-sistema-de-reservas-de-recursos-del-centro-mediante-microservicios">6.6. Práctica final: Sistema de reservas de recursos del centro mediante microservicios</h2>
 
 <ul id="markdown-toc">
   <li><a href="#importante-uso-de-ia-en-esta-práctica" id="markdown-toc-importante-uso-de-ia-en-esta-práctica">IMPORTANTE: uso de IA en esta práctica</a></li>
@@ -304,6 +304,7 @@
   <li><strong>Configuración mediante variables de entorno</strong>: URL de la base de datos, URLs de los otros servicios y orígenes permitidos para CORS. <em>No debe haber ninguna credencial ni URL fija en el código.</em></li>
   <li><strong>Middleware</strong>: cada servicio debe registrar por consola, por cada petición, el método, la ruta, el código de estado y el tiempo de respuesta, y añadir la cabecera <code class="language-plaintext highlighter-rouge">X-Process-Time</code> a la respuesta.</li>
   <li><strong>CORS</strong> configurado en los tres servicios, con los orígenes permitidos leídos de una variable de entorno (prepara el terreno para el frontend con Vue.js, que se servirá desde otro origen).</li>
+  <li><strong>Colección Postman</strong>. Como en otras ocasiones, necesitarás montar una colección de Postman para testear el API. Recuerda que hay otras herramientas para hacer esto mismo, pero seguiremos con Postman, que ya la conocemos.</li>
   <li><strong>Datos de prueba</strong>: crea un script <code class="language-plaintext highlighter-rouge">seed.py</code> en la raíz que <strong>cargue datos de ejemplo a través de la API</strong> (usuarios, recursos y varias reservas). No debe acceder directamente a las bases de datos: debe respetar las fronteras de los servicios.</li>
 </ul>
 
@@ -329,23 +330,22 @@
 
 <ol>
   <li><strong>Fase 1: Preparación</strong>. Crea el repositorio en Git con las tres carpetas. En cada una, crea el entorno virtual de Python diferenciado, instala FastAPI y haz un “hola mundo” que arranque en su puerto para comprobar que todo va bien. Tras esto, haz tu primer <em>commit</em>.</li>
-  <li><strong>Fase 2: Servicios <code class="language-plaintext highlighter-rouge">usuarios</code> y <code class="language-plaintext highlighter-rouge">recursos</code></strong>. Son los más sencillos y los más parecidos a lo que ya has hecho: modelos, esquemas, endpoints, validaciones, filtros y paginación. Pruébalos a fondo con Swagger o con Postman antes de seguir. Recuerda hacer commits frecuentes y atómicos.</li>
+  <li><strong>Fase 2: Servicios <code class="language-plaintext highlighter-rouge">usuarios</code> y <code class="language-plaintext highlighter-rouge">recursos</code></strong>. Son los más sencillos y los más parecidos a lo que ya has hecho: modelos, esquemas, endpoints, validaciones, filtros y paginación. Monta las bases de datos con Docker Compose y pruébalos a fondo con Postman antes de seguir. Recuerda hacer commits frecuentes y atómicos.</li>
   <li><strong>Fase 3: Servicio <code class="language-plaintext highlighter-rouge">reservas</code> sin comunicación</strong>. Haz primero el servicio funcionando “a ciegas”, confiando en que los identificadores son correctos. Céntrate en la validación de fechas, detección de solapamientos y cancelación. Esta es la parte con más lógica de negocio y conviene aislarla del resto.</li>
   <li><strong>Fase 4: Comunicación entre servicios</strong>. Añade las llamadas con <code class="language-plaintext highlighter-rouge">httpx</code>, las comprobaciones concurrentes con <code class="language-plaintext highlighter-rouge">asyncio.gather</code>, los timeouts y la gestión de posibles errores de comunicación (<code class="language-plaintext highlighter-rouge">503</code>, <code class="language-plaintext highlighter-rouge">504</code>, <code class="language-plaintext highlighter-rouge">502</code>…). Prueba el gestor de errores apagando servicios a propósito.</li>
-  <li><strong>Fase 5: Rematar el proyecto</strong>. En esta última fase desarrolla los middlewares, el CORS, afina las variables de entorno, <code class="language-plaintext highlighter-rouge">docker-compose.yml</code> o Dockerfiles (si los necesitas), <code class="language-plaintext highlighter-rouge">seed.py</code>, la colección de Postman y el <code class="language-plaintext highlighter-rouge">README.md</code>.</li>
+  <li><strong>Fase 5: Rematar el proyecto</strong>. En esta última fase desarrolla los middlewares y el CORS, afina las variables de entorno, revisa el <code class="language-plaintext highlighter-rouge">seed.py</code> y la colección de Postman y redacta el <code class="language-plaintext highlighter-rouge">README.md</code>.</li>
 </ol>
 
 <h3 id="entrega-de-la-práctica">Entrega de la práctica</h3>
 
-<p>La entrega debe cumplir <strong>estrictamente</strong> con estos requisitos. El incumplimiento de cualquiera de ellos conllevará penalización o rechazo de la entrega:</p>
+<p>La entrega debe cumplir <strong>estrictamente</strong> con estos requisitos. El incumplimiento de cualquiera de ellos puede conllevar penalización o rechazo de la entrega:</p>
 
 <ol>
-  <li><strong>Código fuente comprimido</strong>: Sube a Moodle Centros un archivo ZIP con tu proyecto. <em>EXCEPTUANDO los entornos virtuales (<code class="language-plaintext highlighter-rouge">.venv</code>), las carpetas <code class="language-plaintext highlighter-rouge">__pycache__</code> y los archivos de base de datos (<code class="language-plaintext highlighter-rouge">*.db</code>)</em>. (Si los incluyes, serás penalizado).</li>
-  <li><strong>Vídeo demostrativo</strong>: Graba un vídeo capturando tu pantalla y demostrando el funcionamiento de tu aplicación: el arranque con Docker Compose, los tres servicios en Swagger, una reserva correcta, los casos típicos de error (solapamiento, usuario desactivado, un servicio apagado) y la petición de <em>preflight</em> de CORS. Debes explicarlo <strong>con tu propia voz</strong> (nada de voces sintetizadas o IA). Sube el vídeo a Moodle Centros o un enlace a YouTube/Drive, como prefieras.</li>
-  <li><strong>Repositorio público</strong>: Incluye un enlace a tu repositorio público en GitHub o GitLab. <em>Se revisará el historial de commits</em>.</li>
-  <li><strong>Conversación con la IA</strong>: Sube un archivo .docx o .odt con TODA tu conversación con la IA. Necesitamos ver cómo has interactuado con la Inteligencia Artificial.</li>
-  <li><strong>Colección de Postman</strong>: Incluye la colección exportada (archivo <code class="language-plaintext highlighter-rouge">.json</code>) con las peticiones que demuestren cada uno de los requisitos, incluidos los casos de error.</li>
-  <li><strong>Reproducibilidad</strong>: El profesor descargará tu ZIP (o clonará tu repo) y ejecutará <code class="language-plaintext highlighter-rouge">docker compose up -d --build</code> y <code class="language-plaintext highlighter-rouge">python seed.py</code>. <strong>La aplicación debe funcionar inmediatamente</strong> después de eso, sin necesidad de tocar nada más.</li>
+  <li><strong>ARCHIVO 1: <code class="language-plaintext highlighter-rouge">codigo.zip</code> (código fuente comprimido)</strong>: Sube a Moodle Centros un archivo ZIP con tu proyecto. <em>EXCEPTUANDO los entornos virtuales (<code class="language-plaintext highlighter-rouge">.venv</code>), las carpetas <code class="language-plaintext highlighter-rouge">__pycache__</code> y los archivos de base de datos (<code class="language-plaintext highlighter-rouge">*.db</code>)</em>. (Si los incluyes, serás penalizado).</li>
+  <li><strong>ARCHIVO 2: <code class="language-plaintext highlighter-rouge">video.mp4</code> o <code class="language-plaintext highlighter-rouge">video.txt</code> (vídeo demostrativo)</strong>: Graba un vídeo capturando tu pantalla y demostrando el funcionamiento de tu aplicación: el arranque, los tres servicios testeados con Postman, una reserva correcta, los casos típicos de error… Explícalo <strong>con tu propia voz</strong> (no con voz sintetizada). Sube el vídeo a Moodle Centros o sube un link enlace a YouTube/Drive, como prefieras.</li>
+  <li><strong>ARCHIVO 3: <code class="language-plaintext highlighter-rouge">repo.txt</code> (link a repositorio público)</strong>: Incluye un enlace a tu repositorio público en GitHub o GitLab. <em>Se revisará el historial de commits</em>.</li>
+  <li><strong>ARCHIVO 4: <code class="language-plaintext highlighter-rouge">conversacion.pdf</code> (conversación con la IA)</strong>: Sube un archivo con TODA tu conversación con la IA. También se admite en formato <code class="language-plaintext highlighter-rouge">.md</code>, <code class="language-plaintext highlighter-rouge">.txt</code> , <code class="language-plaintext highlighter-rouge">.odt</code> o <code class="language-plaintext highlighter-rouge">.docx</code></li>
+  <li><strong>ARCHIVO 5: <code class="language-plaintext highlighter-rouge">colección.json</code> (colección de Postman)</strong>: Incluye la colección exportada (archivo <code class="language-plaintext highlighter-rouge">.json</code>) con las peticiones que demuestren cada uno de los requisitos, incluidos los casos de error.</li>
 </ol>
 
 <h3 id="rúbrica-de-calificación">Rúbrica de calificación</h3>
@@ -380,7 +380,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>1. Entrega en tiempo y forma</strong></td>
-      <td style="text-align: center"><strong>10%</strong></td>
+      <td style="text-align: center"><strong>5%</strong></td>
       <td style="text-align: left">No entregado / Formato incorrecto.</td>
       <td style="text-align: left">Faltan requisitos de entrega o se incluyen <code class="language-plaintext highlighter-rouge">.venv</code> o bases de datos.</td>
       <td style="text-align: left">Cumple mayoría de normas, falta algún detalle en vídeo/repo/Postman.</td>
@@ -388,7 +388,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>2. Control de versiones y documentación</strong></td>
-      <td style="text-align: center"><strong>10%</strong></td>
+      <td style="text-align: center"><strong>5%</strong></td>
       <td style="text-align: left">Sin repositorio ni README.</td>
       <td style="text-align: left">Un único commit al final. README pobre o nulo.</td>
       <td style="text-align: left">Varios commits, README básico, OpenAPI usable pero sin descripciones.</td>
@@ -396,7 +396,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>3. ORM y persistencia (SQLAlchemy)</strong></td>
-      <td style="text-align: center"><strong>10%</strong></td>
+      <td style="text-align: center"><strong>20%</strong></td>
       <td style="text-align: left">No hay persistencia funcional.</td>
       <td style="text-align: left">Modelos con errores graves, BD compartida o claves foráneas entre servicios.</td>
       <td style="text-align: left">Persistencia correcta y BD separadas, pero faltan restricciones (únicos, nulos) en los modelos.</td>
@@ -404,7 +404,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>4. Esquemas y validación (Pydantic)</strong></td>
-      <td style="text-align: center"><strong>15%</strong></td>
+      <td style="text-align: center"><strong>20%</strong></td>
       <td style="text-align: left">Sin validación de entrada.</td>
       <td style="text-align: left">Usa un solo esquema para in/out, sin filtrar datos sensibles o sin validaciones estrictas.</td>
       <td style="text-align: left">Usa <code class="language-plaintext highlighter-rouge">response_model</code>, pero faltan validaciones complejas (fechas) o no restringe valores (Enums).</td>
@@ -420,7 +420,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>6. Comunicación asíncrona (httpx)</strong></td>
-      <td style="text-align: center"><strong>15%</strong></td>
+      <td style="text-align: center"><strong>20%</strong></td>
       <td style="text-align: left">Los servicios no se comunican.</td>
       <td style="text-align: left">Llamadas síncronas (bloqueantes), sin manejo de errores ni <em>timeouts</em>.</td>
       <td style="text-align: left">Asíncrono con <code class="language-plaintext highlighter-rouge">httpx</code>, pero sin llamadas concurrentes, o no captura ni traduce todos los errores (503/504).</td>
@@ -428,7 +428,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>7. Middleware y seguridad CORS</strong></td>
-      <td style="text-align: center"><strong>10%</strong></td>
+      <td style="text-align: center"><strong>5%</strong></td>
       <td style="text-align: left">Sin CORS ni middleware.</td>
       <td style="text-align: left">CORS inseguro (<code class="language-plaintext highlighter-rouge">*</code>) o middleware incompleto.</td>
       <td style="text-align: left">CORS funcional pero estático en código. Middleware cuenta tiempos pero no inyecta cabecera (o viceversa).</td>
@@ -436,7 +436,7 @@
     </tr>
     <tr>
       <td style="text-align: left"><strong>8. Arquitectura Docker y variables de entorno (.env)</strong></td>
-      <td style="text-align: center"><strong>10%</strong></td>
+      <td style="text-align: center"><strong>5%</strong></td>
       <td style="text-align: left">No se puede ejecutar.</td>
       <td style="text-align: left">Solo arranca a mano, con URLs fijas en el código. Falla el <code class="language-plaintext highlighter-rouge">docker compose</code>.</td>
       <td style="text-align: left">Levanta con Docker, pero la BD no persiste (sin volúmenes) o hay credenciales incrustadas en el código.</td>
