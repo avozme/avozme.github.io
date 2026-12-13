@@ -174,17 +174,19 @@ Para no saturarte, te recomiendo que sigas este orden:
 2. **Fase 2: Servicios `usuarios` y `recursos`**. Son los más sencillos y los más parecidos a lo que ya has hecho: modelos, esquemas, endpoints, validaciones, filtros y paginación. Monta las bases de datos con Docker Compose y pruébalos a fondo con Postman antes de seguir. Recuerda hacer commits frecuentes y atómicos.
 3. **Fase 3: Servicio `reservas` sin comunicación**. Haz primero el servicio funcionando "a ciegas", confiando en que los identificadores son correctos. Céntrate en la validación de fechas, detección de solapamientos y cancelación. Esta es la parte con más lógica de negocio y conviene aislarla del resto.
 4. **Fase 4: Comunicación entre servicios**. Añade las llamadas con `httpx`, las comprobaciones concurrentes con `asyncio.gather`, los timeouts y la gestión de posibles errores de comunicación (`503`, `504`, `502`...). Prueba el gestor de errores apagando servicios a propósito.
-5. **Fase 5: Rematar el proyecto**. En esta última fase desarrolla los middlewares y el CORS, afina las variables de entorno, revisa el `seed.py` y la colección de Postman y redacta el `README.md`.
+5. **Fase 5: Rematar el proyecto**. En esta última fase desarrolla los middlewares y el CORS, afina las variables de entorno, revisa el `seed.py` y la colección de Postman y redacta el `README.md`. Ya estás preparado/a para grabar el vídeo demostrativo y preparar la entrega de la práctica.
 
 ### Entrega de la práctica
 
-La entrega debe cumplir **estrictamente** con estos requisitos. El incumplimiento de cualquiera de ellos puede conllevar penalización o rechazo de la entrega:
+La entrega debe cumplir **estrictamente** con estos requisitos. El incumplimiento de cualquiera de ellos puede conllevar penalización o rechazo de la entrega.
+
+Debes entregar **5 archivos**. Respeta los nombres y tipos de archivo que se indican a continuación:
 
 1. **ARCHIVO 1: `codigo.zip` (código fuente comprimido)**: Sube a Moodle Centros un archivo ZIP con tu proyecto. *EXCEPTUANDO los entornos virtuales (`.venv`), las carpetas `__pycache__` y los archivos de base de datos (`*.db`)*. (Si los incluyes, serás penalizado).
 2. **ARCHIVO 2: `video.mp4` o `video.txt` (vídeo demostrativo)**: Graba un vídeo capturando tu pantalla y demostrando el funcionamiento de tu aplicación: el arranque, los tres servicios testeados con Postman, una reserva correcta, los casos típicos de error... Explícalo **con tu propia voz** (no con voz sintetizada). Sube el vídeo a Moodle Centros o sube un link enlace a YouTube/Drive, como prefieras.
 3. **ARCHIVO 3: `repo.txt` (link a repositorio público)**: Incluye un enlace a tu repositorio público en GitHub o GitLab. *Se revisará el historial de commits*.
 4. **ARCHIVO 4: `conversacion.pdf` (conversación con la IA)**: Sube un archivo con TODA tu conversación con la IA. También se admite en formato `.md`, `.txt` , `.odt` o `.docx`
-5. **ARCHIVO 5: `colección.json` (colección de Postman)**: Incluye la colección exportada (archivo `.json`) con las peticiones que demuestren cada uno de los requisitos, incluidos los casos de error.
+5. **ARCHIVO 5: `coleccion.json` (colección de Postman)**: Incluye la colección exportada (archivo `.json`) con las peticiones que demuestren cada uno de los requisitos, incluidos los casos de error.
 
 ### Rúbrica de calificación
 
