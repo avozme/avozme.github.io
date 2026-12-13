@@ -206,14 +206,4 @@ La evaluación se realizará según los siguientes ítems. Cada nivel de logro o
 | **7. Middleware y seguridad CORS** | **5%** | Sin CORS ni middleware. | CORS inseguro (`*`) o middleware incompleto. | CORS funcional pero estático en código. Middleware cuenta tiempos pero no inyecta cabecera (o viceversa). | Middleware registra y añade cabecera en cada servicio. CORS configurado estrictamente leyendo desde variables de entorno. |
 | **8. Arquitectura Docker y variables de entorno (.env)** | **5%** | No se puede ejecutar. | Solo arranca a mano, con URLs fijas en el código. Falla el `docker compose`. | Levanta con Docker, pero la BD no persiste (sin volúmenes) o hay credenciales incrustadas en el código. | Reproducibilidad total con `docker compose up`. Comunicación por nombre de contenedor, volúmenes persistentes y todo extraído a `.env`. |
 
-### Ampliaciones optativas para subir nota
-
-Todas estas ampliaciones necesitarán que investigues algún aspecto avanzado de FastAPI para hacerlos. Son optativos, para quien termine pronto. Puedes intentar todos cuanto quieras (hasta **+1 punto** sobre la nota final, solo si el ítem 0 está en Nivel 3):
-
-1. Usar PostgreSQL o MySQL en lugar de SQLite (+0,5)
-2. Devolver `/reservas/{id}/detalle` con degradación elegante si un servicio no responde, en lugar de un error (+0,5)
-3. Incluir tests con `pytest` y `dependency_overrides` (+0,5)
-4. Reutilizar un único cliente `httpx` creado al arrancar la aplicación (+0,5).
-5. Organizar rutas con `APIRouter` (+0,5)
-
-*Recuerda que, para aprobar, es obligatorio obtener un Nivel 3 en el ítem 0 (Uso ético de IA). Este ítem se valorará con posterioridad al resto de la práctica, mediante la defensa oral.*
+*Recuerda que, para aprobar, es obligatorio obtener un Nivel 3 en el ítem 0 (Uso ético de IA). Este ítem se valorará con posterioridad al resto de la práctica, mediante la defensa oral o examen escrito.*
