@@ -192,22 +192,22 @@ Por último, mostrará la matriz por la consola para asegurarnos de que todo ha 
 
 #### Ejercicio 4.13: Clase MiMatriz
 
-Define una clase MiMatriz que tenga como atributo un array de dos dimensiones de números enteros.
+Define una **clase MiMatriz** que tenga como atributo un array de dos dimensiones de números enteros.
 
-* private int[][] matriz;
-* int tam;
+* `private int[][] matriz`;
+* `int tam`;
 
 Esta clase tendrá, además, estos métodos:
 
 * Constructor: recibirá como parametro la dimensión de la matriz (n) y creará un array bidimensional de n x n en la variable matriz.
-* inicializarAleatorio(): rellena la matriz con números aleatorios entre 0 y 99.
-* resetear(): rellena la matriz con ceros.
-* toString(): devuelve un String con el contenido de la matriz listo para imprimir por la consola.
-* permutar(): cambia las filas por columnas y viceversa.
-* sumar(MiMatriz otraMatriz): recibe como parámetro una segunda matriz y la suma con la matriz actual, elemento por elemento. Ojo, que las dos matrices deben ser exactamente del mismo tamaño. Si no, la suma no es posible. Devuelve un objeto de tipo MiMatriz con la suma de las dos matrices.
-* getTam(): devuelve el tamaño de la matriz (tam).
+* `inicializarAleatorio()`: rellena la matriz con números aleatorios entre 0 y 99.
+* `resetear()`: rellena la matriz con ceros.
+* `toString()`: devuelve un String con el contenido de la matriz listo para imprimir por la consola.
+* `permutar()`: cambia las filas por columnas y viceversa.
+* `sumar(MiMatriz otraMatriz)`: recibe como parámetro una segunda matriz y la suma con la matriz actual, elemento por elemento. Ojo, que las dos matrices deben ser exactamente del mismo tamaño. Si no, la suma no es posible. Devuelve un objeto de tipo MiMatriz con la suma de las dos matrices.
+* `getTam()`: devuelve el tamaño de la matriz (tam).
 
-Escribe luego una clase MiMatrizPrueba que haga uso, en main(), de la clase anterior:
+Escribe luego una **clase MiMatrizPrueba** que haga uso, en `main()`, de la clase anterior:
 
 * Crea dos matrices del mismo tamaño e inicialízalas con valores aleatorios.
 * Muéstralas por la consola.
@@ -217,36 +217,99 @@ Escribe luego una clase MiMatrizPrueba que haga uso, en main(), de la clase ante
 
 #### Ejercicio 4.14: Escape del laberinto
 
-En este juego vamos a definir un laberinto en un array bidimensional. Usaremos caracteres para codificar qué significa cada casilla:
-
-- ' ' = hueco libre
-- 'O' = muro
-- '-' = entrada
-- '=' = salida
-- '*' = tesoro
-
-Lo primero que tienes que hacer es crear el mapa del laberinto de forma "hardcodeada", es decir, escribiéndolo literalmente en tu código fuente. Por ejemplo:
-
+Vamos a escribir un juego en el que el jugador está **dentro de un laberinto** y tiene que moverse por él hasta **encontrar a la salida**. Por el camino puede recoger unos tesoros y así ganar más puntos.
+ 
+El laberinto será un **array bidimensional estático de caracteres**, es decir, un `char[][]`. Cada casilla contiene uno de estos símbolos:
+ 
+- `' '` = hueco libre
+- `'O'` = muro
+- `'-'` = entrada
+- `'='` = salida
+- `'*'` = tesoro
+ 
+El mapa del laberinto estará definido en el propio código del programa. Aquí tienes un mapa de ejemplo de 10x10 casillas que puedes usar directamente en tu programa, pero también puedes diseñar el tuyo propio de cualquier otro tamaño, y el programa debería funcionar también:
+ 
 ```java
-char[][] laberinto = { 
-  {'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'-', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
-  {'O', ' ', ' ', ' ', ' ', ' ', 'O', 'O', 'O', 'O'},
-  {'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+char[][] laberinto = {
+    {'O', '-', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+    {'O', ' ', ' ', ' ', 'O', ' ', ' ', ' ', ' ', 'O'},
+    {'O', 'O', 'O', ' ', 'O', ' ', 'O', 'O', ' ', 'O'},
+    {'O', ' ', ' ', ' ', ' ', ' ', 'O', ' ', ' ', 'O'},
+    {'O', ' ', 'O', 'O', 'O', 'O', 'O', ' ', 'O', 'O'},
+    {'O', ' ', ' ', ' ', 'O', ' ', ' ', ' ', ' ', 'O'},
+    {'O', 'O', 'O', ' ', 'O', ' ', 'O', 'O', ' ', 'O'},
+    {'O', '*', 'O', ' ', ' ', ' ', 'O', ' ', ' ', 'O'},
+    {'O', ' ', ' ', ' ', 'O', 'O', 'O', ' ', 'O', 'O'},
+    {'O', 'O', 'O', 'O', 'O', 'O', 'O', '=', 'O', 'O'}
+};
+```
+ 
+El jugador se dibuja con el símbolo `X` y empieza en la casilla de la entrada. En cada turno, el jugador decide hacia dónde moverse escribiendo una letra:
+ 
+- W para ir arriba
+- S para ir abajo
+- A para ir a la izquierda
+- D para ir a la derecha
+ 
+Así se ve el laberinto anterior al empezar la partida:
+ 
+```text
+O  X  O  O  O  O  O  O  O  O
+O           O              O
+O  O  O     O     O  O     O
+O                 O        O
+O     O  O  O  O  O     O  O
+O           O              O
+O  O  O     O     O  O     O
+O  *  O           O        O
+O           O  O  O     O  O
+O  O  O  O  O  O  O  =  O  O
+¿Dónde te mueves? (w, a, s, d):
+```
+ 
+El **bucle principal** de juego constará de la menos estos tres pasos:
+
+1. Dibujar el laberinto. No olvides colocar al jugador (`X`) en la posición que le corresponda.
+2. Pregunar al jugador qué movimiento quiere hacer. 
+3. Comprobar la casilla de destino. Habrá movimientos imposibles, dependiendo de la posición que ocupe el jugador. No se puede salir del tablero ni atravesar muros. Y, si el movimiento es válido, hay que comprobar si ha encontrado un tesoro (`*`) o si ha llegado a la salida (`=`).
+
+La partida termina cuando el jugador llega a la salida. En ese momento, muestra un resumen del resultado: cuántos pasos ha necesitado el jugador para salir del laberinto y cuántos tesoros ha logrado recoger.
+
+**Clases**
+
+Usa al menos dos clases, una para implementar los métodos del laberinto y otra para implementar el bucle principal del juego. Aquí te dejo una idea general
+ 
+```java
+public class Laberinto {
+    // Atributos: el array, la posición del jugador, el contador de pasos, el contador de tesoros...
+ 
+    // Posibles Métodos:
+    // dibujar() --> Para dibujar el laberinto en la pantalla
+    // mover(char letra) --> Para mover al jugador de posición
+    // salida() --> Para comprobar si el jugador ha llegado a la salida
+    // Etc.
 }
 ```
+ 
+```java
+public class Juego {
+    public static void main(String[] args) {
+        // 1. Crear el laberinto --> Laberinto laberinto = new Laberinto();
+        // 2. Bucle principal: dibujar, preguntar movimiento, hacer movimiento
+        // 3. Mostrar el mensaje final
+    }
+}
+```
+ 
+**Posibles mejoras**
 
-(XXX EJERCICIO PENDIENTE DE TERMINAR; HAY QUE REENUMERAR LOS DEMÁS)
-
+Si terminas y te quedas con ganas de más, puedes hacer varias mejoras relativamente sencillas:
+- Contar no solo el número de pasos que un jugador necesita para llegar a la salida, sino el tiempo que emplea. Puedes mirar el reloj interno del ordenador justo al empezar la partida y volver a mirarlo al terminar para comparar los tiempos. Ya hicimos algo parecido al ordenar los arrays gigantes.
+- Crear varios mapas de laberintos de complejidad creciente para que el juego tenga varios niveles de dificultad y el jugador vaya pasando del más sencillo al más complejo.
+ 
 #### Ejercicio 4.15: Generador de laberintos aleatorios (ejercicio de dificultad elevada)
 
-Escribe una clase Laberinto en Java capaz de generar un laberinto de tamaño AxB (donde A y B son números facilitados al constructor de la clase) completamente aleatorio.
+Escribe una **clase LaberintoAleatorio** en Java capaz de generar un laberinto de tamaño AxB (donde A y B son números facilitados al constructor de la clase) completamente aleatorio.
 
 El laberinto debe ser una matriz de A filas y B columnas donde exista:
 
@@ -254,9 +317,9 @@ El laberinto debe ser una matriz de A filas y B columnas donde exista:
 * Casillas vacías ("pasillos").
 * Casillas ocupadas ("muros").
 
-Puedes codificar la entrada, la salida, los pasillos y los muros como mejor te parezca. Por ejemplo, puedes usar números enteros, de manera que 0 = pasillo, 1 = muro, 2 = entrada y 3 = salida. O cualquier otra codificación que te parezca adecuada.
+Puedes codificar la entrada, la salida, los pasillos y los muros como mejor te parezca. Por ejemplo, puedes usar caracteres, como en el ejercicio anterior, de manera que ' ' = pasillo, 'O' = muro, '-' = entrada y '=' = salida. O cualquier otra codificación que te parezca adecuada.
 
-Necesitarás también una clase GeneradorLaberintos con el método main(), que podría ser algo así:
+Necesitarás también una **clase GeneradorLaberintos** con el método main(), que podría ser algo así:
 
 ```java
 import java.utils.Scanner;
@@ -269,7 +332,7 @@ public class GeneradorLaberintos {
     System.out.print("Dime la ANCHURA del laberinto (nº de columnas): ");
     int cols = sc.nextInt();
     // Creamos el laberinto del tamaño indicado
-    Laberinto lab = new Laberinto(filas, cols);
+    LaberintoAleatorio lab = new LaberintoAleatorio(filas, cols);
     // Generamos el laberinto aleatoriamente
     lab.generarLaberinto();
     // Mostramos el laberinto por pantalla
@@ -278,16 +341,17 @@ public class GeneradorLaberintos {
 }
 ```
 
-Por lo tanto, tu trabajo es programar la clase Laberinto, que tendrá un aspecto parecido a este (se muestra solo un esqueleto, queda por hacer todo lo divertido):
+Por lo tanto, tu trabajo es programar la **clase LaberintoAleatorio**, que tendrá un aspecto parecido a este (se muestra solo un esqueleto, queda por hacer todo lo divertido):
 
 ```java
-public class Laberinto {
-  int[][] laberinto; // Array para almacenar el laberinto
-  // (OJO: puedes usar otra cosa en lugar de números enteros)
+public class LaberintoAleatorio {
+  char[][] laberinto; // Array para almacenar el laberinto
+  // (OJO: puedes usar otra cosa en lugar de caracteres)
+
   /**
   * Constructor. Crea un laberinto vacío de filas x columnas
   */
-  public Laberinto(int filas, int columnas) {
+  public LaberintoAleatorio(int filas, int columnas) {
     // Escribe tu código aquí
   }
   /**
@@ -305,9 +369,9 @@ public class Laberinto {
 }
 ```
 
-#### Ejercicio 4.15: Batalla de hechizos
+#### Ejercicio 4.16: Batalla de magos
 
-Vas a programar un juego de batalla entre magos usando hechizos.
+Vas a programar un juego de **batalla entre magos** usando hechizos.
 
 Para ello necesitaremos:
 
@@ -354,39 +418,39 @@ Un método **main()** que implementará el juego en sí. La dinámica del juego 
 * El vencedor sumará un punto de vida. El perdedor restará tantos puntos de vida como sea la diferencia entre el ataque y la defensa en el duelo que acaban de librar.
 * El juego termina cuando uno de los dos magos pierde todos sus puntos de vida.
 
-#### Ejercicio 4.16: Batalla de hechizos con HashMap
+#### Ejercicio 4.17: Batalla de magos con HashMap
 
-Modifica el programa de la batalla de hechizos para que utilice un HashMap en lugar de un array bidimensional como estructura de almacenamiento de los hechizos.
+Modifica el programa de la batalla de magos para que utilice un HashMap en lugar de un array bidimensional como estructura de almacenamiento de los hechizos.
 
 Fíjate que es un caso perfecto para usar un HashMap, porque puedes usar el nombre del hechizo como clave y el objeto completo de tipo Hechizo como valor.
 
 ### BLOQUE III: Ejercicios de cadenas
 
-#### Ejercicio 4.17: Asteriscos
+#### Ejercicio 4.18: Asteriscos
 
 Escribe un programa que lea una cadena por teclado y la escriba en la pantalla sustituyendo las vocales por asteriscos. Por ejemplo, si la cadena es "Hola, mundo", en la pantalla debe aparecer "H\*l\*, m\*nd\*".
 
-#### Ejercicio 4.18: Invertir
+#### Ejercicio 4.19: Invertir
 
 Escribe un programa que lea una cadena por teclado y la escriba en la pantalla al revés. Por ejemplo, si la cadena es "Hola, mundo", en la pantalla debe aparecer "odnum, aloH".
 
-#### Ejercicio 4.19: ¿Está ordenada?
+#### Ejercicio 4.20: ¿Está ordenada?
 
 Escribe un programa que lea una cadena por teclado y averigüe si los caracteres están dispuestos en orden alfabético. Por ejemplo, en la cadena "ABEGLT", los caracteres están en orden alfabético, pero en "XABCD" no, porque la "X" aparece delante de la "A", cuando alfabéticamente es posterior.
 
-#### Ejercicio 4.20: Contar vocales
+#### Ejercicio 4.21: Contar vocales
 
 Escribe un programa que lea una cadena por teclado y cuente el número de vocales de cada tipo. Por ejemplo, si la cadena es "Hola, mundo", el resultado del programa debe ser: "A = 1, E = 0, I = 0, O = 2, U = 1"
 
-#### Ejercicio 4.21: Palíndromos
+#### Ejercicio 4.22: Palíndromos
 
 Un palíndromo es una frase que se lee igual de izquierda a derecha que de derecha a izquierda. El ejemplo más conocido de palíndromo en lengua castellana es "dábale arroz a la zorra el abad". Escribe un programa que lea una cadena por teclado y determine si es o no un palíndromo.
 
-#### Ejercicio 4.22: Subcadena
+#### Ejercicio 4.23: Subcadena
 
 Escribe un programa que lea dos cadenas, cad1 y cad2. Luego, debe buscar una ocurrencia de cad2 dentro de cad1. Si la encuentra, sustituirá esa ocurrencia por asteriscos. Por ejemplo, si cad1 es "El perro de San Roque" y cad2 es "perro", el resultado del programa debe ser "El \*\*\*\*\* de San Roque"
 
-#### Ejercicio 4.23: Palabras en un texto
+#### Ejercicio 4.24: Palabras en un texto
 
 Escribe un programa en Java que lea una cadena de texto (por ejemplo, una oración o párrafo completo) y cuente cuántas veces aparece cada palabra.
 
@@ -404,9 +468,9 @@ mundo -> 2
 
 PISTA: Para resolver este ejercicio debes manejar no solo Strings, sino también arrays. O, mejor todavía, HashMaps, porque un HashMap se adapta como un guante a este problema.
 
-#### Ejercicio 4.24: Sopa de letras
+#### Ejercicio 4.25: Sopa de letras
 
-**A) VERSIÓN SIMPLE**
+**A) SOPA DE LETRAS VERSIÓN SIMPLE**
 
 Escribe un programa que pida al usuario que introduzca una palabra por teclado de un máximo de 8 caracteres, y luego la oculte en una sopa de letras de 8x8 caracteres generada al azar. La palabra debe aparecer en la sopa escrita de izquierda a derecha, a una altura seleccionada aleatoriamente.
 
@@ -424,7 +488,7 @@ K L S J K D G T
 W R J I O F R K
 ```
 
-#### B) VERSIÓN COMPLEJA
+#### B) SOPA DE LETRAS VERSIÓN COMPLEJA
 
 Como propuesta final, te invitamos a escribir un programa que genere sopas de letras aleatorias y con formas complejas.
 

@@ -1847,4 +1847,6 @@ table th, table td { text-align: center; vertical-align: middle; }
 
 .site-logo { background-position: center; }
 
+.language-text pre { line-height: 1.1; }
+
 /*# sourceMappingURL=just-the-docs-light.css.map */

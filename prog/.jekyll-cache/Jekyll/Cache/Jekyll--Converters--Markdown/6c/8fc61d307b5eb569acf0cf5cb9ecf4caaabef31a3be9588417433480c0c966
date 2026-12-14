@@ -1,4 +1,4 @@
-I"n�<h2 id="48-ejercicios-propuestos">4.8. Ejercicios propuestos</h2>
+I"��<h2 id="48-ejercicios-propuestos">4.8. Ejercicios propuestos</h2>
 
 <p>Aquí va la batería de ejercicios propuestos. Como en anteriores temas, te recomendamos que primero trates de hacerlos tú antes de recurrir al profesor (o a una IA) para ver una solución. ¡Esto es importantísimo!</p>
 
@@ -205,26 +205,26 @@ etc.
 
 <h4 id="ejercicio-413-clase-mimatriz">Ejercicio 4.13: Clase MiMatriz</h4>
 
-<p>Define una clase MiMatriz que tenga como atributo un array de dos dimensiones de números enteros.</p>
+<p>Define una <strong>clase MiMatriz</strong> que tenga como atributo un array de dos dimensiones de números enteros.</p>
 
 <ul>
-  <li>private int[][] matriz;</li>
-  <li>int tam;</li>
+  <li><code class="language-plaintext highlighter-rouge">private int[][] matriz</code>;</li>
+  <li><code class="language-plaintext highlighter-rouge">int tam</code>;</li>
 </ul>
 
 <p>Esta clase tendrá, además, estos métodos:</p>
 
 <ul>
   <li>Constructor: recibirá como parametro la dimensión de la matriz (n) y creará un array bidimensional de n x n en la variable matriz.</li>
-  <li>inicializarAleatorio(): rellena la matriz con números aleatorios entre 0 y 99.</li>
-  <li>resetear(): rellena la matriz con ceros.</li>
-  <li>toString(): devuelve un String con el contenido de la matriz listo para imprimir por la consola.</li>
-  <li>permutar(): cambia las filas por columnas y viceversa.</li>
-  <li>sumar(MiMatriz otraMatriz): recibe como parámetro una segunda matriz y la suma con la matriz actual, elemento por elemento. Ojo, que las dos matrices deben ser exactamente del mismo tamaño. Si no, la suma no es posible. Devuelve un objeto de tipo MiMatriz con la suma de las dos matrices.</li>
-  <li>getTam(): devuelve el tamaño de la matriz (tam).</li>
+  <li><code class="language-plaintext highlighter-rouge">inicializarAleatorio()</code>: rellena la matriz con números aleatorios entre 0 y 99.</li>
+  <li><code class="language-plaintext highlighter-rouge">resetear()</code>: rellena la matriz con ceros.</li>
+  <li><code class="language-plaintext highlighter-rouge">toString()</code>: devuelve un String con el contenido de la matriz listo para imprimir por la consola.</li>
+  <li><code class="language-plaintext highlighter-rouge">permutar()</code>: cambia las filas por columnas y viceversa.</li>
+  <li><code class="language-plaintext highlighter-rouge">sumar(MiMatriz otraMatriz)</code>: recibe como parámetro una segunda matriz y la suma con la matriz actual, elemento por elemento. Ojo, que las dos matrices deben ser exactamente del mismo tamaño. Si no, la suma no es posible. Devuelve un objeto de tipo MiMatriz con la suma de las dos matrices.</li>
+  <li><code class="language-plaintext highlighter-rouge">getTam()</code>: devuelve el tamaño de la matriz (tam).</li>
 </ul>
 
-<p>Escribe luego una clase MiMatrizPrueba que haga uso, en main(), de la clase anterior:</p>
+<p>Escribe luego una <strong>clase MiMatrizPrueba</strong> que haga uso, en <code class="language-plaintext highlighter-rouge">main()</code>, de la clase anterior:</p>
 
 <ul>
   <li>Crea dos matrices del mismo tamaño e inicialízalas con valores aleatorios.</li>
@@ -234,9 +234,105 @@ etc.
   <li>Resetea una de ellas y muestra el resultado de nuevo.</li>
 </ul>
 
-<h4 id="ejercicio-414-generador-de-laberintos-aleatorios-ejercicio-de-dificultad-elevada">Ejercicio 4.14: Generador de laberintos aleatorios (ejercicio de dificultad elevada)</h4>
+<h4 id="ejercicio-414-escape-del-laberinto">Ejercicio 4.14: Escape del laberinto</h4>
 
-<p>Escribe una clase Laberinto en Java capaz de generar un laberinto de tamaño AxB (donde A y B son números facilitados al constructor de la clase) completamente aleatorio.</p>
+<p>Vamos a escribir un juego en el que el jugador está <strong>dentro de un laberinto</strong> y tiene que moverse por él hasta <strong>encontrar a la salida</strong>. Por el camino puede recoger unos tesoros y así ganar más puntos.</p>
+
+<p>El laberinto será un <strong>array bidimensional estático de caracteres</strong>, es decir, un <code class="language-plaintext highlighter-rouge">char[][]</code>. Cada casilla contiene uno de estos símbolos:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">' '</code> = hueco libre</li>
+  <li><code class="language-plaintext highlighter-rouge">'O'</code> = muro</li>
+  <li><code class="language-plaintext highlighter-rouge">'-'</code> = entrada</li>
+  <li><code class="language-plaintext highlighter-rouge">'='</code> = salida</li>
+  <li><code class="language-plaintext highlighter-rouge">'*'</code> = tesoro</li>
+</ul>
+
+<p>El mapa del laberinto estará definido en el propio código del programa. Aquí tienes un mapa de ejemplo de 10x10 casillas que puedes usar directamente en tu programa, pero también puedes diseñar el tuyo propio de cualquier otro tamaño, y el programa debería funcionar también:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kt">char</span><span class="o">[][]</span> <span class="n">laberinto</span> <span class="o">=</span> <span class="o">{</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">'-'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">'*'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">' '</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">},</span>
+    <span class="o">{</span><span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'='</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">,</span> <span class="sc">'O'</span><span class="o">}</span>
+<span class="o">};</span>
+</code></pre></div></div>
+
+<p>El jugador se dibuja con el símbolo <code class="language-plaintext highlighter-rouge">X</code> y empieza en la casilla de la entrada. En cada turno, el jugador decide hacia dónde moverse escribiendo una letra:</p>
+
+<ul>
+  <li>W para ir arriba</li>
+  <li>S para ir abajo</li>
+  <li>A para ir a la izquierda</li>
+  <li>D para ir a la derecha</li>
+</ul>
+
+<p>Así se ve el laberinto anterior al empezar la partida:</p>
+
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>O  X  O  O  O  O  O  O  O  O
+O           O              O
+O  O  O     O     O  O     O
+O                 O        O
+O     O  O  O  O  O     O  O
+O           O              O
+O  O  O     O     O  O     O
+O  *  O           O        O
+O           O  O  O     O  O
+O  O  O  O  O  O  O  =  O  O
+¿Dónde te mueves? (w, a, s, d):
+</code></pre></div></div>
+
+<p>El <strong>bucle principal</strong> de juego constará de la menos estos tres pasos:</p>
+
+<ol>
+  <li>Dibujar el laberinto. No olvides colocar al jugador (<code class="language-plaintext highlighter-rouge">X</code>) en la posición que le corresponda.</li>
+  <li>Pregunar al jugador qué movimiento quiere hacer.</li>
+  <li>Comprobar la casilla de destino. Habrá movimientos imposibles, dependiendo de la posición que ocupe el jugador. No se puede salir del tablero ni atravesar muros. Y, si el movimiento es válido, hay que comprobar si ha encontrado un tesoro (<code class="language-plaintext highlighter-rouge">*</code>) o si ha llegado a la salida (<code class="language-plaintext highlighter-rouge">=</code>).</li>
+</ol>
+
+<p>La partida termina cuando el jugador llega a la salida. En ese momento, muestra un resumen del resultado: cuántos pasos ha necesitado el jugador para salir del laberinto y cuántos tesoros ha logrado recoger.</p>
+
+<p><strong>Clases</strong></p>
+
+<p>Usa al menos dos clases, una para implementar los métodos del laberinto y otra para implementar el bucle principal del juego. Aquí te dejo una idea general</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Laberinto</span> <span class="o">{</span>
+    <span class="c1">// Atributos: el array, la posición del jugador, el contador de pasos, el contador de tesoros...</span>
+ 
+    <span class="c1">// Posibles Métodos:</span>
+    <span class="c1">// dibujar() --&gt; Para dibujar el laberinto en la pantalla</span>
+    <span class="c1">// mover(char letra) --&gt; Para mover al jugador de posición</span>
+    <span class="c1">// salida() --&gt; Para comprobar si el jugador ha llegado a la salida</span>
+    <span class="c1">// Etc.</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Juego</span> <span class="o">{</span>
+    <span class="kd">public</span> <span class="kd">static</span> <span class="kt">void</span> <span class="nf">main</span><span class="o">(</span><span class="nc">String</span><span class="o">[]</span> <span class="n">args</span><span class="o">)</span> <span class="o">{</span>
+        <span class="c1">// 1. Crear el laberinto --&gt; Laberinto laberinto = new Laberinto();</span>
+        <span class="c1">// 2. Bucle principal: dibujar, preguntar movimiento, hacer movimiento</span>
+        <span class="c1">// 3. Mostrar el mensaje final</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p><strong>Posibles mejoras</strong></p>
+
+<p>Si terminas y te quedas con ganas de más, puedes hacer varias mejoras relativamente sencillas:</p>
+<ul>
+  <li>Contar no solo el número de pasos que un jugador necesita para llegar a la salida, sino el tiempo que emplea. Puedes mirar el reloj interno del ordenador justo al empezar la partida y volver a mirarlo al terminar para comparar los tiempos. Ya hicimos algo parecido al ordenar los arrays gigantes.</li>
+  <li>Crear varios mapas de laberintos de complejidad creciente para que el juego tenga varios niveles de dificultad y el jugador vaya pasando del más sencillo al más complejo.</li>
+</ul>
+
+<h4 id="ejercicio-415-generador-de-laberintos-aleatorios-ejercicio-de-dificultad-elevada">Ejercicio 4.15: Generador de laberintos aleatorios (ejercicio de dificultad elevada)</h4>
+
+<p>Escribe una <strong>clase LaberintoAleatorio</strong> en Java capaz de generar un laberinto de tamaño AxB (donde A y B son números facilitados al constructor de la clase) completamente aleatorio.</p>
 
 <p>El laberinto debe ser una matriz de A filas y B columnas donde exista:</p>
 
@@ -246,9 +342,9 @@ etc.
   <li>Casillas ocupadas (“muros”).</li>
 </ul>
 
-<p>Puedes codificar la entrada, la salida, los pasillos y los muros como mejor te parezca. Por ejemplo, puedes usar números enteros, de manera que 0 = pasillo, 1 = muro, 2 = entrada y 3 = salida. O cualquier otra codificación que te parezca adecuada.</p>
+<p>Puedes codificar la entrada, la salida, los pasillos y los muros como mejor te parezca. Por ejemplo, puedes usar caracteres, como en el ejercicio anterior, de manera que ‘ ‘ = pasillo, ‘O’ = muro, ‘-‘ = entrada y ‘=’ = salida. O cualquier otra codificación que te parezca adecuada.</p>
 
-<p>Necesitarás también una clase GeneradorLaberintos con el método main(), que podría ser algo así:</p>
+<p>Necesitarás también una <strong>clase GeneradorLaberintos</strong> con el método main(), que podría ser algo así:</p>
 
 <div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">java.utils.Scanner</span><span class="o">;</span>
 <span class="kd">public</span> <span class="kd">class</span> <span class="nc">GeneradorLaberintos</span> <span class="o">{</span>
@@ -260,7 +356,7 @@ etc.
     <span class="nc">System</span><span class="o">.</span><span class="na">out</span><span class="o">.</span><span class="na">print</span><span class="o">(</span><span class="s">"Dime la ANCHURA del laberinto (nº de columnas): "</span><span class="o">);</span>
     <span class="kt">int</span> <span class="n">cols</span> <span class="o">=</span> <span class="n">sc</span><span class="o">.</span><span class="na">nextInt</span><span class="o">();</span>
     <span class="c1">// Creamos el laberinto del tamaño indicado</span>
-    <span class="nc">Laberinto</span> <span class="n">lab</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Laberinto</span><span class="o">(</span><span class="n">filas</span><span class="o">,</span> <span class="n">cols</span><span class="o">);</span>
+    <span class="nc">LaberintoAleatorio</span> <span class="n">lab</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">LaberintoAleatorio</span><span class="o">(</span><span class="n">filas</span><span class="o">,</span> <span class="n">cols</span><span class="o">);</span>
     <span class="c1">// Generamos el laberinto aleatoriamente</span>
     <span class="n">lab</span><span class="o">.</span><span class="na">generarLaberinto</span><span class="o">();</span>
     <span class="c1">// Mostramos el laberinto por pantalla</span>
@@ -269,15 +365,16 @@ etc.
 <span class="o">}</span>
 </code></pre></div></div>
 
-<p>Por lo tanto, tu trabajo es programar la clase Laberinto, que tendrá un aspecto parecido a este (se muestra solo un esqueleto, queda por hacer todo lo divertido):</p>
+<p>Por lo tanto, tu trabajo es programar la <strong>clase LaberintoAleatorio</strong>, que tendrá un aspecto parecido a este (se muestra solo un esqueleto, queda por hacer todo lo divertido):</p>
 
-<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">Laberinto</span> <span class="o">{</span>
-  <span class="kt">int</span><span class="o">[][]</span> <span class="n">laberinto</span><span class="o">;</span> <span class="c1">// Array para almacenar el laberinto</span>
-  <span class="c1">// (OJO: puedes usar otra cosa en lugar de números enteros)</span>
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">LaberintoAleatorio</span> <span class="o">{</span>
+  <span class="kt">char</span><span class="o">[][]</span> <span class="n">laberinto</span><span class="o">;</span> <span class="c1">// Array para almacenar el laberinto</span>
+  <span class="c1">// (OJO: puedes usar otra cosa en lugar de caracteres)</span>
+
   <span class="cm">/**
   * Constructor. Crea un laberinto vacío de filas x columnas
   */</span>
-  <span class="kd">public</span> <span class="nf">Laberinto</span><span class="o">(</span><span class="kt">int</span> <span class="n">filas</span><span class="o">,</span> <span class="kt">int</span> <span class="n">columnas</span><span class="o">)</span> <span class="o">{</span>
+  <span class="kd">public</span> <span class="nf">LaberintoAleatorio</span><span class="o">(</span><span class="kt">int</span> <span class="n">filas</span><span class="o">,</span> <span class="kt">int</span> <span class="n">columnas</span><span class="o">)</span> <span class="o">{</span>
     <span class="c1">// Escribe tu código aquí</span>
   <span class="o">}</span>
   <span class="cm">/**
@@ -295,9 +392,9 @@ etc.
 <span class="o">}</span>
 </code></pre></div></div>
 
-<h4 id="ejercicio-415-batalla-de-hechizos">Ejercicio 4.15: Batalla de hechizos</h4>
+<h4 id="ejercicio-416-batalla-de-magos">Ejercicio 4.16: Batalla de magos</h4>
 
-<p>Vas a programar un juego de batalla entre magos usando hechizos.</p>
+<p>Vas a programar un juego de <strong>batalla entre magos</strong> usando hechizos.</p>
 
 <p>Para ello necesitaremos:</p>
 
@@ -352,39 +449,39 @@ etc.
   <li>El juego termina cuando uno de los dos magos pierde todos sus puntos de vida.</li>
 </ul>
 
-<h4 id="ejercicio-416-batalla-de-hechizos-con-hashmap">Ejercicio 4.16: Batalla de hechizos con HashMap</h4>
+<h4 id="ejercicio-417-batalla-de-magos-con-hashmap">Ejercicio 4.17: Batalla de magos con HashMap</h4>
 
-<p>Modifica el programa de la batalla de hechizos para que utilice un HashMap en lugar de un array bidimensional como estructura de almacenamiento de los hechizos.</p>
+<p>Modifica el programa de la batalla de magos para que utilice un HashMap en lugar de un array bidimensional como estructura de almacenamiento de los hechizos.</p>
 
 <p>Fíjate que es un caso perfecto para usar un HashMap, porque puedes usar el nombre del hechizo como clave y el objeto completo de tipo Hechizo como valor.</p>
 
 <h3 id="bloque-iii-ejercicios-de-cadenas">BLOQUE III: Ejercicios de cadenas</h3>
 
-<h4 id="ejercicio-417-asteriscos">Ejercicio 4.17: Asteriscos</h4>
+<h4 id="ejercicio-418-asteriscos">Ejercicio 4.18: Asteriscos</h4>
 
 <p>Escribe un programa que lea una cadena por teclado y la escriba en la pantalla sustituyendo las vocales por asteriscos. Por ejemplo, si la cadena es “Hola, mundo”, en la pantalla debe aparecer “H*l*, m*nd*”.</p>
 
-<h4 id="ejercicio-418-invertir">Ejercicio 4.18: Invertir</h4>
+<h4 id="ejercicio-419-invertir">Ejercicio 4.19: Invertir</h4>
 
 <p>Escribe un programa que lea una cadena por teclado y la escriba en la pantalla al revés. Por ejemplo, si la cadena es “Hola, mundo”, en la pantalla debe aparecer “odnum, aloH”.</p>
 
-<h4 id="ejercicio-419-está-ordenada">Ejercicio 4.19: ¿Está ordenada?</h4>
+<h4 id="ejercicio-420-está-ordenada">Ejercicio 4.20: ¿Está ordenada?</h4>
 
 <p>Escribe un programa que lea una cadena por teclado y averigüe si los caracteres están dispuestos en orden alfabético. Por ejemplo, en la cadena “ABEGLT”, los caracteres están en orden alfabético, pero en “XABCD” no, porque la “X” aparece delante de la “A”, cuando alfabéticamente es posterior.</p>
 
-<h4 id="ejercicio-420-contar-vocales">Ejercicio 4.20: Contar vocales</h4>
+<h4 id="ejercicio-421-contar-vocales">Ejercicio 4.21: Contar vocales</h4>
 
 <p>Escribe un programa que lea una cadena por teclado y cuente el número de vocales de cada tipo. Por ejemplo, si la cadena es “Hola, mundo”, el resultado del programa debe ser: “A = 1, E = 0, I = 0, O = 2, U = 1”</p>
 
-<h4 id="ejercicio-421-palíndromos">Ejercicio 4.21: Palíndromos</h4>
+<h4 id="ejercicio-422-palíndromos">Ejercicio 4.22: Palíndromos</h4>
 
 <p>Un palíndromo es una frase que se lee igual de izquierda a derecha que de derecha a izquierda. El ejemplo más conocido de palíndromo en lengua castellana es “dábale arroz a la zorra el abad”. Escribe un programa que lea una cadena por teclado y determine si es o no un palíndromo.</p>
 
-<h4 id="ejercicio-422-subcadena">Ejercicio 4.22: Subcadena</h4>
+<h4 id="ejercicio-423-subcadena">Ejercicio 4.23: Subcadena</h4>
 
 <p>Escribe un programa que lea dos cadenas, cad1 y cad2. Luego, debe buscar una ocurrencia de cad2 dentro de cad1. Si la encuentra, sustituirá esa ocurrencia por asteriscos. Por ejemplo, si cad1 es “El perro de San Roque” y cad2 es “perro”, el resultado del programa debe ser “El ***** de San Roque”</p>
 
-<h4 id="ejercicio-423-palabras-en-un-texto">Ejercicio 4.23: Palabras en un texto</h4>
+<h4 id="ejercicio-424-palabras-en-un-texto">Ejercicio 4.24: Palabras en un texto</h4>
 
 <p>Escribe un programa en Java que lea una cadena de texto (por ejemplo, una oración o párrafo completo) y cuente cuántas veces aparece cada palabra.</p>
 
@@ -402,9 +499,9 @@ etc.
 
 <p>PISTA: Para resolver este ejercicio debes manejar no solo Strings, sino también arrays. O, mejor todavía, HashMaps, porque un HashMap se adapta como un guante a este problema.</p>
 
-<h4 id="ejercicio-424-sopa-de-letras">Ejercicio 4.24: Sopa de letras</h4>
+<h4 id="ejercicio-425-sopa-de-letras">Ejercicio 4.25: Sopa de letras</h4>
 
-<p><strong>A) VERSIÓN SIMPLE</strong></p>
+<p><strong>A) SOPA DE LETRAS VERSIÓN SIMPLE</strong></p>
 
 <p>Escribe un programa que pida al usuario que introduzca una palabra por teclado de un máximo de 8 caracteres, y luego la oculte en una sopa de letras de 8x8 caracteres generada al azar. La palabra debe aparecer en la sopa escrita de izquierda a derecha, a una altura seleccionada aleatoriamente.</p>
 
@@ -421,7 +518,7 @@ K L S J K D G T
 W R J I O F R K
 </code></pre></div></div>
 
-<h4 id="b-versión-compleja">B) VERSIÓN COMPLEJA</h4>
+<h4 id="b-sopa-de-letras-versión-compleja">B) SOPA DE LETRAS VERSIÓN COMPLEJA</h4>
 
 <p>Como propuesta final, te invitamos a escribir un programa que genere sopas de letras aleatorias y con formas complejas.</p>
 
