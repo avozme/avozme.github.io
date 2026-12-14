@@ -215,7 +215,36 @@ Escribe luego una clase MiMatrizPrueba que haga uso, en main(), de la clase ante
 * Permuta una de ellas y mira a ver cómo ha quedado.
 * Resetea una de ellas y muestra el resultado de nuevo.
 
-#### Ejercicio 4.14: Generador de laberintos aleatorios (ejercicio de dificultad elevada)
+#### Ejercicio 4.14: Escape del laberinto
+
+En este juego vamos a definir un laberinto en un array bidimensional. Usaremos caracteres para codificar qué significa cada casilla:
+
+- ' ' = hueco libre
+- 'O' = muro
+- '-' = entrada
+- '=' = salida
+- '*' = tesoro
+
+Lo primero que tienes que hacer es crear el mapa del laberinto de forma "hardcodeada", es decir, escribiéndolo literalmente en tu código fuente. Por ejemplo:
+
+```java
+char[][] laberinto = { 
+  {'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'-', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+  {'O', ' ', ' ', ' ', ' ', ' ', 'O', 'O', 'O', 'O'},
+  {'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O', 'O'},
+}
+```
+
+(XXX EJERCICIO PENDIENTE DE TERMINAR; HAY QUE REENUMERAR LOS DEMÁS)
+
+#### Ejercicio 4.15: Generador de laberintos aleatorios (ejercicio de dificultad elevada)
 
 Escribe una clase Laberinto en Java capaz de generar un laberinto de tamaño AxB (donde A y B son números facilitados al constructor de la clase) completamente aleatorio.
 
